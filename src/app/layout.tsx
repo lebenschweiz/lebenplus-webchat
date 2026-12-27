@@ -8,8 +8,11 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "Lebenplus — Groundzero Bot",
+  title: "Lebenplus",
   description: "Dein Begleiter für Job, Wohnen und Umzug in die Schweiz.",
+  applicationName: "Lebenplus",
+  appleWebApp: { capable: true, title: "Lebenplus", statusBarStyle: "default" },
+  icons: { apple: "/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
@@ -21,6 +24,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   width: "device-width",
+  // Nutzt im App-Modus auch den Bereich um Notch und Home-Indikator.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
