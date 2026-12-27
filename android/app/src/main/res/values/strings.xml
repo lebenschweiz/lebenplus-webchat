@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Lebenplus</string>
+    <string name="title_activity_main">Lebenplus</string>
+    <string name="package_name">ch.lebenplus.app</string>
+    <string name="custom_url_scheme">ch.lebenplus.app</string>
+</resources>

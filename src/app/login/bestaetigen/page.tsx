@@ -1,4 +1,5 @@
-import AccountShell, { primaryButton } from "@/components/AccountShell";
+import AccountShell, { primaryButton, secondaryButton } from "@/components/AccountShell";
+import { ConfirmLogin } from "@/components/NativeLogin";
 import { safeNext } from "@/lib/auth/session";
 
 export const metadata = { title: "Anmeldung bestätigen — Lebenplus" };
@@ -12,18 +13,21 @@ export default async function ConfirmPage({ searchParams }: PageProps<"/login/be
   const params = await searchParams;
   const token = typeof params.token === "string" ? params.token : "";
   const next = safeNext(params.next);
+  const fromApp = params.app === "1";
+  const auto = params.auto === "1";
 
   return (
     <AccountShell title="Anmelden">
       <h2 className="text-xl font-semibold tracking-tight text-ink">Fast geschafft</h2>
       <p className="mt-1.5 mb-6 text-sm text-muted">Ein Klick noch, dann bist du angemeldet.</p>
-      <form action="/api/auth/verify" method="post">
-        <input type="hidden" name="token" value={token} />
-        <input type="hidden" name="next" value={next} />
-        <button type="submit" className={primaryButton} autoFocus>
-          Jetzt anmelden
-        </button>
-      </form>
+      <ConfirmLogin
+        token={token}
+        next={next}
+        fromApp={fromApp}
+        auto={auto}
+        buttonClass={primaryButton}
+        secondaryClass={secondaryButton}
+      />
     </AccountShell>
   );
 }

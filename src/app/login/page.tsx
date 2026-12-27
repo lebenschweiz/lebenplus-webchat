@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import AccountShell, { Notice, primaryButton, secondaryButton } from "@/components/AccountShell";
+import { AppChallengeInput, GoogleLoginLink } from "@/components/NativeLogin";
 import { googleEnabled } from "@/lib/auth/google";
 import { currentUser, safeNext } from "@/lib/auth/session";
 
@@ -38,10 +39,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
       {googleEnabled() && (
         <>
-          <a href={`/api/auth/google?next=${encodeURIComponent(next)}`} className={secondaryButton}>
+          <GoogleLoginLink next={next} className={secondaryButton}>
             <GoogleIcon />
             Mit Google anmelden
-          </a>
+          </GoogleLoginLink>
           <div className="my-5 flex items-center gap-3 text-xs text-faint">
             <span className="h-px flex-1 bg-line" />
             oder
@@ -52,6 +53,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
       <form action="/api/auth/email" method="post" className="space-y-3">
         <input type="hidden" name="next" value={next} />
+        <AppChallengeInput />
         <label htmlFor="email" className="block text-sm font-medium text-ink">
           E-Mail-Adresse
         </label>

@@ -212,3 +212,39 @@ Bot-Buttons, die bisher Telegram-Einladungslinks öffneten, führen jetzt dorthi
   mehrere Instanzen skaliert, muss ihn ersetzen (z. B. Postgres LISTEN/NOTIFY).
 - Eigene Nachrichten lassen sich löschen, Adressen in `ADMIN_EMAILS` dürfen
   alle löschen.
+
+## Als App (iOS und Android)
+
+Lebenplus gibt es zusätzlich als native App. Sie ist eine Hülle
+([Capacitor](https://capacitorjs.com)) um die online gestellte Webapp: Chat,
+Chatgruppen, Login und Premium laufen weiter auf dem Server, jede Änderung an
+der Webapp ist sofort auch in der App. Ohne Internet zeigt die App die Seite
+aus `mobile/www`.
+
+Voraussetzungen: Node 24, für Android [Android Studio](https://developer.android.com/studio),
+für iOS ein Mac mit Xcode.
+
+```bash
+# Adresse der online gestellten Webapp in die App eintragen und Projekte aktualisieren
+LEBENPLUS_URL=https://deine-domain.ch npm run app:sync
+
+npm run app:android   # öffnet Android Studio -> Run
+npm run app:ios       # öffnet Xcode -> Run (nur auf dem Mac)
+```
+
+Zum Testen im Heimnetz geht auch `LEBENPLUS_URL=http://192.168.178.35:3000`.
+
+**Login in der App.** Google erlaubt die Anmeldung nicht in eingebetteten
+Browsern. Die App öffnet „Mit Google anmelden“ deshalb im System-Browser und
+springt danach über `ch.lebenplus.app://login` zurück. Login-Links aus der Mail,
+die in der App angefordert wurden, führen ebenfalls zurück in die App. Beide
+Tokens sind an ein Geheimnis gebunden, das nur in der App liegt, damit eine
+fremde App den Rücksprung nicht abfangen kann.
+
+**Vor der Veröffentlichung im Store**
+- App-ID `ch.lebenplus.app` in `capacitor.config.ts` prüfen (danach nicht mehr änderbar).
+- Echtes Logo statt Platzhalter „L+“ (Icons in `public/`, `android/…/mipmap-*`, `ios/…/AppIcon.appiconset`).
+- Apple Developer Program (99 USD/Jahr) und Google Play Console (einmalig 25 USD).
+- Premium-Abo über Stripe: Apple und Google haben eigene Regeln für den Verkauf
+  digitaler Abos in Apps. Vor dem Einreichen klären, ob der Kauf in der App
+  angeboten werden darf oder nur auf der Website.

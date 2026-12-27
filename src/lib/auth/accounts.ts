@@ -148,25 +148,44 @@ export function setUserName(userId: string, name: string): string | null {
 // --- Login per E-Mail-Link --------------------------------------------------
 
 /** Erzeugt einen einmaligen Login-Link-Token fuer diese Adresse. */
-export function createLoginToken(email: string): string {
+/**
+ * Login aus der nativen App: Der Token reist ueber den Browser und den
+ * App-Link (ch.lebenplus.app://) zurueck in die App. Diesen Link koennte eine
+ * fremde App abfangen. Deshalb bindet die App den Token an ein Geheimnis, das
+ * nur sie kennt: Beim Start schickt sie den SHA-256-Wert (base64url) mit, beim
+ * Einloesen das Geheimnis selbst. Ohne das Geheimnis ist der Token wertlos.
+ */
+export function isAppChallenge(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{43}$/.test(value);
+}
+
+function tokenHash(token: string, appChallenge?: string | null): string {
+  return hash(appChallenge ? `${token}:${appChallenge}` : token);
+}
+
+export function createLoginToken(email: string, appChallenge?: string | null): string {
   const token = newToken();
   db.prepare("DELETE FROM login_tokens WHERE expires_at < ?").run(Date.now());
   db.prepare("INSERT INTO login_tokens (token_hash, email, expires_at) VALUES (?, ?, ?)").run(
-    hash(token),
+    tokenHash(token, appChallenge),
     normaliseEmail(email),
     Date.now() + LOGIN_TOKEN_TTL_MS,
   );
   return token;
 }
 
-/** Loest den Token ein (nur einmal moeglich) und liefert die E-Mail. */
-export function consumeLoginToken(token: string): string | null {
-  const tokenHash = hash(token);
-  const row = db.prepare("SELECT email, expires_at FROM login_tokens WHERE token_hash = ?").get(tokenHash) as
+/**
+ * Loest den Token ein (nur einmal moeglich) und liefert die E-Mail.
+ * appSecret nur fuer Tokens, die an die native App gebunden sind.
+ */
+export function consumeLoginToken(token: string, appSecret?: string | null): string | null {
+  const challenge = appSecret ? createHash("sha256").update(appSecret).digest("base64url") : null;
+  const key = tokenHash(token, challenge);
+  const row = db.prepare("SELECT email, expires_at FROM login_tokens WHERE token_hash = ?").get(key) as
     | { email: string; expires_at: number }
     | undefined;
   if (!row) return null;
-  db.prepare("DELETE FROM login_tokens WHERE token_hash = ?").run(tokenHash);
+  db.prepare("DELETE FROM login_tokens WHERE token_hash = ?").run(key);
   return row.expires_at >= Date.now() ? row.email : null;
 }
 
