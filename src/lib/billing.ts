@@ -10,7 +10,9 @@ import { savePremium, type User } from "./auth/accounts";
  *
  * Stripe wird direkt per REST angesprochen (fetch, keine Dependency). Ohne
  * STRIPE_SECRET_KEY laeuft der Simulationsmodus: jede Adresse auf @test.*
- * gilt als zahlend.
+ * gilt als zahlend — aber nur lokal. Online (Production) gibt es ohne Stripe
+ * nur die von Hand freigeschalteten Adressen aus PREMIUM_EMAILS, sonst
+ * koennte sich jeder mit einer @test.*-Adresse Premium holen.
  */
 
 /** So lange gilt ein abgefragter Status, bevor Stripe erneut gefragt wird. */
@@ -21,6 +23,11 @@ const ACTIVE_STATUSES = new Set(["active", "trialing", "past_due"]);
 
 export function stripeEnabled(): boolean {
   return Boolean(process.env.STRIPE_SECRET_KEY);
+}
+
+/** Simulationsmodus (ohne Stripe) nur ausserhalb von Production. */
+export function simulationAllowed(): boolean {
+  return process.env.NODE_ENV !== "production";
 }
 
 /** Von Hand freigeschaltete Adressen, z. B. fuer Team oder Sonderfaelle. */
@@ -80,7 +87,7 @@ async function lookupStripe(email: string): Promise<{ active: boolean; customerI
  */
 export async function isPremium(user: User, { force = false } = {}): Promise<boolean> {
   if (allowlisted(user.email)) return true;
-  if (!stripeEnabled()) return /@test\./i.test(user.email);
+  if (!stripeEnabled()) return simulationAllowed() && /@test\./i.test(user.email);
 
   const fresh = user.premiumCheckedAt && Date.now() - Date.parse(user.premiumCheckedAt) < CACHE_MS;
   if (fresh && !force) return user.premium;

@@ -54,19 +54,23 @@ ginge der Verlauf bei jedem Neustart verloren. Das `Dockerfile` im Repo läuft
 auf jedem Docker-Hoster; empfohlen ist [Railway](https://railway.com):
 
 1. Bei Railway mit dem GitHub-Konto anmelden, **New Project → Deploy from
-   GitHub repo** → `lebenschweiz/lebenplus-webchat`. Railway erkennt das
-   Dockerfile selbst.
+   GitHub repo** → `lebenschweiz/lebenplus-webchat`. Build und Start stehen in
+   `railway.json` (Dockerfile, Health-Check, genau eine Instanz, weil die
+   Chatgruppen ihre Live-Updates im Prozess verteilen).
 2. Im Service **Volume hinzufügen**, Mount-Pfad `/data`. Dort liegt
    `chat.db` (Pfad per `CHAT_DB_PATH` im Image voreingestellt).
 3. Unter **Settings → Networking → Generate Domain** eine öffentliche Adresse
    erzeugen (Port `3000`). Eigene Domain optional ebenda.
 4. Jeder Push auf `main` deployt automatisch neu.
+5. Ohne `RESEND_API_KEY` werden keine Login-Mails verschickt: der Link steht
+   dann in den **Deploy Logs** (`[login] … Login-Link fuer …`). So kann man
+   sich zum Testen trotzdem anmelden.
 
 Umgebungsvariablen (alle optional, unter **Variables** setzen, nie ins Repo):
 
 | Variable | Wann |
 |---|---|
-| `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` | erst wenn Stripe scharfgeschaltet wird — ohne läuft der Simulationsmodus |
+| `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` | erst wenn Stripe scharfgeschaltet wird. Ohne ist Premium online nur für `PREMIUM_EMAILS` frei (der `@test.*`-Simulationsmodus gilt nur lokal) |
 | `APP_URL` | öffentliche Adresse, z. B. `https://lebenplus.up.railway.app`. Auf Railway optional (dann gilt die erzeugte Domain), bei eigener Domain setzen |
 | `RESEND_API_KEY`, `MAIL_FROM` | für den Versand der Login-Mails über [Resend](https://resend.com); Absender-Domain dort bestätigen |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | für „Mit Google anmelden“, ohne fehlt der Button |

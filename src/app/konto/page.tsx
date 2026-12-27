@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import AccountShell, { Notice, primaryButton, secondaryButton } from "@/components/AccountShell";
 import { currentUser } from "@/lib/auth/session";
-import { isPremium, stripeEnabled } from "@/lib/billing";
+import { isPremium, simulationAllowed, stripeEnabled } from "@/lib/billing";
 
 export const metadata = { title: "Dein Konto — Lebenplus" };
 
@@ -29,8 +29,14 @@ export default async function AccountPage({ searchParams }: PageProps<"/konto">)
       {error && <Notice tone="error">{error}</Notice>}
       {params.simulation === "1" && (
         <Notice>
-          Stripe ist noch nicht eingerichtet (Simulationsmodus). Zum Testen gilt jede Adresse auf <code>@test.*</code> als
-          zahlend.
+          {simulationAllowed() ? (
+            <>
+              Stripe ist noch nicht eingerichtet (Simulationsmodus). Zum Testen gilt jede Adresse auf <code>@test.*</code>{" "}
+              als zahlend.
+            </>
+          ) : (
+            <>Die Bezahlung ist noch nicht eingerichtet. Bitte versuche es später noch einmal.</>
+          )}
         </Notice>
       )}
       {justPaid && !premium && (
