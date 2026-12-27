@@ -12,7 +12,8 @@ export const runtime = "nodejs";
 export async function POST(request: Request) {
   const form = await request.formData();
   const next = safeNext(form.get("next"));
-  const email = consumeLoginToken(String(form.get("token") ?? ""));
+  const appSecret = form.get("appSecret");
+  const email = consumeLoginToken(String(form.get("token") ?? ""), typeof appSecret === "string" ? appSecret : null);
   if (!email) return seeOther(withQuery("/login", { fehler: "link", next }));
 
   const user = upsertUser(email);
