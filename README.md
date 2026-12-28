@@ -143,6 +143,28 @@ Lokal testen: `docker build -t lebenplus-webchat . && docker run -p 3000:3000 -v
 - Light und Dark über Systemeinstellung, ab 375 px nutzbar, respektiert
   `prefers-reduced-motion`.
 
+## Prozessboard (Flows ansehen und bearbeiten)
+
+Unter **`/admin/flows`** zeigt die App alle Chat-Flows wie der
+ManyChat-Builder: jeder Schritt als Karte mit Text, Bild, Buttons und Links,
+Verbindungen als Linien. Nur für Moderatoren (`ADMIN_EMAILS`); der Link
+steht auch auf der Kontoseite.
+
+- **Suche** über alle Flows nach Text, Button-Beschriftung oder URL; der Reiter
+  **Alle Links** listet jeden Link-Button (Telegram-Links orange).
+- **Klick auf eine Karte** öffnet die Bearbeitung: Text, Bild, Buttons
+  (Beschriftung, Link oder Sprungziel, Reihenfolge, hinzufügen/entfernen) und
+  „weiter zu“. Bei Bedingungen und Aktionen lassen sich nur die Ziele ändern.
+- `↩` an einem Button heißt Sprung zurück (z. B. Hauptmenü), `↪` Sprung in
+  einen anderen Flow — beides anklickbar.
+
+Gespeichert wird als Überschreibung pro Schritt in der Tabelle
+`flow_overrides` der `chat.db` (Volume `/data`), siehe
+`src/lib/flow/overrides.ts`. Der Chat nutzt Änderungen sofort, sie überleben
+Deployments, und ein neuer ManyChat-Import überschreibt sie nicht.
+„Auf Original zurücksetzen“ löscht die Überschreibung, dann gilt wieder der
+Stand aus dem Code. Neue Schritte oder Flows anlegen geht im Board noch nicht.
+
 ## Weitere Flows übernehmen
 
 Die ManyChat API gibt Flow-Inhalte nicht heraus (alle Content-Endpoints
@@ -199,7 +221,7 @@ Außerdem:
 
 - **Stripe scharfschalten**: `STRIPE_SECRET_KEY` und `STRIPE_PRICE_ID` setzen,
   mehr braucht es nicht
-- Optional: Admin-Dashboard auf Basis von `store.list()`
+- Optional: Admin-Dashboard auf Basis von `store.list()` (das Prozessboard deckt nur die Flows ab)
 
 ## Chatgruppen
 

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import AccountShell, { Notice, primaryButton, secondaryButton } from "@/components/AccountShell";
 import { currentUser } from "@/lib/auth/session";
 import { isPremium, simulationAllowed, stripeEnabled } from "@/lib/billing";
+import { isModerator } from "@/lib/groups";
 
 export const metadata = { title: "Dein Konto — Lebenplus" };
 
@@ -82,6 +83,12 @@ export default async function AccountPage({ searchParams }: PageProps<"/konto">)
             Bezahlen angegeben hast.
           </p>
         </>
+      )}
+
+      {isModerator(user) && (
+        <Link href="/admin/flows" className={`${secondaryButton} mt-3`}>
+          Prozessboard (Chat-Flows bearbeiten)
+        </Link>
       )}
 
       <form action="/api/auth/logout" method="post" className="mt-8 border-t border-line pt-5 text-center">
