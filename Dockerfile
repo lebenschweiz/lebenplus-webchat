@@ -28,6 +28,8 @@ ENV NODE_ENV=production \
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
+# Geschuetzte Tools (frueher Telegram-Mini-Apps), ausgeliefert nur ueber /tools/…
+COPY --from=build /app/tools ./tools
 
 # Laeuft bewusst als root: Hoster wie Railway haengen Volumes root-owned ein,
 # ein unprivilegierter User koennte dann nicht nach /data schreiben.

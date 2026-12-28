@@ -27,6 +27,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/konto">)
       <p className="mt-0.5 mb-6 truncate text-[15px] font-medium text-ink">{user.email}</p>
 
       {error && <Notice tone="error">{error}</Notice>}
+      {params.tool === "1" && !premium && <Notice>Die Lebenplus-Tools sind für Mitglieder mit Abo.</Notice>}
       {params.simulation === "1" && (
         <Notice>
           {simulationAllowed() ? (
