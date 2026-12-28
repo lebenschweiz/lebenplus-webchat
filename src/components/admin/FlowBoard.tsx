@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BrandMark } from "../Brand";
 import { useMemo, useRef, useState } from "react";
 import type { BoardData } from "@/lib/flow/board";
 import type { Node } from "@/lib/flow/types";
@@ -93,10 +94,10 @@ export default function FlowBoard({ initial }: { initial: BoardData }) {
       <header className="flex items-center gap-3 border-b border-line bg-surface/85 px-4 py-2.5 backdrop-blur-md">
         <Link
           href="/"
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-[13px] font-bold text-accent-fg shadow-[var(--shadow-sm)]"
+          className="shrink-0"
           aria-label="Zurück zum Chat"
         >
-          L+
+          <BrandMark size={36} />
         </Link>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-[15px] font-semibold tracking-tight text-ink">Prozessboard</h1>

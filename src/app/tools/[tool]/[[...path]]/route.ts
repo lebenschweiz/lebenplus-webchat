@@ -1,6 +1,6 @@
 import { currentUser } from "@/lib/auth/session";
 import { isPremium } from "@/lib/billing";
-import { addBackButton, readToolFile, TOOLS } from "@/lib/tools";
+import { addToolChrome, readToolFile, TOOLS } from "@/lib/tools";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,7 +27,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/tools/[tool]/[[
   const file = await readToolFile(tool, path);
   if (!file) return new Response("Nicht gefunden.", { status: 404 });
 
-  const body = file.type.startsWith("text/html") ? addBackButton(file.body.toString("utf8")) : new Uint8Array(file.body);
+  const body = file.type.startsWith("text/html") ? addToolChrome(file.body.toString("utf8")) : new Uint8Array(file.body);
   return new Response(body, {
     headers: {
       "Content-Type": file.type,

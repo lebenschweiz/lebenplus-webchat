@@ -283,3 +283,10 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Logo: Schriftzug im Community-Design, Text im klassischen Design. */
+.lp-community-only { display: none; }
+:root[data-style="community"] .lp-community-only { display: block; }
+:root[data-style="community"] .lp-klassisch-only { display: none; }
+/* Gold auf Creme ist zu hell: im hellen Modus den Schriftzug abdunkeln. */
+:root[data-theme="light"] .lp-wordmark { filter: brightness(0.72) saturate(1.3); }
