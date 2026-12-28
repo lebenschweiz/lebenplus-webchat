@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandMark } from "./Brand";
 import ThemeToggle from "./ThemeToggle";
 
 /**
@@ -12,11 +13,11 @@ export default function AccountShell({ title, children }: { title: string; child
         <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 sm:px-6">
           <Link
             href="/"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-[13px] font-bold text-accent-fg shadow-[var(--shadow-sm)]"
+            className="shrink-0"
             aria-label="Zurück zum Chat"
           >
-            L+
-          </Link>
+          <BrandMark size={36} />
+        </Link>
           <h1 className="flex-1 truncate text-[15px] font-semibold tracking-tight text-ink">{title}</h1>
           <ThemeToggle />
           <Link href="/" className="text-sm font-medium text-accent hover:text-accent-hover">

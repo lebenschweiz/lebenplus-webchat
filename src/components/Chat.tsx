@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { OutMessage } from "@/lib/flow/types";
 import RichText from "./RichText";
 import { ArrowDown, ArrowLeft, Close, ExternalLink, Refresh, Send, User, Users } from "./icons";
+import { BrandMark, Wordmark } from "./Brand";
 import ThemeToggle from "./ThemeToggle";
 
 type Awaiting = null | { kind: "buttons" | "text" };
@@ -264,7 +265,8 @@ function Header({
         <Logo />
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-[15px] font-semibold tracking-tight text-ink">
-            Lebenplus
+            <span className="lp-klassisch-only">Lebenplus</span>
+            <Wordmark height={14} className="lp-community-only my-1" />
           </h1>
           <p className="flex items-center gap-1.5 truncate text-xs text-muted">
             <span
@@ -327,11 +329,7 @@ function AccountLink({ account }: { account: ChatAccount | null }) {
 }
 
 function Logo() {
-  return (
-    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-[13px] font-bold text-accent-fg shadow-[var(--shadow-sm)]">
-      L+
-    </div>
-  );
+  return <BrandMark size={36} />;
 }
 
 function IconButton({
@@ -383,9 +381,7 @@ function Bubble({
       {!isUser && (
         <div className="w-7 shrink-0">
           {startsRun && (
-            <div className="grid h-7 w-7 place-items-center rounded-full bg-accent text-[10px] font-bold text-accent-fg">
-              L+
-            </div>
+            <BrandMark size={28} round />
           )}
         </div>
       )}
@@ -418,9 +414,7 @@ function Bubble({
 function TypingBubble() {
   return (
     <div className="animate-fade mt-3 flex items-end gap-2">
-      <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent text-[10px] font-bold text-accent-fg">
-        L+
-      </div>
+      <BrandMark size={28} round />
       <div className="flex gap-1.5 rounded-2xl rounded-bl-md border border-line bg-bubble-bot px-4 py-3.5 shadow-[var(--shadow-sm)]">
         {[0, 180, 360].map((delay) => (
           <span
