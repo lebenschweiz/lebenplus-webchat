@@ -83,6 +83,21 @@
     "#lp-menu .lp-seg button{all:unset;flex:1;text-align:center;padding:7px 4px;border-radius:8px;cursor:pointer}",
     "#lp-menu .lp-seg button:focus-visible{outline:2px solid #cba65c}",
   ];
+  // Logo-Leiste oben, wie die Navigation auf lebenplus-community.ch
+  var BAND = 52;
+  var bandLook = {
+    bg: community ? (dark ? "#0c0b09" : "#f7efdf") : dark ? "#070b14" : "#ffffff",
+    line: community ? (dark ? "rgba(236,214,160,.14)" : "rgba(138,99,38,.18)") : dark ? "rgba(148,163,184,.2)" : "#e2e8f0",
+  };
+  css.push(
+    "#lp-brand{position:absolute;left:0;right:0;height:" + BAND + "px;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:" + bandLook.bg + ";border-bottom:1px solid " + bandLook.line + ";box-sizing:border-box}",
+    "#lp-brand a{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:12px;padding:6px 10px;border-radius:12px}",
+    "#lp-brand a:focus-visible{outline:2px solid #cba65c;outline-offset:2px}",
+    "#lp-brand .lp-mark{width:30px;height:30px;border-radius:9px;display:block}",
+    "#lp-brand .lp-word{height:15px;width:auto;display:block}",
+    !dark ? "#lp-brand .lp-word{filter:brightness(.72) saturate(1.3)}" : "",
+    "html body{margin-top:" + BAND + "px!important}"
+  );
   var barLook = community
     ? {
         back: "background:linear-gradient(135deg,#f0dca0,#cba65c 48%,#a97c34);color:#1a1305",
@@ -343,7 +358,7 @@
     store.delete(el);
   }
   function skip(el) {
-    return el.id === "lp-bar" || el.id === "lp-menu" || el.tagName === "IMG" || el.tagName === "VIDEO" || el.tagName === "CANVAS" || el.tagName === "IFRAME";
+    return el.id === "lp-bar" || el.id === "lp-menu" || el.id === "lp-brand" || el.tagName === "IMG" || el.tagName === "VIDEO" || el.tagName === "CANVAS" || el.tagName === "IFRAME";
   }
 
   function paint(el, under, parentColor, parentFill, parentStroke) {
@@ -584,11 +599,12 @@
     for (var i = 0; i < list.length; i++) {
       var m = list[i];
       var t = m.target;
-      if (t.closest && (t.closest("#lp-bar") || t.closest("#lp-menu"))) continue;
+      if (t.closest && (t.closest("#lp-bar") || t.closest("#lp-menu") || t.closest("#lp-brand"))) continue;
       if (t === document.head || (t.parentNode === document.head) || (t.closest && t.closest("head"))) {
         fullPending = true; // neue Stilregeln (z. B. Tailwind)
         continue;
       }
+      if (m.type === "attributes" && m.attributeName === "style" && t.dataset && t.dataset.lpTop !== undefined) continue; // nur unser Verschieben
       if (m.type === "childList") {
         for (var j = 0; j < m.addedNodes.length; j++) if (m.addedNodes[j].nodeType === 1) queue.push(m.addedNodes[j]);
       } else if (t.nodeType === 1 && t !== d) {
@@ -666,7 +682,50 @@
     });
   }
 
+  // ---------- Logo oben ----------
+  function brandBand() {
+    if (document.getElementById("lp-brand")) return;
+    var band = document.createElement("div");
+    band.id = "lp-brand";
+    band.innerHTML =
+      '<a href="/" aria-label="Lebenplus, zurück zum Chat">' +
+      '<img class="lp-mark" src="/brand/mark.svg" alt="" width="30" height="30">' +
+      '<img class="lp-word" src="/brand/wordmark.png" alt="Lebenplus" width="117" height="15">' +
+      "</a>";
+    document.body.appendChild(band);
+    // Steht der body selbst relativ, bezieht sich „absolute“ auf ihn (er ist um BAND verschoben).
+    var positioned = getComputedStyle(document.body).position !== "static";
+    band.style.top = positioned ? -BAND + "px" : "0px";
+
+    // Fest oben angeheftete Kopfzeilen der Tools unter die Logo-Leiste schieben,
+    // bis man weiterscrollt.
+    var fixedTop = [];
+    function collect() {
+      fixedTop = [];
+      var all = document.body.getElementsByTagName("*");
+      for (var i = 0; i < all.length; i++) {
+        var el = all[i];
+        if (el.id === "lp-brand" || el.id === "lp-bar" || el.id === "lp-menu") continue;
+        var cs = getComputedStyle(el);
+        if (cs.position === "fixed" && (parseFloat(el.dataset.lpTop || cs.top) || 0) === 0 && cs.top !== "auto" && cs.bottom !== "0px") {
+          if (!el.dataset.lpTop) el.dataset.lpTop = cs.top;
+          fixedTop.push(el);
+        }
+      }
+      shift();
+    }
+    function shift() {
+      var off = Math.max(0, BAND - (window.scrollY || 0));
+      for (var i = 0; i < fixedTop.length; i++) fixedTop[i].style.setProperty("top", off + "px", "important");
+    }
+    window.addEventListener("scroll", shift, { passive: true });
+    collect();
+    window.addEventListener("load", collect);
+    setTimeout(collect, 600);
+  }
+
   function start() {
+    brandBand();
     bar();
     if (!active) return;
     if (window.Chart && !window.Chart.__lpDefaults && window.Chart.defaults && dark) {
