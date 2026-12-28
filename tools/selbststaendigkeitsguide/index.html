@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LebenPlus StartUp Guide 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #f8fafc; 
+            color: #334155;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        h1, h2, h3, h4, h5, .font-heading { font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+        }
+
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 600px; 
+            margin: 0 auto; 
+            height: 300px; 
+            max-height: 400px;
+        }
+        @media (min-width: 768px) { .chart-container { height: 350px; } }
+        
+        .nav-link { position: relative; color: #64748b; transition: all 0.3s; }
+        .nav-link:hover { color: #0f172a; }
+        .nav-link.active { color: #dc2626; font-weight: 600; }
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -24px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: #dc2626;
+            border-radius: 3px 3px 0 0;
+        }
+
+        .feature-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .feature-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); border-color: #cbd5e1; }
+        
+        .check-list li { padding-left: 1.75rem; position: relative; margin-bottom: 0.5rem; }
+        .check-list li::before {
+            content: "✓";
+            position: absolute; left: 0; top: 0;
+            color: #059669; font-weight: 800;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-enter { animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen selection:bg-red-100 selection:text-red-900">
+
+    <!-- Header -->
+    <header class="glass-nav sticky top-0 z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('dashboard')">
+                    <div class="h-10 w-10 bg-gradient-to-br from-red-600 to-red-700 rounded-xl flex items-center justify-center text-white font-bold text-2xl shadow-lg shadow-red-500/30">+</div>
+                    <div class="flex flex-col">
+                        <span class="font-heading font-extrabold text-lg md:text-xl text-slate-900 tracking-tight leading-none">LebenPlus StartUp Guide</span>
+                        <span class="text-[10px] font-bold text-red-600 uppercase tracking-[0.15em] mt-1">Planung 2026</span>
+                    </div>
+                </div>
+                
+                <nav class="hidden md:flex space-x-8 h-full items-center">
+                    <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-link active px-1 text-sm font-medium">Dashboard & Partner</button>
+                    <button onclick="switchView('forms')" id="nav-forms" class="nav-link px-1 text-sm font-medium">Rechtsformen</button>
+                    <button onclick="switchView('expat')" id="nav-expat" class="nav-link px-1 text-sm font-medium">DE & AT Spezial</button>
+                    <button onclick="switchView('calculator')" id="nav-calculator" class="nav-link px-1 text-sm font-medium">Kostenrechner</button>
+                </nav>
+
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+            </div>
+        </div>
+        
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-gray-100 shadow-xl absolute w-full left-0 z-50">
+            <div class="px-4 py-2 space-y-1">
+                <button onclick="switchView('dashboard')" class="block w-full text-left px-3 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-red-50 hover:text-red-700">Dashboard & Partner</button>
+                <button onclick="switchView('forms')" class="block w-full text-left px-3 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-red-50 hover:text-red-700">Rechtsformen</button>
+                <button onclick="switchView('expat')" class="block w-full text-left px-3 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-red-50 hover:text-red-700">DE & AT Spezial</button>
+                <button onclick="switchView('calculator')" class="block w-full text-left px-3 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-red-50 hover:text-red-700">Kostenrechner</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full relative">
+
+        <!-- VIEW: DASHBOARD -->
+        <section id="view-dashboard" class="space-y-12 animate-enter">
+            <div class="text-center max-w-3xl mx-auto mt-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 border border-red-100 text-red-600 text-xs font-bold uppercase tracking-wide mb-6">
+                    <span class="relative flex h-2 w-2">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+                    </span>
+                    Aktualisiert für das Geschäftsjahr 2026
+                </div>
+                <h1 class="text-4xl md:text-6xl font-extrabold text-slate-900 mb-6 tracking-tight">
+                    Ihr Start in der Schweiz. <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-600 to-red-800">Erfolgreich & Sicher.</span>
+                </h1>
+                <p class="text-xl text-slate-500 leading-relaxed">
+                    Der interaktive Guide für Unternehmer aus Deutschland und Österreich. Verstehen Sie Rechtsformen, Steuern und Aufenthaltsregeln – ohne Juristendeutsch.
+                </p>
+            </div>
+
+            <!-- LEBENPLUS PREMIUM CARD -->
+            <div class="relative rounded-2xl overflow-hidden shadow-2xl transform transition hover:scale-[1.01] duration-500 group">
+                <div class="absolute inset-0 bg-slate-900">
+                    <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900"></div>
+                    <div class="absolute -top-24 -right-24 w-80 h-80 bg-red-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse"></div>
+                    <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-blue-600 rounded-full mix-blend-multiply filter blur-3xl opacity-10"></div>
+                </div>
+
+                <div class="relative z-10 p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
+                    <div class="flex-1 text-left">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="px-3 py-1 rounded bg-white/10 border border-white/20 text-white text-xs font-bold uppercase tracking-wider backdrop-blur-sm">Exklusiv-Service</div>
+                        </div>
+                        <h2 class="text-3xl font-bold text-white mb-4">Brauchen Sie persönliche Begleitung?</h2>
+                        <p class="text-slate-300 text-lg mb-6 leading-relaxed">
+                            Der Schritt in die Schweiz ist komplex. Wir verbinden Sie mit den <strong>LebenPlus Partnern</strong> – handverlesene Experten für Steuern, Recht und Relocation.
+                        </p>
+                        <div class="flex flex-wrap gap-4 text-slate-400 text-sm font-medium">
+                            <span class="flex items-center gap-1"><svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Verifizierte Kanzleien</span>
+                            <span class="flex items-center gap-1"><svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Firmengründung</span>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <a href="mailto:team@lebenplus-consulting.ch?subject=Anfrage%20LebenPlus%20Partner%20Netzwerk%20-%20Start%202026&body=Sehr%20geehrtes%20Team%20von%20LebenPlus-Consulting%2C%0A%0AIch%20plane%20den%20Schritt%20in%20die%20Selbst%C3%A4ndigkeit%20in%20der%20Schweiz.%0A%0ABitte%20nehmen%20Sie%20Kontakt%20mit%20mir%20auf." 
+                           class="group relative inline-flex items-center justify-center px-8 py-4 text-base font-bold text-slate-900 transition-all duration-200 bg-white border border-transparent rounded-xl shadow-lg hover:bg-gray-50 hover:scale-105">
+                            <span class="mr-2 text-xl">📩</span> Anfrage senden
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div onclick="switchView('forms')" class="feature-card bg-white p-8 rounded-2xl border border-slate-200 cursor-pointer group relative overflow-hidden">
+                    <div class="h-12 w-12 bg-red-50 rounded-xl flex items-center justify-center text-2xl mb-6 text-red-600 group-hover:scale-110 transition duration-300">⚖️</div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Rechtsformen</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">Einzelfirma, GmbH oder AG? Ein direkter Vergleich von Haftung, Kosten und Reputation.</p>
+                </div>
+                <div onclick="switchView('expat')" class="feature-card bg-white p-8 rounded-2xl border border-slate-200 cursor-pointer group relative overflow-hidden">
+                    <div class="h-12 w-12 bg-blue-50 rounded-xl flex items-center justify-center text-2xl mb-6 text-blue-600 group-hover:scale-110 transition duration-300">🌍</div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">DE & AT Spezial</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">Wichtige Infos zu Grenzgänger-Status, Wohnsitzpflicht und der "Strohmann"-Regel.</p>
+                </div>
+                <div onclick="switchView('calculator')" class="feature-card bg-white p-8 rounded-2xl border border-slate-200 cursor-pointer group relative overflow-hidden">
+                    <div class="h-12 w-12 bg-green-50 rounded-xl flex items-center justify-center text-2xl mb-6 text-green-600 group-hover:scale-110 transition duration-300">🧮</div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Kostenrechner</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">Lohn vs. Dividende: Simulieren Sie Gründungskosten und Netto-Einkommen.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: FORMS -->
+        <section id="view-forms" class="hidden space-y-8 animate-enter">
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">Rechtsformen 2026</h2>
+                <p class="text-slate-500 max-w-2xl">Der Vergleich zeigt die drei häufigsten Formen. Für Expats ist die Haftung und die Wohnsitzfrage oft entscheidend.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Einzelfirma -->
+                <div class="bg-white rounded-2xl p-1 border border-slate-200 hover:shadow-xl transition duration-300 flex flex-col">
+                    <div class="p-6 bg-slate-50 rounded-t-xl border-b border-slate-100">
+                        <div class="flex justify-between items-start">
+                            <h3 class="text-xl font-bold text-slate-800">Einzelfirma</h3>
+                            <span class="bg-slate-200 text-slate-600 text-[10px] font-bold px-2 py-1 rounded uppercase">Solo</span>
+                        </div>
+                        <div class="mt-4 text-3xl font-bold text-slate-900">0 <span class="text-sm font-medium text-slate-500">CHF Kapital</span></div>
+                    </div>
+                    <div class="p-6 flex-grow">
+                        <ul class="space-y-4 text-sm text-slate-600 check-list">
+                            <li>Kein Mindestkapital</li>
+                            <li>Einfache Gründung</li>
+                            <li>Keine Doppelbesteuerung (Lohn=Gewinn)</li>
+                        </ul>
+                    </div>
+                </div>
+                <!-- GmbH -->
+                <div class="bg-white rounded-2xl p-1 border-2 border-red-500 shadow-2xl relative transform md:-translate-y-4 flex flex-col z-10">
+                    <div class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-red-600 text-white text-xs font-bold px-4 py-1 rounded-full shadow-lg tracking-wider">TOP WAHL</div>
+                    <div class="p-6 bg-red-50 rounded-t-xl border-b border-red-100">
+                        <div class="flex justify-between items-start">
+                            <h3 class="text-xl font-bold text-red-900">GmbH</h3>
+                            <span class="bg-red-200 text-red-800 text-[10px] font-bold px-2 py-1 rounded uppercase">KMU Standard</span>
+                        </div>
+                        <div class="mt-4 text-3xl font-bold text-slate-900">20'000 <span class="text-sm font-medium text-slate-500">CHF</span></div>
+                    </div>
+                    <div class="p-6 flex-grow">
+                        <ul class="space-y-4 text-sm text-slate-600 check-list">
+                            <li>Haftung beschränkt</li>
+                            <li>Investoren möglich</li>
+                            <li>Arbeitslosenversicherung möglich (als Angestellter)</li>
+                        </ul>
+                    </div>
+                </div>
+                <!-- AG -->
+                <div class="bg-white rounded-2xl p-1 border border-slate-200 hover:shadow-xl transition duration-300 flex flex-col">
+                    <div class="p-6 bg-slate-50 rounded-t-xl border-b border-slate-100">
+                        <div class="flex justify-between items-start">
+                            <h3 class="text-xl font-bold text-slate-800">AG</h3>
+                            <span class="bg-slate-200 text-slate-600 text-[10px] font-bold px-2 py-1 rounded uppercase">Premium</span>
+                        </div>
+                        <div class="mt-4 text-3xl font-bold text-slate-900">100'000 <span class="text-sm font-medium text-slate-500">CHF</span></div>
+                    </div>
+                    <div class="p-6 flex-grow">
+                        <ul class="space-y-4 text-sm text-slate-600 check-list">
+                            <li>Vollständige Anonymität (Aktionäre)</li>
+                            <li>Höchste Kreditwürdigkeit</li>
+                            <li>Einfache Anteilsübertragung</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 mt-8">
+                <h3 class="font-bold text-lg mb-6 text-slate-800">Kostenvergleich Gründung</h3>
+                <div class="chart-container">
+                    <canvas id="formsChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: EXPAT -->
+        <section id="view-expat" class="hidden space-y-8 animate-enter">
+            <div class="bg-white p-8 rounded-2xl shadow-sm border-l-4 border-blue-600 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div>
+                    <h2 class="text-3xl font-bold text-slate-900 mb-2">Guide für DE & AT</h2>
+                    <p class="text-slate-500">Unterscheiden Sie zwingend zwischen Zuzug und Grenzgänger-Status.</p>
+                </div>
+                <a href="mailto:team@lebenplus-consulting.ch?subject=Status%20Frage&body=Hallo%20Team," class="px-4 py-2 bg-blue-50 text-blue-600 font-bold rounded-lg text-sm hover:bg-blue-100 transition whitespace-nowrap">
+                    Experten fragen →
+                </a>
+            </div>
+
+            <div class="flex justify-center mb-8">
+                <div class="bg-slate-100 p-1 rounded-xl inline-flex shadow-inner">
+                    <button onclick="toggleExpatTab('wohnsitz')" id="btn-wohnsitz" class="px-6 py-2 rounded-lg text-sm font-bold transition-all shadow-sm bg-white text-blue-600">Zuzug Schweiz</button>
+                    <button onclick="toggleExpatTab('grenz')" id="btn-grenz" class="px-6 py-2 rounded-lg text-sm font-bold transition-all text-slate-500 hover:text-slate-700">Grenzgänger</button>
+                </div>
+            </div>
+
+            <div id="content-wohnsitz" class="animate-enter space-y-6">
+                <div class="bg-gradient-to-br from-blue-50 to-white border border-blue-100 p-8 rounded-2xl">
+                    <h3 class="text-xl font-bold text-blue-900 mb-4">Szenario: Wohnsitznahme</h3>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="font-bold text-slate-800 mb-2">Bewilligung B</h4>
+                            <p class="text-sm text-slate-600">Anspruch besteht, wenn das Einkommen zum Leben reicht. Gültigkeit 5 Jahre.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 mb-2">Versicherung</h4>
+                            <p class="text-sm text-slate-600">Krankenkasse (Kopfprämie) ist Pflicht. Keine Familienversicherung!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-grenz" class="hidden animate-enter space-y-6">
+                <div class="bg-gradient-to-br from-orange-50 to-white border border-orange-100 p-8 rounded-2xl">
+                    <h3 class="text-xl font-bold text-orange-900 mb-4">Szenario: Grenzgänger</h3>
+                    <div class="bg-white p-6 rounded-xl border border-red-100 shadow-sm mb-6 flex gap-4">
+                        <div class="text-3xl">🛑</div>
+                        <div>
+                            <h4 class="font-bold text-red-700">Die "Strohmann"-Hürde</h4>
+                            <p class="text-sm text-slate-600 mt-1">Ohne Wohnsitz in CH braucht eine GmbH/AG einen lokalen Direktor (Anwalt/Treuhänder). Zusatzkosten: ca. 3'000-6'000 CHF/Jahr.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: CALCULATOR -->
+        <section id="view-calculator" class="hidden space-y-8 animate-enter">
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
+                <h2 class="text-3xl font-bold text-slate-900 mb-2">Kosten-Simulator 2026</h2>
+                <p class="text-slate-500">Lohn vs. Dividende: Ein wichtiger Entscheid für GmbH-Inhaber.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Controls -->
+                <div class="lg:col-span-4 bg-white p-6 rounded-2xl shadow-lg border border-slate-100 h-fit">
+                    <h3 class="font-bold text-slate-800 mb-6 pb-2 border-b border-slate-100">Parameter</h3>
+                    
+                    <div class="space-y-5">
+                        <div class="group">
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Rechtsform</label>
+                            <div class="relative">
+                                <select id="calc-form" onchange="updateCalculator()" class="block w-full pl-3 pr-10 py-3 text-base border-gray-200 focus:outline-none focus:ring-2 focus:ring-red-500 rounded-lg bg-slate-50 transition">
+                                    <option value="einzel">Einzelfirma</option>
+                                    <option value="gmbh">GmbH</option>
+                                    <option value="ag">AG</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- STRATEGY SELECTOR (HIDDEN FOR EINZELFIRMA) -->
+                        <div id="strategy-control" class="hidden group animate-enter">
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Auszahlungs-Strategie</label>
+                            <div class="relative">
+                                <select id="calc-strategy" onchange="updateCalculator()" class="block w-full pl-3 pr-10 py-3 text-base border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-lg bg-slate-50 transition">
+                                    <option value="salary">Standard (Lohnbezug)</option>
+                                    <option value="dividend">Dividende (Risiko!)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- EXPLANATION BOXES -->
+                        <div id="msg-salary" class="hidden bg-blue-50 border border-blue-100 p-4 rounded-xl text-sm text-slate-700 space-y-2 animate-enter">
+                            <div class="flex items-center gap-2 font-bold text-blue-900">
+                                <span>ℹ️</span> <span>GmbH Standard</span>
+                            </div>
+                            <p class="text-xs">Sie zahlen sich einen Lohn. Darauf fallen <strong>Sozialabgaben</strong> (AHV/PK) an. Der Lohn mindert den Unternehmensgewinn (= weniger Gewinnsteuer).</p>
+                        </div>
+
+                        <div id="msg-dividend" class="hidden bg-orange-50 border border-orange-100 p-4 rounded-xl text-sm text-slate-700 space-y-2 animate-enter">
+                            <div class="flex items-center gap-2 font-bold text-orange-900">
+                                <span>⚠️</span> <span>Dividenden-Strategie</span>
+                            </div>
+                            <p class="text-xs">Sie zahlen keinen/wenig Lohn und nehmen den Gewinn als Dividende. <br><strong>Vorteil:</strong> Keine AHV auf Dividenden. <br><strong>Risiko:</strong> Die AHV kann dies als "Verdecktes Arbeitsverhältnis" einstufen und Nachzahlungen fordern!</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Umsatz (CHF)</label>
+                            <input type="number" id="calc-revenue" value="180000" oninput="updateCalculator()" class="block w-full pl-3 pr-3 py-3 text-base border border-gray-200 focus:outline-none focus:ring-2 focus:ring-red-500 rounded-lg bg-slate-50 transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Betriebskosten (CHF)</label>
+                            <input type="number" id="calc-costs" value="40000" oninput="updateCalculator()" class="block w-full pl-3 pr-3 py-3 text-base border border-gray-200 focus:outline-none focus:ring-2 focus:ring-red-500 rounded-lg bg-slate-50 transition">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Wohnsitz</label>
+                            <select id="calc-loc" onchange="updateCalculator()" class="block w-full pl-3 pr-10 py-3 text-base border-gray-200 focus:outline-none focus:ring-2 focus:ring-red-500 rounded-lg bg-slate-50 transition">
+                                <option value="ch">Schweiz (Zuzug)</option>
+                                <option value="de_at">DE/AT (Grenzgänger)</option>
+                            </select>
+                            <div id="director-warning" class="hidden mt-3 p-3 bg-red-50 border border-red-100 rounded-lg">
+                                <p class="text-xs text-red-700 font-medium">INFO: +4'000 CHF für Treuhand-Direktor addiert.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="updateCalculator()" class="w-full mt-8 bg-slate-900 text-white font-bold py-4 rounded-xl shadow-lg hover:bg-slate-800 hover:shadow-xl transition transform active:scale-95">
+                        Berechnen
+                    </button>
+                </div>
+
+                <!-- Results -->
+                <div class="lg:col-span-8 space-y-6">
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-gradient-to-br from-green-50 to-emerald-50 p-6 rounded-2xl border border-green-100">
+                            <span class="text-xs font-bold text-green-700 uppercase tracking-wide">Netto (Privat)</span>
+                            <span id="res-net" class="block text-3xl md:text-4xl font-extrabold text-slate-800 mt-2">--</span>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl border border-slate-100">
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">Startkosten</span>
+                            <span id="res-startup" class="block text-3xl font-bold text-slate-600 mt-2">--</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-4 text-center bg-white p-4 rounded-2xl border border-slate-100">
+                        <div class="p-2 border-r border-slate-100">
+                            <span id="label-tax1" class="block text-[10px] md:text-xs text-slate-400 font-bold uppercase">Gewinnsteuer (Firma)</span>
+                            <span id="res-corptax" class="font-bold text-slate-800 md:text-lg">--</span>
+                        </div>
+                        <div class="p-2 border-r border-slate-100">
+                            <span class="block text-[10px] md:text-xs text-slate-400 font-bold uppercase">Sozialabgaben</span>
+                            <span id="res-social" class="font-bold text-orange-600 md:text-lg">--</span>
+                        </div>
+                        <div class="p-2">
+                            <span class="block text-[10px] md:text-xs text-slate-400 font-bold uppercase">Einkommenssteuer</span>
+                            <span id="res-incometax" class="font-bold text-red-600 md:text-lg">--</span>
+                        </div>
+                    </div>
+
+                    <!-- Chart -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 h-[350px] flex flex-col justify-center">
+                        <div class="chart-container">
+                            <canvas id="calcChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="mb-8">
+                <h5 class="font-bold text-slate-900 text-lg mb-2">Noch Fragen offen?</h5>
+                <p class="text-slate-500 mb-6">Unser Partner-Netzwerk hilft Ihnen beim Start.</p>
+                <a href="mailto:team@lebenplus-consulting.ch?subject=Allgemeine%20Anfrage" class="inline-block bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-8 rounded-full transition shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                    Kontakt aufnehmen
+                </a>
+            </div>
+            <div class="border-t border-slate-100 pt-8 flex flex-col md:flex-row justify-center items-center gap-4 text-xs text-slate-400">
+                <span>© 2025 LebenPlus StartUp Guide</span>
+                <span class="hidden md:inline">•</span>
+                <span>Datenbasis: AHV 21 / MWST 8.1%</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Logic -->
+    <script>
+        const state = {
+            view: 'dashboard',
+            charts: { forms: null, calc: null },
+            forms: {
+                einzel: { startup: 800, minCap: 0, directorFee: 0 },
+                gmbh: { startup: 2500, minCap: 20000, directorFee: 4000 },
+                ag: { startup: 5000, minCap: 50000, directorFee: 5000 }
+            }
+        };
+
+        const getEl = (id) => document.getElementById(id);
+
+        function switchView(viewName) {
+            ['dashboard', 'forms', 'expat', 'calculator'].forEach(v => {
+                const el = getEl(`view-${v}`);
+                if(el) { el.classList.add('hidden'); el.classList.remove('animate-enter'); }
+                const nav = getEl(`nav-${v}`);
+                if(nav) nav.classList.remove('active');
+            });
+            const target = getEl(`view-${viewName}`);
+            target.classList.remove('hidden');
+            void target.offsetWidth; 
+            target.classList.add('animate-enter');
+            const activeNav = getEl(`nav-${viewName}`);
+            if(activeNav) activeNav.classList.add('active');
+            getEl('mobile-menu').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (viewName === 'forms' && !state.charts.forms) setTimeout(initFormsChart, 100);
+            if (viewName === 'calculator') setTimeout(updateCalculator, 100);
+        }
+
+        function toggleMobileMenu() {
+            getEl('mobile-menu').classList.toggle('hidden');
+        }
+
+        function toggleExpatTab(tab) {
+            const btnW = getEl('btn-wohnsitz');
+            const btnG = getEl('btn-grenz');
+            const contentW = getEl('content-wohnsitz');
+            const contentG = getEl('content-grenz');
+            if (tab === 'wohnsitz') {
+                contentW.classList.remove('hidden'); contentG.classList.add('hidden');
+                btnW.className = "px-6 py-2 rounded-lg text-sm font-bold transition-all shadow-sm bg-white text-blue-600";
+                btnG.className = "px-6 py-2 rounded-lg text-sm font-bold transition-all text-slate-500 hover:text-slate-700";
+            } else {
+                contentW.classList.add('hidden'); contentG.classList.remove('hidden');
+                btnG.className = "px-6 py-2 rounded-lg text-sm font-bold transition-all shadow-sm bg-white text-blue-600";
+                btnW.className = "px-6 py-2 rounded-lg text-sm font-bold transition-all text-slate-500 hover:text-slate-700";
+            }
+        }
+
+        Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+        Chart.defaults.color = '#64748b';
+
+        function initFormsChart() {
+            const ctx = getEl('formsChart').getContext('2d');
+            state.charts.forms = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Einzelfirma', 'GmbH', 'AG'],
+                    datasets: [
+                        { label: 'Min. Kapital', data: [0, 20000, 50000], backgroundColor: '#dc2626', borderRadius: 6, barPercentage: 0.6 },
+                        { label: 'Gründungskosten', data: [800, 2500, 5000], backgroundColor: '#1e293b', borderRadius: 6, barPercentage: 0.6 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } },
+                    scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' }, border: { display: false } }, x: { grid: { display: false }, border: { display: false } } }
+                }
+            });
+        }
+
+        function updateCalculator() {
+            const form = getEl('calc-form').value;
+            const rev = parseFloat(getEl('calc-revenue').value) || 0;
+            const cost = parseFloat(getEl('calc-costs').value) || 0;
+            const loc = getEl('calc-loc').value;
+            const strategy = getEl('calc-strategy').value;
+
+            // UI Control for GmbH/AG options
+            if (form === 'gmbh' || form === 'ag') {
+                getEl('strategy-control').classList.remove('hidden');
+                if(strategy === 'salary') {
+                    getEl('msg-salary').classList.remove('hidden');
+                    getEl('msg-dividend').classList.add('hidden');
+                } else {
+                    getEl('msg-salary').classList.add('hidden');
+                    getEl('msg-dividend').classList.remove('hidden');
+                }
+            } else {
+                getEl('strategy-control').classList.add('hidden');
+                getEl('msg-salary').classList.add('hidden');
+                getEl('msg-dividend').classList.add('hidden');
+            }
+
+            let startup = state.forms[form].startup;
+            
+            // Director Fee check
+            const needsDirector = (loc === 'de_at' && (form === 'gmbh' || form === 'ag'));
+            if (needsDirector) {
+                getEl('director-warning').classList.remove('hidden');
+            } else {
+                getEl('director-warning').classList.add('hidden');
+            }
+            let extraOpCosts = needsDirector ? state.forms[form].directorFee : 0;
+            let operatingProfit = Math.max(0, rev - cost - extraOpCosts); // Vor Lohn/Steuer
+
+            let socialLoad = 0;
+            let corpTax = 0;
+            let incomeTax = 0;
+            let net = 0;
+
+            if (form === 'einzel') {
+                // Einzelfirma: Social on Net Profit (~10%)
+                // No Corp Tax. Income tax on Profit.
+                socialLoad = operatingProfit * 0.097; 
+                let taxableBase = operatingProfit - socialLoad;
+                let taxRate = (loc === 'de_at') ? 0.35 : 0.18; 
+                incomeTax = taxableBase * taxRate;
+                net = operatingProfit - socialLoad - incomeTax;
+            } else {
+                // GmbH/AG
+                if (strategy === 'salary') {
+                    // Standard: Pay mostly Salary.
+                    // Assumption: Profit is reduced to near zero by salary.
+                    // Social (~15% total) on Salary.
+                    // Corp Tax ~0. Income Tax on Salary.
+                    
+                    // Math: OperatingProfit = Salary + Social(Employer Part). 
+                    // Employer Part approx 7%. 
+                    // Salary = OperatingProfit / 1.07
+                    
+                    let grossSalary = operatingProfit / 1.07;
+                    let employerSocial = operatingProfit - grossSalary;
+                    let employeeSocial = grossSalary * 0.07; // Approx
+                    
+                    socialLoad = employerSocial + employeeSocial; // Total Social paid to State
+                    
+                    // Corp Profit = 0 -> Corp Tax = 0
+                    corpTax = 0;
+                    
+                    // Income Tax on Gross Salary (minus employee social)
+                    let taxableIncome = grossSalary - employeeSocial;
+                    let taxRate = (loc === 'de_at') ? 0.35 : 0.18;
+                    incomeTax = taxableIncome * taxRate;
+                    
+                    net = operatingProfit - socialLoad - incomeTax; // Simplified "Net in Pocket"
+
+                } else {
+                    // Dividend Strategy (No Salary)
+                    // Operating Profit becomes Corp Profit.
+                    // 1. Pay Corp Tax (~15%)
+                    corpTax = operatingProfit * 0.15;
+                    
+                    // 2. Net Profit distributed as Dividend
+                    let dividend = operatingProfit - corpTax;
+                    
+                    // 3. Social = 0 (Risky!)
+                    socialLoad = 0;
+                    
+                    // 4. Income Tax on Dividend
+                    // Dividends often taxed at reduced rate (Teilbesteuerung ~60-70% base).
+                    // Effective rate approx 15-20% depending on Canton.
+                    // Or if DE/AT resident: 25% Abgeltungssteuer or similar.
+                    let divTaxRate = (loc === 'de_at') ? 0.25 : 0.15; 
+                    incomeTax = dividend * divTaxRate;
+                    
+                    net = dividend - incomeTax;
+                }
+            }
+
+            const fmt = (num) => Math.round(num).toLocaleString('de-CH');
+            
+            getEl('res-startup').innerText = fmt(startup) + ' CHF';
+            getEl('res-corptax').innerText = fmt(corpTax) + ' CHF';
+            getEl('res-social').innerText = fmt(socialLoad) + ' CHF';
+            getEl('res-incometax').innerText = fmt(incomeTax) + ' CHF';
+            getEl('res-net').innerText = fmt(net) + ' CHF';
+
+            const ctx = getEl('calcChart').getContext('2d');
+            if(state.charts.calc) state.charts.calc.destroy();
+            
+            state.charts.calc = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Netto (Privat)', 'Sozialabgaben', 'Steuern (Firma+Privat)', 'Betriebskosten'],
+                    datasets: [{
+                        data: [net, socialLoad, corpTax + incomeTax, cost + extraOpCosts],
+                        backgroundColor: ['#10b981', '#f97316', '#dc2626', '#cbd5e1'],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'right', labels: { usePointStyle: true, boxWidth: 8, font: {size: 11} } } },
+                    cutout: '65%'
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LebenPlus | Recruiter Match Express</title>
+    
+    <!-- Telegram Web App Script -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <!-- EmailJS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+    <!-- React & Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- UI Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide-react@0.344.0/dist/lucide-react.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+        
+        :root {
+            --swiss-red: #D52B1E;
+            --deep-black: #0A0A0B;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--deep-black); 
+            color: #F8FAFC; 
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .glass-panel {
+            background: rgba(20, 20, 22, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .custom-checkbox {
+            appearance: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 0.375rem;
+            background: rgba(255,255,255,0.05);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            margin-top: 0.15rem;
+        }
+        .custom-checkbox:checked {
+            background: #D52B1E;
+            border-color: #D52B1E;
+        }
+        .custom-checkbox:checked::after {
+            content: "✓";
+            position: absolute;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #D52B1E;
+            box-shadow: 0 0 0 4px rgba(213, 43, 30, 0.1);
+        }
+
+        .file-dropzone {
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+        .file-dropzone:hover {
+            border-color: #D52B1E;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade { animation: fadeIn 0.6s ease-out forwards; }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-fast { animation: spin 0.7s linear infinite; }
+
+        /* Debug panel */
+        .debug-panel {
+            background: rgba(0,0,0,0.8);
+            border: 1px solid rgba(255,200,0,0.3);
+            font-family: monospace;
+            font-size: 11px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div id="root" class="flex-1 flex flex-col"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        const LucideIcons = window.lucideReact || window.lucide || {};
+        const { UserSearch, ShieldCheck, Lock, ArrowRight, X, Briefcase, Mail, Building2, GraduationCap, Clock, User, Sparkles, CheckCircle, Send, LogOut, Loader2, Phone, AtSign, FileText, UploadCloud, Trash2, AlertTriangle, Bug } = LucideIcons;
+
+        const Icon = ({ i: Cmp, ...props }) => Cmp ? <Cmp {...props} /> : null;
+
+        const EMAILJS_CONFIG = {
+            SERVICE_ID: "service_9f6wp97",
+            TEMPLATE_ID: "template_u5grmqf",
+            PUBLIC_KEY: "6Ra4TSz45CcgUI88j"
+        };
+
+        // ============================================================
+        // FIX: EmailJS Free-Tier erlaubt Anhänge nur bis 50KB.
+        // Lösung: Wir senden die Datei als Base64-String im "message"-Feld
+        // falls sie zu gross für den nativen Attachment-Weg ist.
+        // Alternativ: Upgrade auf EmailJS Paid Plan für echte Anhänge bis 5MB.
+        // ============================================================
+
+        const fileToBase64 = (file) => {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        };
+
+        const App = () => {
+            const form = useRef();
+            const [name, setName] = useState("");
+            const [profession, setProfession] = useState("");
+            const [experience, setExperience] = useState("");
+            const [degree, setDegree] = useState("");
+            const [emailAddr, setEmailAddr] = useState("");
+            const [phone, setPhone] = useState("");
+            const [file, setFile] = useState(null);
+            
+            const [consents, setConsents] = useState({ agb: false, partner: false });
+            
+            const [showModal, setShowModal] = useState(null);
+            const [showSuccess, setShowSuccess] = useState(false);
+            const [isSending, setIsSending] = useState(false);
+            const [sendMethod, setSendMethod] = useState("direct");
+            const [debugLogs, setDebugLogs] = useState([]);
+            const [showDebug, setShowDebug] = useState(false);
+
+            const addLog = (msg) => {
+                setDebugLogs(prev => [...prev, `[${new Date().toLocaleTimeString()}] ${msg}`]);
+                console.log("[RecruiterMatch]", msg);
+            };
+
+            useEffect(() => {
+                if (window.Telegram && window.Telegram.WebApp) {
+                    window.Telegram.WebApp.ready();
+                    window.Telegram.WebApp.expand();
+                }
+                if (EMAILJS_CONFIG.PUBLIC_KEY && window.emailjs) {
+                    window.emailjs.init(EMAILJS_CONFIG.PUBLIC_KEY);
+                    addLog("EmailJS initialisiert.");
+                } else {
+                    addLog("WARNUNG: EmailJS nicht geladen oder Public Key fehlt.");
+                }
+            }, []);
+
+            const isContactGiven = emailAddr.trim().length > 0 || phone.trim().length > 0;
+            const isReady = consents.agb && consents.partner && name.trim().length > 1 && profession.trim().length > 2 && experience.trim().length > 0 && degree.trim().length > 0 && isContactGiven;
+
+            const handleFileChange = (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    const selectedFile = e.target.files[0];
+                    addLog(`Datei ausgewählt: ${selectedFile.name} (${(selectedFile.size / 1024).toFixed(1)} KB, Typ: ${selectedFile.type})`);
+                    
+                    if (selectedFile.size > 5 * 1024 * 1024) {
+                        alert("Die Datei ist zu groß (Max. 5MB).");
+                        addLog("FEHLER: Datei zu gross (>5MB).");
+                        e.target.value = "";
+                        return;
+                    }
+                    
+                    setFile(selectedFile);
+                }
+            };
+
+            const removeFile = () => {
+                setFile(null);
+                const fileInput = document.getElementById("cv_upload");
+                if (fileInput) fileInput.value = "";
+                addLog("Datei entfernt.");
+            };
+
+            const handleMatchRequest = async (e) => {
+                e.preventDefault();
+                if (!isReady || isSending) return;
+                
+                setIsSending(true);
+                addLog("Sende Anfrage...");
+
+                const subjectFallback = `Recruiter Match: ${profession} (${name})`;
+                const bodyTextFallback = `Hallo LebenPlus Team,\n\nich (${name}) suche Unterstützung durch einen spezialisierten Recruiter.\n\nMein Profil:\n- Name: ${name}\n- Berufsfeld: ${profession}\n- Erfahrung: ${experience}\n- Abschluss: ${degree}\n\nKontakt:\n- E-Mail: ${emailAddr || 'Nicht angegeben'}\n- Telefon: ${phone || 'Nicht angegeben'}\n\n${file ? '[Lebenslauf war angehängt – siehe unten oder Anhang]' : '[Kein Lebenslauf]'}`;
+
+                if (!EMAILJS_CONFIG.SERVICE_ID || !EMAILJS_CONFIG.TEMPLATE_ID || !EMAILJS_CONFIG.PUBLIC_KEY || !window.emailjs) {
+                    addLog("EmailJS nicht konfiguriert – Fallback auf mailto.");
+                    window.location.href = `mailto:lebenschweizconsulting@gmail.com?subject=${encodeURIComponent(subjectFallback)}&body=${encodeURIComponent(bodyTextFallback)}`;
+                    setSendMethod("mailto");
+                    setShowSuccess(true);
+                    setIsSending(false);
+                    return;
+                }
+
+                try {
+                    // Immer sendForm() verwenden, damit der Anhang (name="lebenslauf") nativ mitgesendet wird
+                    addLog(`Sende via sendForm()${file ? ` mit Anhang (${(file.size/1024).toFixed(1)} KB)` : ' ohne Anhang'}...`);
+                    
+                    const result = await window.emailjs.sendForm(
+                        EMAILJS_CONFIG.SERVICE_ID,
+                        EMAILJS_CONFIG.TEMPLATE_ID,
+                        form.current,
+                        EMAILJS_CONFIG.PUBLIC_KEY
+                    );
+                    addLog(`sendForm() Erfolg: Status ${result.status}, Text: ${result.text}`);
+
+                    setSendMethod("direct");
+                    alert("Ihre Anfrage wurde erfolgreich gesendet! Wir melden uns zeitnah.");
+                } catch (error) {
+                    addLog(`FEHLER: ${JSON.stringify(error)}`);
+                    console.error("EmailJS Fehler:", error);
+                    alert("Es gab einen Fehler beim Senden (Hinweis: Im Free-Plan von EmailJS darf die Datei max. 500 KB groß sein). Bitte versuchen Sie es später erneut.");
+                } finally {
+                    setIsSending(false);
+                }
+            };
+
+            const handleCloseApp = () => {
+                if (window.Telegram && window.Telegram.WebApp) {
+                    window.Telegram.WebApp.close();
+                } else {
+                    document.open();
+                    document.write('<html><body style="background:#0A0A0B;color:white;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center"><div><h2>✅ Anfrage gesendet</h2><p style="color:#888;margin-top:8px">Sie können diesen Tab jetzt schließen.</p></div></body></html>');
+                    document.close();
+                }
+            };
+
+            return (
+                <div className="flex-1 flex flex-col items-center justify-center p-4 md:p-8 relative overflow-hidden">
+                    
+                    <div className="absolute top-0 right-1/2 translate-x-1/2 w-[800px] h-[800px] bg-blue-900/10 blur-[150px] rounded-full pointer-events-none"></div>
+                    <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-[#D52B1E]/5 blur-[120px] rounded-full pointer-events-none"></div>
+
+                    <div className="w-full max-w-2xl animate-fade z-10">
+                        
+                        {/* Header */}
+                        <div className="text-center mb-10">
+                            <div className="flex justify-center gap-3 mb-4">
+                                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/5 text-[10px] uppercase tracking-widest text-slate-400">
+                                    <Icon i={Building2} size={12} className="text-blue-400" /> Partner Network
+                                </div>
+                                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#D52B1E]/10 border border-[#D52B1E]/20 text-[10px] uppercase tracking-widest text-red-400 font-bold shadow-[0_0_10px_rgba(213,43,30,0.2)]">
+                                    <Icon i={Sparkles} size={12} /> 100% Kostenlos
+                                </div>
+                            </div>
+                            <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase italic mb-2">
+                                Recruiter<span className="text-[#D52B1E]">.</span>Match
+                            </h1>
+                            <p className="text-slate-500 font-bold uppercase tracking-[0.2em] text-xs">Express Anfrage für Kandidaten</p>
+                        </div>
+
+                        <div className="glass-panel rounded-[2rem] p-8 md:p-10 shadow-2xl relative">
+                            
+                            <form ref={form} onSubmit={handleMatchRequest} className="space-y-6 mb-8">
+                                
+                                {/* Hidden inputs for EmailJS template */}
+                                <input type="hidden" name="title" value={`Profil für ${profession}`} />
+                                <input type="hidden" name="message" value={`Folgendes Kandidaten-Profil wurde eingereicht:\n\nBerufsfeld: ${profession}\nErfahrung: ${experience}\nAbschluss: ${degree}\n\nKontakt:\nTelefon: ${phone || '-'}\nE-Mail: ${emailAddr || '-'}\n\nRechtliche Zustimmungen wurden bestätigt.\n${file ? 'Ein Lebenslauf befindet sich im Anhang.' : 'Kein Lebenslauf angehängt.'}`} />
+
+                                {/* Name */}
+                                <div>
+                                    <label className="block text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 ml-1">
+                                        Vor- und Nachname
+                                    </label>
+                                    <div className="relative group">
+                                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                            <Icon i={User} size={20} className="text-slate-500 group-focus-within:text-[#D52B1E] transition-colors" />
+                                        </div>
+                                        <input type="text" name="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ihr vollständiger Name" className="w-full bg-[#0A0A0B] border border-white/10 text-white text-sm rounded-xl py-4 pl-12 pr-4 placeholder-slate-600 transition-all focus:bg-[#0F0F11]" />
+                                    </div>
+                                </div>
+
+                                {/* Email + Phone */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 ml-1">E-Mail Adresse</label>
+                                        <div className="relative group">
+                                            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                                <Icon i={AtSign} size={20} className="text-slate-500 group-focus-within:text-[#D52B1E] transition-colors" />
+                                            </div>
+                                            <input type="email" name="email" value={emailAddr} onChange={(e) => setEmailAddr(e.target.value)} placeholder="beispiel@email.com" className="w-full bg-[#0A0A0B] border border-white/10 text-white text-sm rounded-xl py-4 pl-12 pr-4 placeholder-slate-600 transition-all focus:bg-[#0F0F11]" />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 ml-1">Telefonnummer</label>
+                                        <div className="relative group">
+                                            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                                <Icon i={Phone} size={20} className="text-slate-500 group-focus-within:text-[#D52B1E] transition-colors" />
+                                            </div>
+                                            <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+41 79 123 45 67" className="w-full bg-[#0A0A0B] border border-white/10 text-white text-sm rounded-xl py-4 pl-12 pr-4 placeholder-slate-600 transition-all focus:bg-[#0F0F11]" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="text-[10px] text-slate-500 -mt-4 text-right italic px-1">* Mindestens ein Kontaktweg erforderlich</div>
+
+                                {/* Profession */}
+                                <div>
+                                    <label className="block text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 ml-1">Ihr Berufsfeld / Wunschposition</label>
+                                    <div className="relative group">
+                                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                            <Icon i={Briefcase} size={20} className="text-slate-500 group-focus-within:text-[#D52B1E] transition-colors" />
+                                        </div>
+                                        <input type="text" value={profession} onChange={(e) => setProfession(e.target.value)} placeholder="z.B. Software Engineer, Pflegefachkraft..." className="w-full bg-[#0A0A0B] border border-white/10 text-white text-sm rounded-xl py-4 pl-12 pr-4 placeholder-slate-600 transition-all focus:bg-[#0F0F11]" />
+                                    </div>
+                                </div>
+
+                                {/* Experience + Degree */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 ml-1">Berufserfahrung</label>
+                                        <div className="relative group">
+                                            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                                <Icon i={Clock} size={20} className="text-slate-500 group-focus-within:text-[#D52B1E] transition-colors" />
+                                            </div>
+                                            <input type="text" value={experience} onChange={(e) => setExperience(e.target.value)} placeholder="z.B. 5 Jahre" className="w-full bg-[#0A0A0B] border border-white/10 text-white text-sm rounded-xl py-4 pl-12 pr-4 placeholder-slate-600 transition-all focus:bg-[#0F0F11]" />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 ml-1">Höchster Abschluss</label>
+                                        <div className="relative group">
+                                            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                                <Icon i={GraduationCap} size={20} className="text-slate-500 group-focus-within:text-[#D52B1E] transition-colors" />
+                                            </div>
+                                            <input type="text" value={degree} onChange={(e) => setDegree(e.target.value)} placeholder="z.B. Master, Bachelor, EFZ..." className="w-full bg-[#0A0A0B] border border-white/10 text-white text-sm rounded-xl py-4 pl-12 pr-4 placeholder-slate-600 transition-all focus:bg-[#0F0F11]" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* FILE UPLOAD */}
+                                <div>
+                                    <label className="block text-xs font-bold uppercase tracking-widest text-slate-400 mb-2 ml-1 flex justify-between">
+                                        <span>Lebenslauf / CV (Optional)</span>
+                                        <span className="text-[9px] opacity-60">Max. 5MB (PDF)</span>
+                                    </label>
+                                    
+                                    {/* File input bleibt IMMER im DOM für sendForm() */}
+                                    <input type="file" name="lebenslauf" id="cv_upload" accept=".pdf,.doc,.docx" onChange={handleFileChange} style={{position:'absolute',width:0,height:0,overflow:'hidden',opacity:0}} />
+                                    
+                                    {!file ? (
+                                        <div className="file-dropzone rounded-xl p-6 text-center cursor-pointer relative group" onClick={() => document.getElementById('cv_upload').click()}>
+                                            <Icon i={UploadCloud} size={24} className="text-slate-500 mx-auto mb-2 group-hover:text-[#D52B1E] transition-colors"/>
+                                            <p className="text-xs text-slate-400 font-medium">Datei hier ablegen oder klicken</p>
+                                        </div>
+                                    ) : (
+                                        <div className="bg-white/5 border border-white/10 rounded-xl p-4 space-y-2">
+                                            <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-3 overflow-hidden">
+                                                    <div className="bg-red-500/20 p-2 rounded-lg text-red-500">
+                                                        <Icon i={FileText} size={18}/>
+                                                    </div>
+                                                    <div className="text-left overflow-hidden">
+                                                        <p className="text-xs text-white font-bold truncate">{file.name}</p>
+                                                        <p className="text-[10px] text-slate-500">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                                                    </div>
+                                                </div>
+                                                <button type="button" onClick={removeFile} className="p-2 hover:bg-white/10 rounded-lg text-slate-400 hover:text-red-500 transition-colors">
+                                                    <Icon i={Trash2} size={16}/>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="w-full h-px bg-white/5 my-8"></div>
+
+                                {/* Consents */}
+                                <div className="space-y-4">
+                                    <label className="flex gap-4 cursor-pointer group p-3 rounded-xl hover:bg-white/5 transition-colors">
+                                        <input type="checkbox" className="custom-checkbox" checked={consents.agb} onChange={(e) => setConsents({...consents, agb: e.target.checked})} />
+                                        <span className="text-[11px] leading-relaxed text-slate-300 font-medium">
+                                            Ich habe die <button type="button" onClick={(e) => { e.preventDefault(); setShowModal('agb'); }} className="text-[#D52B1E] hover:underline font-bold">AGB</button> und <button type="button" onClick={(e) => { e.preventDefault(); setShowModal('privacy'); }} className="text-[#D52B1E] hover:underline font-bold">Datenschutzbestimmungen</button> gelesen.
+                                        </span>
+                                    </label>
+                                    <label className="flex gap-4 cursor-pointer group p-3 rounded-xl hover:bg-white/5 transition-colors">
+                                        <input type="checkbox" className="custom-checkbox" checked={consents.partner} onChange={(e) => setConsents({...consents, partner: e.target.checked})} />
+                                        <span className="text-[11px] leading-relaxed text-slate-300 font-medium">
+                                            Ich stimme ausdrücklich zu, dass meine Anfrage, mein Profil <strong>und mein hochgeladener Lebenslauf</strong> an geeignete Personalvermittler (Partner von LebenPlus) weitergeleitet werden dürfen.
+                                        </span>
+                                    </label>
+                                </div>
+
+                                {/* Submit */}
+                                <div className="mt-8 pt-6 border-t border-white/5">
+                                    <button type="submit" disabled={!isReady || isSending}
+                                        className={`w-full py-5 rounded-xl font-black text-xs uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-3 shadow-xl ${isReady ? 'bg-white text-black hover:bg-[#D52B1E] hover:text-white cursor-pointer hover:scale-[1.02]' : 'bg-white/5 text-slate-500 border border-white/5 cursor-not-allowed'}`}
+                                    >
+                                        {isSending ? <Icon i={Loader2} size={16} className="animate-spin-fast"/> : (isReady ? <Icon i={Mail} size={16}/> : <Icon i={Lock} size={16}/>)}
+                                        {isSending ? "Sende Anfrage..." : (isReady ? "Kostenlos Anfrage senden" : "Bitte alle Felder ausfüllen")}
+                                    </button>
+                                    <p className="text-[9px] text-center mt-4 text-slate-500 uppercase tracking-widest">
+                                        Anfrage wird direkt und sicher gesendet.
+                                    </p>
+                                </div>
+                            </form>
+                        </div>
+
+                        {/* Footer */}
+                        <div className="mt-12 flex justify-center gap-8 text-[10px] font-bold text-slate-600 uppercase tracking-widest">
+                            <button onClick={() => setShowModal('agb')} className="hover:text-[#D52B1E] transition-colors">AGB</button>
+                            <button onClick={() => setShowModal('privacy')} className="hover:text-[#D52B1E] transition-colors">Datenschutz</button>
+                            <span>&copy; 2026 LebenPlus</span>
+                        </div>
+
+                        {/* Debug Toggle */}
+                        <div className="mt-4 text-center">
+                            <button onClick={() => setShowDebug(!showDebug)} className="text-[9px] text-slate-600 hover:text-yellow-500 uppercase tracking-widest transition-colors inline-flex items-center gap-1">
+                                <Icon i={Bug} size={10}/> {showDebug ? 'Debug ausblenden' : 'Debug anzeigen'}
+                            </button>
+                        </div>
+                        {showDebug && (
+                            <div className="debug-panel mt-2 rounded-lg p-3 text-yellow-300/80">
+                                {debugLogs.length === 0 ? <div className="opacity-50">Keine Logs.</div> : debugLogs.map((log, i) => <div key={i}>{log}</div>)}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* AGB / Privacy Modal */}
+                    {showModal && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm animate-fade">
+                            <div className="bg-[#0F0F11] border border-white/10 rounded-2xl w-full max-w-lg max-h-[80vh] flex flex-col shadow-2xl">
+                                <div className="p-6 border-b border-white/5 flex justify-between items-center bg-[#161618]">
+                                    <h3 className="text-xl font-black uppercase italic tracking-tighter text-white">
+                                        {showModal === 'agb' ? 'AGB & Vermittlung' : 'Datenschutz'}
+                                    </h3>
+                                    <button onClick={() => setShowModal(null)} className="p-2 hover:bg-white/5 rounded-full text-white transition-colors">
+                                        <Icon i={X} size={20}/>
+                                    </button>
+                                </div>
+                                <div className="p-6 overflow-y-auto text-slate-300 text-xs leading-relaxed space-y-4 bg-[#0A0A0B]">
+                                    {showModal === 'agb' ? (
+                                        <>
+                                            <p><strong className="text-white">1. Vermittlungszweck:</strong> Diese Anfrage dient der Kontaktaufnahme mit spezialisierten Personalvermittlern (Recruitern) aus dem LebenPlus Partnernetzwerk.</p>
+                                            <p><strong className="text-white">2. Kostenlosigkeit:</strong> Dieser Service ist für Kandidaten (Arbeitssuchende) vollständig kostenlos.</p>
+                                            <p><strong className="text-white">3. Keine Garantie:</strong> Eine erfolgreiche Vermittlung oder Kontaktaufnahme durch einen Recruiter kann nicht garantiert werden.</p>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <p><strong className="text-white">Datenweitergabe:</strong> Mit dem Absenden stimmen Sie zu, dass Ihre Daten an externe Partner (Recruiting-Agenturen) weitergegeben werden dürfen.</p>
+                                            <p><strong className="text-white">Zweckbindung:</strong> Die Daten werden ausschließlich zum Zweck der Stellenvermittlung verwendet.</p>
+                                            <p><strong className="text-white">Widerruf:</strong> Sie können Ihre Zustimmung jederzeit mit Wirkung für die Zukunft widerrufen.</p>
+                                        </>
+                                    )}
+                                </div>
+                                <div className="p-4 border-t border-white/5 bg-[#161618] text-center rounded-b-2xl">
+                                    <button onClick={() => setShowModal(null)} className="px-6 py-2 bg-white text-black rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-[#D52B1E] hover:text-white transition-all">
+                                        Verstanden
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

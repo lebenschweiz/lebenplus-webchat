@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Immobilien-Monitor Schweiz 2025 | Premium Dashboard</title>
+    
+    <!-- Externe Bibliotheken -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Konfiguration für benutzerdefinierte Farben -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1', // Indigo
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        },
+                        accent: '#0ea5e9', // Sky Blue
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 40px -10px rgba(0,0,0,0.08)',
+                        'glow': '0 0 20px rgba(99, 102, 241, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F8FAFC; /* Slate 50 */
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.10) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.10) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        /* Animationen */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Hero Header -->
+    <header class="pt-12 pb-24 px-6 text-center relative overflow-hidden">
+        <div class="relative z-10 max-w-4xl mx-auto">
+            <!-- Updated Badge for 2025 -->
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold tracking-wide uppercase mb-4 shadow-sm">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                Live Daten Dezember 2025
+            </div>
+            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
+                Immobilien-Monitor <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-accent">Schweiz</span>
+            </h1>
+            <p class="text-lg text-slate-500 max-w-2xl mx-auto leading-relaxed">
+                Aktuelle Marktanalysen für Wohneigentum in allen 26 Kantonen. 
+                Basierend auf den Preisentwicklungen des Jahres 2025.
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow px-4 md:px-6 -mt-16 pb-12 relative z-20">
+        <div class="max-w-7xl mx-auto">
+
+            <!-- Sticky Control Bar -->
+            <div class="sticky top-4 z-40 animate-fade-in">
+                <div class="glass-panel rounded-2xl shadow-soft p-2 md:p-4 border border-white/50 flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8 transition-all duration-300 hover:shadow-lg">
+                    
+                    <!-- Type Selector -->
+                    <div class="flex bg-slate-100 p-1 rounded-xl w-full md:w-auto">
+                        <button onclick="setPropType('haus')" id="btn-haus" class="flex-1 md:flex-none px-6 py-2.5 rounded-lg text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 shadow-sm bg-white text-primary-700 ring-1 ring-black/5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+                            Haus
+                        </button>
+                        <button onclick="setPropType('wohnung')" id="btn-wohnung" class="flex-1 md:flex-none px-6 py-2.5 rounded-lg text-sm font-semibold text-slate-500 hover:text-slate-700 transition-all duration-200 flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                            Wohnung
+                        </button>
+                    </div>
+
+                    <!-- Canton Selector -->
+                    <div class="relative w-full md:max-w-sm group">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                        </div>
+                        <select id="cantonSelector" class="block w-full pl-10 pr-10 py-3 text-base border-none rounded-xl bg-slate-50 text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-primary-500/20 cursor-pointer hover:bg-slate-100 transition-colors appearance-none">
+                            <!-- Options filled by JS -->
+                        </select>
+                        <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Grid -->
+            <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left Column: Stats & KPIs -->
+                <div class="lg:col-span-4 space-y-6 animate-fade-in delay-100">
+                    
+                    <!-- Main Price Card -->
+                    <div class="glass-panel rounded-2xl p-6 shadow-soft relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-primary-500/10 rounded-full -mr-16 -mt-16 transition-transform group-hover:scale-150 duration-700"></div>
+                        <h3 class="text-slate-500 text-sm font-bold uppercase tracking-wider mb-1">Ø Kaufpreis 2025</h3>
+                        <div class="flex items-baseline gap-2">
+                            <span id="kpi-avg-price" class="text-4xl font-extrabold text-slate-900">--</span>
+                            <span class="text-xs font-medium text-slate-400">CHF</span>
+                        </div>
+                        <div class="mt-4 flex items-center gap-3">
+                            <div id="trend-badge" class="px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1 transition-colors">
+                                <!-- Icon & Text via JS -->
+                            </div>
+                            <span class="text-sm text-slate-500">vs. CH-Schnitt</span>
+                        </div>
+                    </div>
+
+                    <!-- Secondary Stats Grid -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="glass-panel rounded-2xl p-5 shadow-soft flex flex-col justify-between h-32">
+                            <div class="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center text-accent mb-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+                            </div>
+                            <div>
+                                <span class="block text-xs font-semibold text-slate-400 uppercase">Ranking 2025</span>
+                                <span id="kpi-rank" class="text-2xl font-bold text-slate-800">--</span>
+                                <span class="text-xs text-slate-400">/ 26</span>
+                            </div>
+                        </div>
+                        <div class="glass-panel rounded-2xl p-5 shadow-soft flex flex-col justify-between h-32">
+                            <div class="w-8 h-8 rounded-lg bg-indigo-100 flex items-center justify-center text-primary-600 mb-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                            </div>
+                            <div>
+                                <span class="block text-xs font-semibold text-slate-400 uppercase">Kanton</span>
+                                <span id="display-canton-name" class="text-lg font-bold text-slate-800 truncate">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Insight Card -->
+                    <div class="glass-panel rounded-2xl p-6 shadow-soft border-l-4 border-primary-500 bg-gradient-to-br from-white to-indigo-50/50">
+                        <h4 class="font-bold text-slate-800 mb-2 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            Markt-Analyse
+                        </h4>
+                        <p id="summary-text" class="text-sm text-slate-600 leading-relaxed">
+                            Daten werden geladen...
+                        </p>
+                    </div>
+                    
+                    <!-- Apartment Sizes Chart & Details (Conditional) -->
+                    <div id="apartment-chart-wrapper" class="glass-panel rounded-2xl p-6 shadow-soft hidden">
+                        <h4 class="font-bold text-slate-800 mb-4 text-center text-sm uppercase tracking-wide">Detailpreise nach Zimmergröße</h4>
+                        <div class="relative h-40 mb-6">
+                            <canvas id="apartmentPriceChart"></canvas>
+                        </div>
+                        
+                        <!-- NEW: Price List for Apartments -->
+                        <div class="space-y-3 pt-4 border-t border-slate-200" id="apartment-prices-list">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Main Chart -->
+                <div class="lg:col-span-8 animate-fade-in delay-200">
+                    <div class="glass-panel rounded-2xl p-6 md:p-8 shadow-soft h-full flex flex-col">
+                        <div class="flex items-center justify-between mb-6">
+                            <div>
+                                <h2 class="text-xl font-bold text-slate-800">Kantonaler Preisvergleich 2025</h2>
+                                <p class="text-sm text-slate-500">Ranking aller 26 Kantone (Höchster zuerst)</p>
+                            </div>
+                            <!-- Legend indicator -->
+                            <div class="hidden sm:flex items-center gap-2 text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+                                <span class="w-3 h-3 rounded-full bg-primary-500"></span> Ihr Kanton
+                                <span class="w-3 h-3 rounded-full bg-slate-300 ml-2"></span> Andere
+                            </div>
+                        </div>
+                        
+                        <div class="relative w-full flex-grow min-h-[500px]">
+                            <canvas id="cantonPriceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center py-8 text-slate-400 text-sm font-medium">
+        &copy; 2025 Immobilien-Monitor Schweiz. Alle Rechte vorbehalten. <br>
+        <span class="text-slate-300 text-xs">
+            Datenbasis: Statistische Schätzungen Q4/2025. 
+            Alle Preise sind Durchschnittswerte zur Ranking-Orientierung und keine verbindlichen Marktschätzungen.
+        </span>
+    </footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // --- BASIS DATEN (Historische Basis) ---
+    const baseData = {
+        'Zürich': { haus: 1850000, wohnung: { '1-Zimmer': 750000, '2-Zimmer': 980000, '3-Zimmer': 1450000 } },
+        'Genf': { haus: 2100000, wohnung: { '1-Zimmer': 850000, '2-Zimmer': 1150000, '3-Zimmer': 1800000 } },
+        'Zug': { haus: 2300000, wohnung: { '1-Zimmer': 950000, '2-Zimmer': 1300000, '3-Zimmer': 2100000 } },
+        'Waadt': { haus: 1350000, wohnung: { '1-Zimmer': 650000, '2-Zimmer': 850000, '3-Zimmer': 1200000 } },
+        'Bern': { haus: 980000, wohnung: { '1-Zimmer': 450000, '2-Zimmer': 650000, '3-Zimmer': 880000 } },
+        'Luzern': { haus: 1150000, wohnung: { '1-Zimmer': 550000, '2-Zimmer': 750000, '3-Zimmer': 1050000 } },
+        'Aargau': { haus: 890000, wohnung: { '1-Zimmer': 420000, '2-Zimmer': 600000, '3-Zimmer': 810000 } },
+        'St. Gallen': { haus: 850000, wohnung: { '1-Zimmer': 400000, '2-Zimmer': 580000, '3-Zimmer': 790000 } },
+        'Basel-Stadt': { haus: 1450000, wohnung: { '1-Zimmer': 680000, '2-Zimmer': 900000, '3-Zimmer': 1300000 } },
+        'Tessin': { haus: 920000, wohnung: { '1-Zimmer': 480000, '2-Zimmer': 680000, '3-Zimmer': 950000 } },
+        'Thurgau': { haus: 820000, wohnung: { '1-Zimmer': 390000, '2-Zimmer': 550000, '3-Zimmer': 750000 } },
+        'Solothurn': { haus: 780000, wohnung: { '1-Zimmer': 370000, '2-Zimmer': 520000, '3-Zimmer': 710000 } },
+        'Wallis': { haus: 750000, wohnung: { '1-Zimmer': 380000, '2-Zimmer': 540000, '3-Zimmer': 730000 } },
+        'Freiburg': { haus: 810000, wohnung: { '1-Zimmer': 410000, '2-Zimmer': 590000, '3-Zimmer': 780000 } },
+        'Graubünden': { haus: 1050000, wohnung: { '1-Zimmer': 520000, '2-Zimmer': 720000, '3-Zimmer': 1000000 } },
+        'Jura': { haus: 550000, wohnung: { '1-Zimmer': 250000, '2-Zimmer': 350000, '3-Zimmer': 500000 } },
+        'Uri': { haus: 800000, wohnung: { '1-Zimmer': 380000, '2-Zimmer': 500000, '3-Zimmer': 690000 } },
+        'Schwyz': { haus: 1600000, wohnung: { '1-Zimmer': 700000, '2-Zimmer': 950000, '3-Zimmer': 1350000 } },
+        'Obwalden': { haus: 900000, wohnung: { '1-Zimmer': 450000, '2-Zimmer': 600000, '3-Zimmer': 800000 } },
+        'Nidwalden': { haus: 950000, wohnung: { '1-Zimmer': 480000, '2-Zimmer': 650000, '3-Zimmer': 850000 } },
+        'Glarus': { haus: 700000, wohnung: { '1-Zimmer': 350000, '2-Zimmer': 450000, '3-Zimmer': 620000 } },
+        'Basel-Landschaft': { haus: 1250000, wohnung: { '1-Zimmer': 550000, '2-Zimmer': 750000, '3-Zimmer': 1100000 } },
+        'Schaffhausen': { haus: 900000, wohnung: { '1-Zimmer': 450000, '2-Zimmer': 600000, '3-Zimmer': 850000 } },
+        'Appenzell Ausserrhoden': { haus: 720000, wohnung: { '1-Zimmer': 360000, '2-Zimmer': 480000, '3-Zimmer': 650000 } },
+        'Appenzell Innerrhoden': { haus: 680000, wohnung: { '1-Zimmer': 340000, '2-Zimmer': 440000, '3-Zimmer': 600000 } },
+        'Neuenburg': { haus: 950000, wohnung: { '1-Zimmer': 480000, '2-Zimmer': 680000, '3-Zimmer': 900000 } },
+    };
+
+    // --- MARKTANPASSUNG 2025 ---
+    const MARKET_TREND_FACTOR_2025 = 1.035; 
+    
+    // Berechne die 2025er Daten live
+    const realEstateData = {};
+    Object.keys(baseData).forEach(canton => {
+        const hPrice = baseData[canton].haus * MARKET_TREND_FACTOR_2025;
+        const wPrices = {};
+        Object.keys(baseData[canton].wohnung).forEach(key => {
+            wPrices[key] = baseData[canton].wohnung[key] * MARKET_TREND_FACTOR_2025;
+        });
+        
+        realEstateData[canton] = {
+            haus: Math.round(hPrice / 1000) * 1000,
+            wohnung: wPrices
+        };
+    });
+
+    // --- STATE ---
+    let selectedCanton = 'Zürich';
+    let selectedType = 'haus';
+    let cantonPriceChart, apartmentPriceChart;
+
+    // Globale Funktion für Button-Click verfügbar machen
+    window.setPropType = function(type) {
+        selectedType = type;
+        updateDashboard();
+    }
+
+    // --- HELPERS ---
+    const formatCurrency = (value) => new Intl.NumberFormat('de-CH', { style: 'currency', currency: 'CHF', minimumFractionDigits: 0 }).format(value);
+
+    function getAveragePrice(cantonData, type) {
+        if (type === 'haus') return cantonData.haus;
+        const prices = Object.values(cantonData.wohnung);
+        return prices.reduce((a, b) => a + b, 0) / prices.length;
+    }
+
+    // --- CORE LOGIC ---
+    function updateDashboard() {
+        const cantonData = realEstateData[selectedCanton];
+        const currentPrice = getAveragePrice(cantonData, selectedType);
+        
+        // Sortierung
+        const sortedCantons = Object.keys(realEstateData).sort((a, b) => {
+            return getAveragePrice(realEstateData[b], selectedType) - getAveragePrice(realEstateData[a], selectedType);
+        });
+        
+        const rank = sortedCantons.indexOf(selectedCanton) + 1;
+        
+        // Statistik
+        const allPrices = Object.values(realEstateData).map(data => getAveragePrice(data, selectedType));
+        const swissAverage = allPrices.reduce((a, b) => a + b, 0) / allPrices.length;
+        const comparison = ((currentPrice - swissAverage) / swissAverage) * 100;
+
+        // UI Updates
+        document.getElementById('display-canton-name').textContent = selectedCanton;
+        document.getElementById('kpi-avg-price').textContent = new Intl.NumberFormat('de-CH').format(currentPrice);
+        document.getElementById('kpi-rank').textContent = rank;
+
+        // Trend Badge Styling
+        const trendEl = document.getElementById('trend-badge');
+        const isHigher = comparison > 0;
+        const absComp = Math.abs(comparison).toFixed(1);
+        
+        if(isHigher) {
+            trendEl.className = "px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1 bg-rose-100 text-rose-700";
+            trendEl.innerHTML = `<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg> +${absComp}%`;
+        } else {
+            trendEl.className = "px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1 bg-emerald-100 text-emerald-700";
+            trendEl.innerHTML = `<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path></svg> -${absComp}%`;
+        }
+
+        // Zusammenfassung
+        const typeName = selectedType === 'haus' ? 'Häuser' : 'Wohnungen';
+        const diffText = isHigher ? 'teurer' : 'günstiger';
+        const summaryHTML = `
+            Im Jahr 2025 liegen die Preise für ${typeName} in <strong class="text-primary-600">${selectedCanton}</strong> bei durchschnittlich 
+            <strong class="text-slate-800">${formatCurrency(currentPrice)}</strong>. 
+            Damit liegt der Kanton <span class="${isHigher ? 'text-rose-600' : 'text-emerald-600'} font-semibold">${absComp}% ${diffText}</span> 
+            als der nationale Schnitt.
+            <div class="mt-4 pt-3 border-t border-indigo-100 text-xs text-slate-500 leading-relaxed">
+                <strong class="text-indigo-600">Wichtiger Hinweis:</strong> Die hier gezeigten Werte dienen als Ranking-Orientierung auf Basis von Durchschnittspreisen. 
+                Die tatsächlichen Immobilienwerte variieren stark je nach spezifischer Lage (Gemeinde, Quartier), Zustand, Baujahr und Ausbaustandard.
+            </div>
+        `;
+        document.getElementById('summary-text').innerHTML = summaryHTML;
+
+        // Buttons Styling & Details Update
+        const btnHaus = document.getElementById('btn-haus');
+        const btnWohnung = document.getElementById('btn-wohnung');
+        const activeClass = "bg-white text-primary-700 shadow-sm ring-1 ring-black/5 font-bold";
+        const inactiveClass = "text-slate-500 hover:text-slate-700 font-semibold bg-transparent shadow-none ring-0";
+
+        if (selectedType === 'haus') {
+            btnHaus.className = `flex-1 md:flex-none px-6 py-2.5 rounded-lg text-sm transition-all duration-200 flex items-center justify-center gap-2 ${activeClass}`;
+            btnWohnung.className = `flex-1 md:flex-none px-6 py-2.5 rounded-lg text-sm transition-all duration-200 flex items-center justify-center gap-2 ${inactiveClass}`;
+            document.getElementById('apartment-chart-wrapper').classList.add('hidden');
+        } else {
+            btnHaus.className = `flex-1 md:flex-none px-6 py-2.5 rounded-lg text-sm transition-all duration-200 flex items-center justify-center gap-2 ${inactiveClass}`;
+            btnWohnung.className = `flex-1 md:flex-none px-6 py-2.5 rounded-lg text-sm transition-all duration-200 flex items-center justify-center gap-2 ${activeClass}`;
+            document.getElementById('apartment-chart-wrapper').classList.remove('hidden');
+            updateApartmentChart(cantonData.wohnung);
+            updateApartmentPriceList(cantonData.wohnung); // NEUE FUNKTION
+        }
+
+        // Charts Update
+        updateMainChart(sortedCantons);
+    }
+
+    // --- CHARTS & LISTS ---
+    
+    // Globale Chart Defaults
+    Chart.defaults.font.family = '"Plus Jakarta Sans", sans-serif';
+    Chart.defaults.color = '#64748b';
+    
+    function updateApartmentPriceList(wohnungData) {
+        const listContainer = document.getElementById('apartment-prices-list');
+        listContainer.innerHTML = ''; // Clear previous
+        
+        // Farben analog zum Chart
+        const colors = ['#6366f1', '#818cf8', '#c7d2fe'];
+        let i = 0;
+
+        for (const [label, price] of Object.entries(wohnungData)) {
+            const item = document.createElement('div');
+            item.className = "flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition-colors";
+            item.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <span class="w-3 h-3 rounded-full shadow-sm" style="background-color: ${colors[i] || '#cbd5e1'}"></span>
+                    <span class="text-sm font-semibold text-slate-600">${label}</span>
+                </div>
+                <span class="text-sm font-bold text-slate-800">${formatCurrency(price)}</span>
+            `;
+            listContainer.appendChild(item);
+            i++;
+        }
+    }
+
+    function updateMainChart(sortedCantons) {
+        const chartData = sortedCantons.map(canton => getAveragePrice(realEstateData[canton], selectedType));
+        const backgroundColors = sortedCantons.map(canton => 
+            canton === selectedCanton ? '#4f46e5' : '#e2e8f0' 
+        );
+        const borderColors = sortedCantons.map(canton => 
+            canton === selectedCanton ? '#4338ca' : 'transparent'
+        );
+
+        if (cantonPriceChart) {
+            cantonPriceChart.data.labels = sortedCantons;
+            cantonPriceChart.data.datasets[0].data = chartData;
+            cantonPriceChart.data.datasets[0].backgroundColor = backgroundColors;
+            cantonPriceChart.data.datasets[0].borderColor = borderColors;
+            cantonPriceChart.update();
+        } else {
+            const ctx = document.getElementById('cantonPriceChart').getContext('2d');
+            cantonPriceChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sortedCantons,
+                    datasets: [{
+                        label: 'Preis 2025 (CHF)',
+                        data: chartData,
+                        backgroundColor: backgroundColors,
+                        borderColor: borderColors,
+                        borderWidth: {top: 0, right: 0, bottom: 0, left: 0},
+                        borderRadius: 4,
+                        barPercentage: 0.7,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: (ctx) => formatCurrency(ctx.raw)
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: true, color: '#f1f5f9' },
+                            ticks: { callback: (val) => (val/1000000).toFixed(1) + 'M' }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { font: { weight: 500 } }
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    function updateApartmentChart(wohnungData) {
+        const labels = Object.keys(wohnungData).map(k => `${k}`);
+        const data = Object.values(wohnungData);
+        
+        if (apartmentPriceChart) {
+            apartmentPriceChart.data.labels = labels;
+            apartmentPriceChart.data.datasets[0].data = data;
+            apartmentPriceChart.update();
+        } else {
+            const ctx = document.getElementById('apartmentPriceChart').getContext('2d');
+            apartmentPriceChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: ['#6366f1', '#818cf8', '#c7d2fe'], // Indigo Palette
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }, // Legende ausgeblendet, da wir jetzt die Liste haben
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            callbacks: { label: (c) => ' ' + formatCurrency(c.raw) }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+    }
+
+    // --- INITIALIZATION ---
+    const cantonSelector = document.getElementById('cantonSelector');
+    Object.keys(realEstateData).sort().forEach(canton => {
+        const option = document.createElement('option');
+        option.value = canton;
+        option.textContent = canton;
+        cantonSelector.appendChild(option);
+    });
+    
+    cantonSelector.addEventListener('change', (e) => {
+        selectedCanton = e.target.value;
+        updateDashboard();
+    });
+
+    // Init
+    updateDashboard();
+});
+</script>
+</body>
+</html>

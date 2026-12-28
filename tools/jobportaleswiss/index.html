@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job-Kompass Schweiz</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel für JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // --- Icon Komponenten (Inline SVG Ersatz für lucide-react) ---
+        const Icon = ({ children, size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {children}
+            </svg>
+        );
+
+        const Search = (props) => <Icon {...props}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></Icon>;
+        const ExternalLink = (props) => <Icon {...props}><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></Icon>;
+        const Briefcase = (props) => <Icon {...props}><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></Icon>;
+        const GraduationCap = (props) => <Icon {...props}><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></Icon>;
+        const Code = (props) => <Icon {...props}><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></Icon>;
+        const Globe = (props) => <Icon {...props}><circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></Icon>;
+        const Star = (props) => <Icon {...props}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></Icon>;
+        const Users = (props) => <Icon {...props}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></Icon>;
+        const Filter = (props) => <Icon {...props}><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></Icon>;
+
+        // --- Hauptanwendung ---
+        const JobCompass = () => {
+        const [searchTerm, setSearchTerm] = useState('');
+        const [selectedCategory, setSelectedCategory] = useState('Alle');
+
+        // Datenbank der Jobportale
+        const portals = [
+            {
+            id: 1,
+            name: 'jobs.ch',
+            url: 'https://www.jobs.ch',
+            category: 'Generalist',
+            description: 'Der Marktführer unter den Schweizer Jobportalen.',
+            benefits: [
+                'Grösste Anzahl an aktuellen Stelleninseraten',
+                'Sehr gute Such- und Filterfunktionen',
+                'Lohncheck-Tool integriert',
+                'Gute mobile App'
+            ],
+            color: 'bg-orange-500'
+            },
+            {
+            id: 2,
+            name: 'LinkedIn',
+            url: 'https://www.linkedin.com',
+            category: 'Netzwerk',
+            description: 'Das wichtigste berufliche soziale Netzwerk weltweit.',
+            benefits: [
+                'Passives Gefundenwerden durch Recruiter',
+                'Networking direkt mit Entscheidungsträgern',
+                'Easy Apply Funktion',
+                'Einblick in Firmenkulturen'
+            ],
+            color: 'bg-blue-600'
+            },
+            {
+            id: 3,
+            name: 'Indeed Schweiz',
+            url: 'https://ch.indeed.com',
+            category: 'Aggregator',
+            description: 'Eine der grössten Jobsuchmaschinen der Welt.',
+            benefits: [
+                'Durchsucht Tausende von Firmenseiten',
+                'Unternehmensbewertungen von Mitarbeitenden',
+                'Sehr grosse Reichweite',
+                'Einfacher Lebenslauf-Upload'
+            ],
+            color: 'bg-blue-800'
+            },
+            {
+            id: 4,
+            name: 'jobup.ch',
+            url: 'https://www.jobup.ch',
+            category: 'Generalist',
+            description: 'Führendes Portal in der Westschweiz, aber national stark.',
+            benefits: [
+                'Nr. 1 für Jobs in der Romandie',
+                'Zweisprachige Inserate oft verfügbar',
+                'Umfangreiches Firmenverzeichnis',
+                'Job-Videos'
+            ],
+            color: 'bg-red-500'
+            },
+            {
+            id: 5,
+            name: 'SwissDev Jobs',
+            url: 'https://swissdevjobs.ch',
+            category: 'IT & Tech',
+            description: 'Spezialisiert auf Softwareentwickler und IT-Profis.',
+            benefits: [
+                'Transparente Gehaltsspannen bei vielen Inseraten',
+                'Filter nach Tech-Stack (React, Java, etc.)',
+                'Fokus auf moderne Arbeitsbedingungen',
+                'Keine generischen Anzeigen'
+            ],
+            color: 'bg-gray-800'
+            },
+            {
+            id: 6,
+            name: 'alpha.ch',
+            url: 'https://www.alpha.ch',
+            category: 'Kader',
+            description: 'Das Portal für Führungskräfte und Spezialisten.',
+            benefits: [
+                'Hochwertige Senior-Level Positionen',
+                'Seriöse und diskrete Vermittlung',
+                'Fokus auf Kaderstellen',
+                'Lange Marktpräsenz und Vertrauen'
+            ],
+            color: 'bg-slate-700'
+            },
+            {
+            id: 7,
+            name: 'students.ch',
+            url: 'https://www.students.ch',
+            category: 'Studenten',
+            description: 'Plattform für Studenten, Absolventen und Young Professionals.',
+            benefits: [
+                'Viele Teilzeit- und Praktikumsstellen',
+                'Einstiegsjobs für Absolventen',
+                'Community-Feeling',
+                'Tipps für den Karrierestart'
+            ],
+            color: 'bg-yellow-500'
+            },
+            {
+            id: 8,
+            name: 'publicjobs.ch',
+            url: 'https://www.publicjobs.ch',
+            category: 'Öffentlich',
+            description: 'Das Schweizer Portal für den öffentlichen Sektor.',
+            benefits: [
+                'Stellen bei Bund, Kantonen und Gemeinden',
+                'Sichere Arbeitgeber',
+                'Transparente Anstellungsbedingungen',
+                'Gute Übersicht über Verwaltungsjobs'
+            ],
+            color: 'bg-red-700'
+            },
+            {
+            id: 9,
+            name: 'jobagent.ch',
+            url: 'https://www.jobagent.ch',
+            category: 'Aggregator',
+            description: 'Umfassende Suchmaschine, die viele Quellen durchforstet.',
+            benefits: [
+                'Findet Inserate, die nicht auf grossen Portalen sind',
+                'Durchsucht direkt Firmenwebseiten',
+                'Sehr umfassender Marktüberblick',
+                'Effiziente E-Mail-Alarme'
+            ],
+            color: 'bg-teal-600'
+            },
+            {
+            id: 10,
+            name: 'medienjobs.ch',
+            url: 'https://www.medienjobs.ch',
+            category: 'Spezialist',
+            description: 'Für Berufe in Kommunikation, Marketing und Medien.',
+            benefits: [
+                'Branchenspezifische Angebote',
+                'Fokus auf Kreativwirtschaft',
+                'Gute Vernetzung in der Medienbranche',
+                'Zielgenaue Suche'
+            ],
+            color: 'bg-purple-600'
+            },
+            {
+            id: 11,
+            name: 'XING',
+            url: 'https://www.xing.com',
+            category: 'Netzwerk',
+            description: 'Business-Netzwerk mit starkem Fokus auf den DACH-Raum.',
+            benefits: [
+                'Stark im deutschsprachigen Raum',
+                'Recruiter gehen aktiv auf Suche',
+                'Veranstaltungen und Gruppen',
+                'Detaillierte Firmenprofile'
+            ],
+            color: 'bg-green-600'
+            },
+            {
+            id: 12,
+            name: 'Rocken',
+            url: 'https://rocken.jobs',
+            category: 'Tech & Digital',
+            description: 'Digitale Rekrutierungsplattform mit Karriereprofil.',
+            benefits: [
+                'Smart Matching Technologie',
+                'Fokus auf IT, Engineering & Finance',
+                'Karriereberatung inklusive',
+                'Modernes Interface'
+            ],
+            color: 'bg-indigo-600'
+            }
+        ];
+
+        // Kategorien extrahieren
+        const categories = ['Alle', ...new Set(portals.map(p => p.category))];
+
+        // Filter-Logik
+        const filteredPortals = portals.filter(portal => {
+            const matchesSearch = portal.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                                portal.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                portal.benefits.some(b => b.toLowerCase().includes(searchTerm.toLowerCase()));
+            const matchesCategory = selectedCategory === 'Alle' || portal.category === selectedCategory;
+            
+            return matchesSearch && matchesCategory;
+        });
+
+        const getCategoryIcon = (cat) => {
+            switch(cat) {
+            case 'Generalist': return <Globe size={16} />;
+            case 'IT & Tech': return <Code size={16} />;
+            case 'Tech & Digital': return <Code size={16} />;
+            case 'Kader': return <Briefcase size={16} />;
+            case 'Studenten': return <GraduationCap size={16} />;
+            case 'Netzwerk': return <Users size={16} />;
+            case 'Spezialist': return <Star size={16} />;
+            default: return <Search size={16} />;
+            }
+        };
+
+        return (
+            <div className="min-h-screen bg-slate-50 font-sans text-slate-800">
+            {/* Header / Hero Section */}
+            <div className="bg-gradient-to-r from-red-700 to-red-600 text-white py-12 px-4 shadow-lg">
+                <div className="max-w-6xl mx-auto">
+                <h1 className="text-4xl font-bold mb-4 flex items-center gap-3">
+                    <span className="bg-white text-red-600 p-2 rounded-lg text-2xl">🇨🇭</span>
+                    Job-Kompass Schweiz
+                </h1>
+                <p className="text-xl text-red-100 max-w-2xl">
+                    Der ultimative Guide durch den Schweizer Stellenmarkt. Finde das Portal, das zu deiner Karriere passt.
+                </p>
+                </div>
+            </div>
+
+            {/* Main Content */}
+            <div className="max-w-6xl mx-auto px-4 py-8 -mt-8">
+                
+                {/* Search and Filter Controls */}
+                <div className="bg-white rounded-xl shadow-md p-6 mb-8">
+                <div className="flex flex-col md:flex-row gap-4 justify-between items-center mb-6">
+                    <div className="relative w-full md:w-96">
+                    <Search className="absolute left-3 top-3 text-slate-400" size={20} />
+                    <input
+                        type="text"
+                        placeholder="Suche nach Portal, Berufszweig..."
+                        className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 transition-all"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                    </div>
+                    <div className="text-sm text-slate-500 font-medium">
+                    {filteredPortals.length} {filteredPortals.length === 1 ? 'Portal' : 'Portale'} gefunden
+                    </div>
+                </div>
+
+                {/* Category Tags */}
+                <div className="flex flex-wrap gap-2">
+                    <div className="flex items-center gap-2 mr-2 text-slate-500">
+                    <Filter size={18} />
+                    <span className="text-sm font-semibold">Kategorie:</span>
+                    </div>
+                    {categories.map(cat => (
+                    <button
+                        key={cat}
+                        onClick={() => setSelectedCategory(cat)}
+                        className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
+                        selectedCategory === cat 
+                            ? 'bg-red-600 text-white shadow-md transform scale-105' 
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                    >
+                        {cat}
+                    </button>
+                    ))}
+                </div>
+                </div>
+
+                {/* Portal Grid */}
+                {filteredPortals.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {filteredPortals.map((portal) => (
+                    <div key={portal.id} className="bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 flex flex-col h-full group overflow-hidden">
+                        {/* Card Header */}
+                        <div className={`${portal.color} h-2 w-full`}></div>
+                        <div className="p-6 flex-grow">
+                        <div className="flex justify-between items-start mb-3">
+                            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-600`}>
+                            {getCategoryIcon(portal.category)}
+                            {portal.category}
+                            </span>
+                        </div>
+                        
+                        <h3 className="text-2xl font-bold text-slate-800 mb-2 group-hover:text-red-600 transition-colors">
+                            {portal.name}
+                        </h3>
+                        <p className="text-slate-600 text-sm mb-6 h-10 overflow-hidden">
+                            {portal.description}
+                        </p>
+
+                        <div className="space-y-3">
+                            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Vorteile für Jobsuchende</h4>
+                            <ul className="space-y-2">
+                            {portal.benefits.map((benefit, idx) => (
+                                <li key={idx} className="flex items-start gap-2 text-sm text-slate-700">
+                                <span className="text-green-500 mt-0.5">✓</span>
+                                <span>{benefit}</span>
+                                </li>
+                            ))}
+                            </ul>
+                        </div>
+                        </div>
+
+                        {/* Card Footer */}
+                        <div className="p-4 bg-slate-50 border-t border-slate-100 mt-auto">
+                        <a 
+                            href={portal.url} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="flex items-center justify-center gap-2 w-full py-2.5 bg-white border-2 border-slate-200 text-slate-700 font-semibold rounded-lg hover:border-red-600 hover:text-red-600 transition-all active:scale-95"
+                        >
+                            <span>Zum Portal</span>
+                            <ExternalLink size={16} />
+                        </a>
+                        </div>
+                    </div>
+                    ))}
+                </div>
+                ) : (
+                <div className="text-center py-20 bg-white rounded-xl shadow-sm">
+                    <div className="text-6xl mb-4">🔍</div>
+                    <h3 className="text-xl font-bold text-slate-800 mb-2">Keine Portale gefunden</h3>
+                    <p className="text-slate-500">Versuche es mit einem anderen Suchbegriff oder einer anderen Kategorie.</p>
+                    <button 
+                    onClick={() => {setSearchTerm(''); setSelectedCategory('Alle');}}
+                    className="mt-4 text-red-600 font-medium hover:underline"
+                    >
+                    Filter zurücksetzen
+                    </button>
+                </div>
+                )}
+                
+                <div className="mt-12 text-center text-slate-400 text-sm pb-8">
+                © {new Date().getFullYear()} Job-Kompass Schweiz. Alle Angaben ohne Gewähr.
+                </div>
+            </div>
+            </div>
+        );
+        };
+
+        // Render die App
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<JobCompass />);
+    </script>
+</body>
+</html>

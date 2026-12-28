@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwissLife Compass | Ihr Wegweiser</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        swiss: {
+                            red: '#FF0000',
+                            dark: '#1A1A1A',
+                            light: '#F5F5F5'
+                        }
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.5s ease-out',
+                        'pop': 'pop 0.2s ease-in-out',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        pop: {
+                            '0%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.02)' },
+                            '100%': { transform: 'scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* Custom Checkbox Styling */
+        .priority-checkbox:checked + div {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+            color: #1d4ed8;
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.1);
+        }
+        
+        .priority-checkbox:checked + div svg {
+            stroke: #1d4ed8;
+        }
+        
+        .modal-active {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-white/80 backdrop-blur border-b border-slate-200 sticky top-0 z-40">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="bg-swiss-red text-white p-1.5 rounded font-bold text-xs tracking-tighter">CH</div>
+                <span class="font-bold text-xl tracking-tight text-slate-900">Wegweiser<span class="text-swiss-red">Schweiz</span></span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button id="allCantonsBtn" class="text-sm font-medium text-slate-600 hover:text-swiss-red flex items-center gap-1 transition-colors">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Alle Kantone im Überblick</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-7xl flex-grow">
+        
+        <!-- Hero Text -->
+        <header class="text-center mb-10 max-w-2xl mx-auto animate-fade-in-up">
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-900 mb-4 tracking-tight">Wohin zieht es Sie?</h1>
+            <p class="text-lg text-slate-600 leading-relaxed">
+                Analysieren Sie Ihre Lebenssituation und Prioritäten. Wir finden die Schweizer Region, die perfekt zu Ihrem Lebensstil passt.
+            </p>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Left Column: Inputs -->
+            <div class="lg:col-span-4 space-y-6">
+                
+                <!-- Situation Card -->
+                <div class="glass-card rounded-2xl shadow-sm p-6 border border-slate-100">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i data-lucide="user" class="w-5 h-5 text-swiss-red"></i>
+                        <h2 class="text-xl font-bold text-slate-900">Ihre Situation</h2>
+                    </div>
+                    
+                    <div class="space-y-5">
+                        <div class="relative">
+                            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Familienstand</label>
+                            <select id="maritalStatus" class="w-full bg-slate-50 border border-slate-200 text-slate-900 text-sm rounded-lg focus:ring-swiss-red focus:border-swiss-red block p-3 appearance-none cursor-pointer">
+                                <option value="single">Ledig</option>
+                                <option value="married">Verheiratet / Partnerschaft</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 pt-6">
+                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="relative">
+                            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Kinder</label>
+                            <select id="children" class="w-full bg-slate-50 border border-slate-200 text-slate-900 text-sm rounded-lg focus:ring-swiss-red focus:border-swiss-red block p-3 appearance-none cursor-pointer">
+                                <option value="0">Keine Kinder</option>
+                                <option value="1">1 Kind</option>
+                                <option value="2">2 Kinder</option>
+                                <option value="3">3+ Kinder</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 pt-6">
+                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="relative">
+                            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Arbeitsmodell</label>
+                            <select id="workSituation" class="w-full bg-slate-50 border border-slate-200 text-slate-900 text-sm rounded-lg focus:ring-swiss-red focus:border-swiss-red block p-3 appearance-none cursor-pointer">
+                                <option value="office">Büro (Präsenz)</option>
+                                <option value="homeoffice">Remote / Homeoffice</option>
+                                <option value="crossborder">Grenzgänger-Potenzial</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 pt-6">
+                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Priorities Card -->
+                <div class="glass-card rounded-2xl shadow-sm p-6 border border-slate-100">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i data-lucide="sliders-horizontal" class="w-5 h-5 text-swiss-red"></i>
+                        <h2 class="text-xl font-bold text-slate-900">Was ist Ihnen wichtig?</h2>
+                    </div>
+
+                    <div id="priorities" class="grid grid-cols-2 gap-3">
+                        <!-- Priority Item 1 -->
+                        <label class="cursor-pointer group">
+                            <input type="checkbox" value="career" class="priority-checkbox hidden">
+                            <div class="border border-slate-200 rounded-xl p-3 text-center transition-all duration-200 hover:border-slate-400 h-full flex flex-col items-center justify-center gap-2 group-hover:bg-slate-50">
+                                <i data-lucide="briefcase" class="w-6 h-6 text-slate-400 transition-colors"></i>
+                                <span class="text-sm font-medium">Karriere</span>
+                            </div>
+                        </label>
+                        
+                        <!-- Priority Item 2 -->
+                        <label class="cursor-pointer group">
+                            <input type="checkbox" value="tax" class="priority-checkbox hidden">
+                            <div class="border border-slate-200 rounded-xl p-3 text-center transition-all duration-200 hover:border-slate-400 h-full flex flex-col items-center justify-center gap-2 group-hover:bg-slate-50">
+                                <i data-lucide="coins" class="w-6 h-6 text-slate-400 transition-colors"></i>
+                                <span class="text-sm font-medium">Steuern</span>
+                            </div>
+                        </label>
+
+                        <!-- Priority Item 3 -->
+                        <label class="cursor-pointer group">
+                            <input type="checkbox" value="balance" class="priority-checkbox hidden">
+                            <div class="border border-slate-200 rounded-xl p-3 text-center transition-all duration-200 hover:border-slate-400 h-full flex flex-col items-center justify-center gap-2 group-hover:bg-slate-50">
+                                <i data-lucide="coffee" class="w-6 h-6 text-slate-400 transition-colors"></i>
+                                <span class="text-sm font-medium">Balance</span>
+                            </div>
+                        </label>
+
+                        <!-- Priority Item 4 -->
+                        <label class="cursor-pointer group">
+                            <input type="checkbox" value="family" class="priority-checkbox hidden">
+                            <div class="border border-slate-200 rounded-xl p-3 text-center transition-all duration-200 hover:border-slate-400 h-full flex flex-col items-center justify-center gap-2 group-hover:bg-slate-50">
+                                <i data-lucide="baby" class="w-6 h-6 text-slate-400 transition-colors"></i>
+                                <span class="text-sm font-medium">Familie</span>
+                            </div>
+                        </label>
+
+                        <!-- Priority Item 5 -->
+                        <label class="cursor-pointer group">
+                            <input type="checkbox" value="nature" class="priority-checkbox hidden">
+                            <div class="border border-slate-200 rounded-xl p-3 text-center transition-all duration-200 hover:border-slate-400 h-full flex flex-col items-center justify-center gap-2 group-hover:bg-slate-50">
+                                <i data-lucide="mountain" class="w-6 h-6 text-slate-400 transition-colors"></i>
+                                <span class="text-sm font-medium">Natur</span>
+                            </div>
+                        </label>
+
+                        <!-- Priority Item 6 -->
+                        <label class="cursor-pointer group">
+                            <input type="checkbox" value="culture" class="priority-checkbox hidden">
+                            <div class="border border-slate-200 rounded-xl p-3 text-center transition-all duration-200 hover:border-slate-400 h-full flex flex-col items-center justify-center gap-2 group-hover:bg-slate-50">
+                                <i data-lucide="theater" class="w-6 h-6 text-slate-400 transition-colors"></i>
+                                <span class="text-sm font-medium">Kultur</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <button id="generateBtn" class="w-full mt-8 bg-slate-900 hover:bg-swiss-red text-white font-semibold py-4 px-6 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 shadow-lg shadow-slate-900/20 active:scale-95">
+                        <span>Analyse starten</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Column: Results -->
+            <div class="lg:col-span-8">
+                <div id="resultsPlaceholder" class="h-full min-h-[400px] flex flex-col items-center justify-center text-slate-400 border-2 border-dashed border-slate-300 rounded-3xl p-8">
+                    <div class="bg-slate-100 p-6 rounded-full mb-4">
+                        <i data-lucide="map" class="w-12 h-12 text-slate-300"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-slate-600">Noch keine Ergebnisse</h3>
+                    <p class="text-center max-w-xs mt-2">Wählen Sie links Ihre Präferenzen aus und klicken Sie auf "Analyse starten".</p>
+                </div>
+                
+                <div id="resultsContainer" class="space-y-6 hidden">
+                    <!-- Results will be injected here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 mt-auto py-8 bg-white">
+        <div class="container mx-auto px-6 text-center text-slate-500 text-sm">
+            <p>&copy; 2024 Wegweiser Schweiz. Alle Daten basieren auf simulierten Analysen.</p>
+        </div>
+    </footer>
+
+    <!-- City Detail Modal -->
+    <div id="cityModal" class="fixed inset-0 z-50 hidden" aria-modal="true">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" id="modalBackdrop"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto transform transition-all scale-100 relative animate-fade-in-up">
+                <button class="close-city-modal absolute top-4 right-4 p-2 bg-slate-100 rounded-full hover:bg-slate-200 transition-colors z-10">
+                    <i data-lucide="x" class="w-6 h-6 text-slate-600"></i>
+                </button>
+                <div id="modalBody" class="p-6 md:p-8">
+                    <!-- Dynamic Content -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- All Cantons List Modal -->
+    <div id="cantonsModal" class="fixed inset-0 z-50 hidden" aria-modal="true">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" id="cantonsBackdrop"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col transform transition-all scale-100 relative animate-fade-in-up">
+                
+                <!-- Header -->
+                <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50 rounded-t-2xl">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Schweizer Kantone im Überblick</h2>
+                        <p class="text-sm text-slate-500">Klicken Sie auf einen Kanton für Details.</p>
+                    </div>
+                    <button id="closeCantonsBtn" class="p-2 bg-white border border-slate-200 rounded-full hover:bg-slate-100 transition-colors">
+                        <i data-lucide="x" class="w-5 h-5 text-slate-600"></i>
+                    </button>
+                </div>
+
+                <!-- Scrollable Content -->
+                <div class="overflow-y-auto p-6 flex-grow">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="cantonsGrid">
+                        <!-- Content injected via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // --- DATA: RECOMMENDATION ENGINE ---
+    const citiesData = {
+        zurich: {
+            name: "Zürich",
+            tagline: "Das globale Wirtschaftskraftwerk",
+            scores: { career: 10, tax: 5, balance: 7, family: 6, nature: 8, culture: 10, costs: 2, childcare_cost: 2 },
+            summary: "Die erste Wahl für ambitionierte Fachkräfte in Finanzen und Tech, die einen dynamischen Lebensstil suchen.",
+            pros: ["Unübertroffene Karrierechancen", "Exzellente globale Anbindung", "Pulsierendes Kulturleben"],
+            cons: ["Sehr teure Lebenshaltungskosten", "Extrem hoher Wettbewerb am Wohnungsmarkt"],
+            family_focus: "Top internationale Schulen, aber hohe Betreuungskosten.",
+            finance_focus: "Hohe Gehälter, aber hohe Lebenshaltungskosten.",
+            color: "bg-blue-600"
+        },
+        geneva: {
+            name: "Genf",
+            tagline: "Diplomatie & Weltklasse",
+            scores: { career: 9, tax: 3, balance: 6, family: 7, nature: 8, culture: 9, costs: 1, childcare_cost: 3 },
+            summary: "Ideal für Fachkräfte in internationalen Beziehungen und NGOs, die ein kosmopolitisches Umfeld suchen.",
+            pros: ["Zentrum für Diplomatie", "Sehr international", "Top Schulen & Lage am See"],
+            cons: ["Extrem teure Mieten", "Hohe Steuern & Krankenkassenprämien"],
+            family_focus: "Exzellentes Schulangebot, aber teuer.",
+            finance_focus: "Sehr teuer, aber hohe Gehälter in spezifischen Sektoren.",
+            color: "bg-indigo-600"
+        },
+        basel: {
+            name: "Basel",
+            tagline: "Kultur & Life-Sciences",
+            scores: { career: 8, tax: 4, balance: 8, family: 10, nature: 7, culture: 8, costs: 5, childcare_cost: 9 },
+            summary: "Top-Wahl für Pharma/BioTech und die finanziell klügste Option für Familien.",
+            pros: ["Globales Pharma-Zentrum", "**Gedeckelte Kita-Kosten**", "Dreiländereck-Flair"],
+            cons: ["Höhere Steuern als Zug", "Karriere stark auf Life-Sciences fokussiert"],
+            family_focus: "Extrem attraktiv dank Kita-Subventionen.",
+            finance_focus: "Einsparungen bei der Betreuung gleichen Steuern aus.",
+            color: "bg-emerald-600"
+        },
+        bern: {
+            name: "Bern",
+            tagline: "Lebensqualität & Balance",
+            scores: { career: 6, tax: 4, balance: 10, family: 9, nature: 9, culture: 7, costs: 6, childcare_cost: 7 },
+            summary: "Perfekt für beste Work-Life-Balance und ein entspanntes städtisches Umfeld.",
+            pros: ["Hervorragende Work-Life-Balance", "Sehr sicher & familienfreundlich", "UNESCO-Altstadt"],
+            cons: ["Weniger internationale Jobs", "Ruhigeres Nachtleben"],
+            family_focus: "Viele Grünflächen und Kita-Gutscheine.",
+            finance_focus: "Moderater als Zürich/Genf.",
+            color: "bg-amber-600"
+        },
+        zug: {
+            name: "Zug",
+            tagline: "Low-Tax & Business",
+            scores: { career: 7, tax: 10, balance: 9, family: 7, nature: 10, culture: 5, costs: 3, childcare_cost: 4 },
+            summary: "Das Ziel für Einkommensstarke, für die Steueroptimierung Priorität hat.",
+            pros: ["**Niedrigste Steuern**", "Hohe Sicherheit", "Seenähe & Alpenblick"],
+            cons: ["Sehr hohe Mieten", "Schwieriger Wohnungsmarkt", "Teure Betreuung"],
+            family_focus: "Sicher, aber sehr teures Wohnen.",
+            finance_focus: "Massive Steuervorteile kompensieren hohe Mieten.",
+            color: "bg-cyan-600"
+        },
+        stgallen: {
+            name: "St. Gallen",
+            tagline: "Ostschweizer Zentrum & Natur",
+            scores: { career: 6, tax: 6, balance: 8, family: 8, nature: 9, culture: 6, costs: 8, childcare_cost: 6 },
+            summary: "Das Tor zum Appenzellerland. Ideal für Familien, die bezahlbaren Wohnraum und Naturnähe suchen.",
+            pros: ["Günstigere Lebenshaltungskosten", "Uni-Stadt mit gutem Bildungsangebot", "Direkte Nähe zur Natur (Alpstein/Bodensee)"],
+            cons: ["Etwas abseits der grossen Metropolen", "Weniger internationale Grosskonzerne"],
+            family_focus: "Sehr familienfreundlich mit bezahlbarem Wohnraum.",
+            finance_focus: "Attraktives Verhältnis von Einkommen zu Kosten.",
+            color: "bg-green-700"
+        },
+        luzern: {
+            name: "Luzern",
+            tagline: "Tourismus & Lebensart",
+            scores: { career: 6, tax: 8, balance: 9, family: 7, nature: 10, culture: 8, costs: 5, childcare_cost: 5 },
+            summary: "Im Herzen der Schweiz. Bietet eine hohe Lebensqualität und steuerliche Attraktivität.",
+            pros: ["Wunderschöne Landschaft (See & Berge)", "Steuerlich attraktiv", "Zentrale Lage"],
+            cons: ["Viel Tourismus", "Verkehrsbelastung zu Stosszeiten"],
+            family_focus: "Gute Schulen, aber Wohnraum in der Stadt ist begehrt.",
+            finance_focus: "Gute Steuersituation bei moderaten bis hohen Mieten.",
+            color: "bg-blue-500"
+        },
+        thurgau: {
+            name: "Thurgau",
+            tagline: "Mostindien & Bodensee",
+            scores: { career: 5, tax: 7, balance: 9, family: 9, nature: 9, culture: 4, costs: 9, childcare_cost: 7 },
+            summary: "Ländlicher Charme am Bodensee. Perfekt für Familien und Grenzgänger.",
+            pros: ["Sehr günstige Wohnkosten", "Viel Natur & Bodensee", "Grenznähe zu Deutschland (Einkaufen)"],
+            cons: ["Ländlich, weniger Urbanität", "ÖV ist gut, aber Auto oft nötig"],
+            family_focus: "Ideal für Familien, die Platz und Natur suchen.",
+            finance_focus: "Tiefes Preisniveau lässt mehr vom Lohn übrig.",
+            color: "bg-green-500"
+        },
+        schaffhausen: {
+            name: "Schaffhausen",
+            tagline: "Rheinfall & Grenznähe",
+            scores: { career: 6, tax: 7, balance: 8, family: 8, nature: 8, culture: 5, costs: 8, childcare_cost: 6 },
+            summary: "Charmante Stadt am Rhein mit guter Anbindung an Zürich und Deutschland.",
+            pros: ["Steuerlich attraktiv für Unternehmen", "Nähe zu Zürich (Zugverbindung)", "Günstiger Wohnraum"],
+            cons: ["Kleine Enklave, geografisch etwas isoliert"],
+            family_focus: "Ruhig, sicher und überschaubar.",
+            finance_focus: "Gute Alternative zum teuren Zürich.",
+            color: "bg-yellow-600"
+        }
+    };
+
+    // --- DATA: ALL CANTONS OVERVIEW ---
+    const allCantons = [
+        { 
+            code: "ZH", name: "Zürich", type: "Metropole", color: "bg-blue-600",
+            desc: "Wirtschaftsmotor der Schweiz, pulsierend aber teuer.", 
+            tagline: "Das wirtschaftliche Zentrum",
+            pros: ["Höchste Löhne", "Exzellenter ÖV & Flughafen", "Kulturangebot"],
+            cons: ["Teure Mieten", "Hektisch", "Hohe Krankenkassenprämien"],
+            family_focus: "Gute Schulen, aber hohe Betreuungskosten."
+        },
+        { 
+            code: "BE", name: "Bern", type: "Balance", color: "bg-amber-600",
+            desc: "Bundesstadt, gemütlich, hohe Steuern, viel Natur.",
+            tagline: "Gemütlichkeit & Politik",
+            pros: ["Entspannter Lebensstil", "Gute ÖV-Anbindung", "Nahe Erholungsgebiete"],
+            cons: ["Hohe Steuern", "Weniger internationale Jobs"],
+            family_focus: "Sehr familienfreundlich, gute Kita-Angebote."
+        },
+        { 
+            code: "LU", name: "Luzern", type: "Steuergünstig", color: "bg-blue-500",
+            desc: "Zentral, touristisch, steuergünstig, landschaftlich top.",
+            tagline: "Herz der Schweiz",
+            pros: ["Steuerlich attraktiv", "Traumhafte Lage am See", "Kulturstadt"],
+            cons: ["Viel Tourismus", "Wohnraum in Stadt knapp"],
+            family_focus: "Gute Schulen, landschaftlich ideal für Kinder."
+        },
+        { 
+            code: "UR", name: "Uri", type: "Alpin", color: "bg-yellow-600",
+            desc: "Alpin, Verkehrsknotenpunkt (Gotthard), günstig, ruhig.",
+            tagline: "Wild & Zentral",
+            pros: ["Sehr günstige Mieten", "Natur pur", "Zentrale Lage im Land"],
+            cons: ["Eingeschränktes Jobangebot", "Verkehrslärm (Transit)"],
+            family_focus: "Viel Platz für wenig Geld, ideal für Naturliebhaber."
+        },
+        { 
+            code: "SZ", name: "Schwyz", type: "Steuergünstig", color: "bg-red-600",
+            desc: "Steuerparadies, Pendlerkanton nach Zürich, Natur.",
+            tagline: "Steuerparadies in Naturnähe",
+            pros: ["Top Steuern (Wollerau/Freienbach)", "Seen & Berge", "Nähe zu Zürich"],
+            cons: ["Teure Mieten in Seenähe", "Pendlerverkehr"],
+            family_focus: "Gute Schulen, aber Betreuung teils teuer."
+        },
+        { 
+            code: "OW", name: "Obwalden", type: "Steuergünstig", color: "bg-red-500",
+            desc: "Zentralschweiz, sehr steuergünstig, ländlich.",
+            tagline: "Geheimtipp Zentralschweiz",
+            pros: ["Sehr tiefe Steuern", "Familiär & ländlich", "Wunderschöne Natur"],
+            cons: ["Ländliche Abgeschiedenheit", "Weniger Jobs vor Ort"],
+            family_focus: "Sehr sicher und behütet für Kinder."
+        },
+        { 
+            code: "NW", name: "Nidwalden", type: "Steuergünstig", color: "bg-red-500",
+            desc: "Steuerparadies, reich, am Vierwaldstättersee.",
+            tagline: "Exklusiv & Steuergünstig",
+            pros: ["Tiefste Steuern", "Hohe Lebensqualität", "Seenähe"],
+            cons: ["Hohe Mietpreise", "Begrenztes Angebot"],
+            family_focus: "Exzellent, aber teures Pflaster."
+        },
+        { 
+            code: "GL", name: "Glarus", type: "Alpin", color: "bg-red-700",
+            desc: "Industriell geprägt, günstig, bergig, pendeln möglich.",
+            tagline: "Günstig & Bergig",
+            pros: ["Sehr günstiges Wohnen", "Gute Bahnanbindung nach Zürich", "Natur"],
+            cons: ["Enges Tal", "Weniger Sonnenstunden im Winter"],
+            family_focus: "Viel Platz für Familien, günstige Immobilien."
+        },
+        { 
+            code: "ZG", name: "Zug", type: "Business", color: "bg-cyan-600",
+            desc: "Tiefste Steuern, Crypto Valley, sehr teure Mieten.",
+            tagline: "Globales Dorf",
+            pros: ["Tiefste Steuern", "Internationales Flair", "Zentral & am See"],
+            cons: ["Extrem teure Mieten", "Schwierige Wohnungssuche"],
+            family_focus: "Top Schulen, aber sehr teure Lebenshaltung."
+        },
+        { 
+            code: "FR", name: "Freiburg", type: "Bildung", color: "bg-gray-800",
+            desc: "Zweisprachig, Universitätsstadt, günstig.",
+            tagline: "Brücke der Kulturen",
+            pros: ["Günstige Mieten", "Zweisprachig (D/F)", "Junge Studentenstadt"],
+            cons: ["Höhere Steuern", "Pendeln nach Bern/Lausanne oft nötig"],
+            family_focus: "Sehr familienfreundlich und bildungsnah."
+        },
+        { 
+            code: "SO", name: "Solothurn", type: "Zentral", color: "bg-red-600",
+            desc: "Barockstadt, zentral gelegen, moderate Kosten.",
+            tagline: "Die schönste Barockstadt",
+            pros: ["Zentrale Lage (Bahnkreuz)", "Moderate Kosten", "Schöne Altstadt"],
+            cons: ["Industrielles Image in Teilen", "Steuern mittel"],
+            family_focus: "Gute Infrastruktur und bezahlbar."
+        },
+        { 
+            code: "BS", name: "Basel-Stadt", type: "Metropole", color: "bg-emerald-600",
+            desc: "Pharma, Kultur, städtisch, soziale Benefits.",
+            tagline: "Kultur & Chemie",
+            pros: ["Top Löhne (Pharma)", "Günstige Kitas", "Dreiländereck"],
+            cons: ["Stadtkanton (eng)", "Fluglärm je nach Lage"],
+            family_focus: "Finanziell top für Familien (Kita-Subventionen)."
+        },
+        { 
+            code: "BL", name: "Basel-Landschaft", type: "Agglo", color: "bg-emerald-500",
+            desc: "Vorortcharakter, grün, gut für Familien.",
+            tagline: "Grünes Basel",
+            pros: ["Viel Grün", "Gute Anbindung an Stadt", "Günstiger als Stadt"],
+            cons: ["Pendlerverkehr", "Teils Zersiedelung"],
+            family_focus: "Ideal für Einfamilienhaus-Traum."
+        },
+        { 
+            code: "SH", name: "Schaffhausen", type: "Grenznah", color: "bg-yellow-500",
+            desc: "Rheinfall, Grenznähe, steuerlich attraktiv.",
+            tagline: "Nördlichste Spitze",
+            pros: ["Günstiges Wohnen", "Steuerlich attraktiv", "Rheinfall"],
+            cons: ["Etwas abgelegen vom Rest", "Kleine Enklave"],
+            family_focus: "Ruhig und überschaubar."
+        },
+        { 
+            code: "AR", name: "Appenzell A.Rh.", type: "Ländlich", color: "bg-slate-700",
+            desc: "Hügelig, traditionell, günstig, naturnah.",
+            tagline: "Hügel & Tradition",
+            pros: ["Sehr günstig", "Naturverbunden", "Nähe St. Gallen"],
+            cons: ["Steuern eher hoch", "ÖV teils langsamer"],
+            family_focus: "Ländliche Idylle für Kinder."
+        },
+        { 
+            code: "AI", name: "Appenzell I.Rh.", type: "Ländlich", color: "bg-slate-800",
+            desc: "Sehr traditionell, ländlich, konservativ.",
+            tagline: "Tradition pur",
+            pros: ["Steuerlich attraktiv", "Landschaftlich top", "Sicher"],
+            cons: ["Sehr konservativ", "Wenig Mietwohnungen"],
+            family_focus: "Sehr behütet, aber traditionelle Rollenbilder."
+        },
+        { 
+            code: "SG", name: "St. Gallen", type: "Zentrum", color: "bg-green-700",
+            desc: "Zentrum Ostschweiz, Universität, Spital.",
+            tagline: "Metropole der Ostschweiz",
+            pros: ["Günstiges Wohnen", "Gute Infrastruktur", "Bodenseenähe"],
+            cons: ["Etwas abseits von ZH/BE", "Klima (Nebel)"],
+            family_focus: "Preis-Leistung für Familien hervorragend."
+        },
+        { 
+            code: "GR", name: "Graubünden", type: "Alpin", color: "bg-gray-500",
+            desc: "Tourismus, Berge, Zweitwohnungen.",
+            tagline: "Natur & Tourismus",
+            pros: ["Freizeitparadies", "Schöne Landschaft", "Ruhe"],
+            cons: ["Lange Wege", "Saisonale Jobs", "Teure Orte (St. Moritz)"],
+            family_focus: "Traumhaftes Aufwachsen in der Natur."
+        },
+        { 
+            code: "AG", name: "Aargau", type: "Pendler", color: "bg-gray-900",
+            desc: "Rüeblikanton, starke Industrie, Pendlerlage.",
+            tagline: "Wohnkanton & Industrie",
+            pros: ["Günstiges Wohnen", "Strategisch top zwischen ZH/BS/BE", "Thermalbäder"],
+            cons: ["Viel Verkehr/Stau", "Image als Transitkanton"],
+            family_focus: "Klassischer Familien-Wohnkanton mit viel Platz."
+        },
+        { 
+            code: "TG", name: "Thurgau", type: "Ländlich", color: "bg-green-500",
+            desc: "Mostindien, Bodensee, günstig, ländlich.",
+            tagline: "Apfelkanton am See",
+            pros: ["Sehr günstig", "Bodensee-Freizeit", "Grenznähe (Einkaufen)"],
+            cons: ["Ländlich", "Wenig Urbanität"],
+            family_focus: "Viel Haus für wenig Geld."
+        },
+        { 
+            code: "TI", name: "Tessin", type: "Süden", color: "bg-orange-500",
+            desc: "Sonnenstube, Italienisches Flair, Tourismus.",
+            tagline: "Dolce Vita",
+            pros: ["Klima & Lifestyle", "Landschaft", "Günstigere Immobilien"],
+            cons: ["Tiefere Löhne", "Arbeitsmarkt schwierig", "Verkehr (Gotthard)"],
+            family_focus: "Entspanntes Aufwachsen, aber Jobperspektive prüfen."
+        },
+        { 
+            code: "VD", name: "Waadt", type: "Romandie", color: "bg-green-600",
+            desc: "Lausanne/Genfersee, Bildung, Weinbau.",
+            tagline: "Olympia & Wein",
+            pros: ["Hohe Lebensqualität", "Top Bildung (EPFL)", "Genfersee"],
+            cons: ["Teuer am See", "Hohe Steuern", "Wohnungsnot in Städten"],
+            family_focus: "Sehr gutes Bildungsangebot."
+        },
+        { 
+            code: "VS", name: "Wallis", type: "Alpin", color: "bg-red-600",
+            desc: "Hochalpin, Weinbau, chemische Industrie.",
+            tagline: "Sonne & Berge",
+            pros: ["Günstiges Wohnen", "Viel Sonne", "Natur & Skifahren"],
+            cons: ["Abgelegen", "Industrie konzentriert (Visp)"],
+            family_focus: "Kinder wachsen in der Natur auf."
+        },
+        { 
+            code: "NE", name: "Neuenburg", type: "Romandie", color: "bg-yellow-600",
+            desc: "Uhrenindustrie, Jura, See.",
+            tagline: "Innovation & See",
+            pros: ["Günstige Mieten", "Schöne Lage am See", "Uhrenindustrie-Jobs"],
+            cons: ["Hohe Steuern", "Etwas abseits"],
+            family_focus: "Ruhig und überschaubar."
+        },
+        { 
+            code: "GE", name: "Genf", type: "Metropole", color: "bg-indigo-600",
+            desc: "International, teuer, Diplomatie.",
+            tagline: "Weltstadt",
+            pros: ["Internationales Flair", "Hohe Löhne", "Flughafen"],
+            cons: ["Extrem teuer", "Dicht und laut", "Verkehrschaos"],
+            family_focus: "Top internationale Schulen, aber teuer."
+        },
+        { 
+            code: "JU", name: "Jura", type: "Romandie", color: "bg-red-500",
+            desc: "Ländlich, günstig, Natur.",
+            tagline: "Natur & Freiraum",
+            pros: ["Sehr günstig", "Viel Platz", "Natur"],
+            cons: ["Strukturschwach", "Abgelegen", "Hohe Steuern"],
+            family_focus: "Viel Freiraum für Kinder."
+        }
+    ];
+
+    // --- APP LOGIC ---
+    
+    // Initialize Lucide icons
+    window.onload = function() {
+        if(typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    };
+
+    const generateBtn = document.getElementById('generateBtn');
+    const resultsContainer = document.getElementById('resultsContainer');
+    const placeholder = document.getElementById('resultsPlaceholder');
+    
+    // City Modal Elements
+    const cityModal = document.getElementById('cityModal');
+    const modalBody = document.getElementById('modalBody');
+    const closeCityModalBtn = document.querySelector('.close-city-modal');
+    const cityBackdrop = document.getElementById('modalBackdrop');
+
+    // Cantons List Modal Elements
+    const cantonsModal = document.getElementById('cantonsModal');
+    const cantonsBackdrop = document.getElementById('cantonsBackdrop');
+    const closeCantonsBtn = document.getElementById('closeCantonsBtn');
+    const allCantonsBtn = document.getElementById('allCantonsBtn');
+    const cantonsGrid = document.getElementById('cantonsGrid');
+
+    // --- MAIN GENERATION LOGIC ---
+    generateBtn.addEventListener('click', () => {
+        // Loading animation simulation
+        const originalContent = generateBtn.innerHTML;
+        generateBtn.innerHTML = `<i data-lucide="loader-2" class="animate-spin w-5 h-5"></i> Berechne...`;
+        if(typeof lucide !== 'undefined') lucide.createIcons();
+        
+        generateBtn.disabled = true;
+
+        setTimeout(() => {
+            generateRecommendations();
+            generateBtn.innerHTML = `<span>Analyse neu starten</span><i data-lucide="refresh-cw" class="w-5 h-5"></i>`;
+            generateBtn.disabled = false;
+            if(typeof lucide !== 'undefined') lucide.createIcons();
+        }, 600);
+    });
+
+    function generateRecommendations() {
+        const maritalStatus = document.getElementById('maritalStatus').value;
+        const children = parseInt(document.getElementById('children').value);
+        const workSituation = document.getElementById('workSituation').value;
+        
+        const priorities = [];
+        document.querySelectorAll('#priorities input:checked').forEach(checkbox => {
+            priorities.push(checkbox.value);
+        });
+
+        if (priorities.length === 0) {
+            alert("Bitte wählen Sie mindestens eine Priorität aus.");
+            generateBtn.innerHTML = `<span>Analyse starten</span><i data-lucide="arrow-right" class="w-5 h-5"></i>`;
+            generateBtn.disabled = false;
+            lucide.createIcons();
+            return;
+        }
+
+        const rankedCities = Object.keys(citiesData).map(cityKey => {
+            const city = citiesData[cityKey];
+            let score = 0;
+
+            // 1. Priority weighting
+            priorities.forEach(p => {
+                score += city.scores[p] * 2; 
+            });
+
+            // 2. Children Impact
+            if (children > 0) {
+                score += city.scores.family * 1.5;
+                score += city.scores.childcare_cost * 2; 
+            } else {
+                if(priorities.includes('career')) {
+                     score -= (10 - city.scores.costs) * 0.5;
+                } else {
+                     score += city.scores.costs; 
+                }
+            }
+            
+            // 3. Work Situation Impact
+            if(workSituation === 'homeoffice'){
+                score -= city.scores.career * 0.5;
+                score += city.scores.nature * 0.8;
+                score += city.scores.balance * 0.8;
+            } else if (workSituation === 'crossborder') {
+                if (['basel', 'schaffhausen', 'thurgau', 'geneva'].includes(cityKey)) {
+                     score += 15; // Bonus for border regions
+                }
+            }
+            
+            return { ...city, finalScore: score, key: cityKey };
+        });
+
+        rankedCities.sort((a, b) => b.finalScore - a.finalScore);
+        
+        displayResults(rankedCities, { children, priorities });
+    }
+
+    function displayResults(cities, inputs) {
+        placeholder.classList.add('hidden');
+        resultsContainer.classList.remove('hidden');
+        resultsContainer.innerHTML = '';
+        
+        const topScore = cities[0].finalScore > 0 ? cities[0].finalScore : 1;
+
+        cities.slice(0, 3).forEach((city, index) => {
+            let matchPercentage = Math.round((city.finalScore / topScore) * 100);
+            if(index === 0) matchPercentage = 98;
+            if(matchPercentage > 100) matchPercentage = 99;
+            
+            let badge = '';
+            if (inputs.children > 0 && (city.name === "Basel" || city.name === "Thurgau")) {
+                badge = `<div class="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-100 text-emerald-700 text-xs font-bold mb-3"><i data-lucide="piggy-bank" class="w-3 h-3"></i> Top Preis/Leistung</div>`;
+            } else if (inputs.priorities.includes('tax') && (city.name === "Zug" || city.name === "Schwyz" || city.name === "Luzern")) {
+                badge = `<div class="inline-flex items-center gap-1 px-2 py-1 rounded bg-cyan-100 text-cyan-700 text-xs font-bold mb-3"><i data-lucide="percent" class="w-3 h-3"></i> Steuer-Tipp</div>`;
+            } else if (index === 0) {
+                badge = `<div class="inline-flex items-center gap-1 px-2 py-1 rounded bg-swiss-red/10 text-swiss-red text-xs font-bold mb-3"><i data-lucide="trophy" class="w-3 h-3"></i> Top Empfehlung</div>`;
+            }
+
+            const card = document.createElement('div');
+            card.className = 'glass-card rounded-2xl p-6 shadow-sm hover:shadow-md transition-all duration-300 border border-slate-100 animate-fade-in-up';
+            card.style.animationDelay = `${index * 150}ms`;
+
+            card.innerHTML = `
+                <div class="flex flex-col md:flex-row justify-between gap-4">
+                    <div class="flex-1">
+                        ${badge}
+                        <h3 class="text-2xl font-bold text-slate-900 mb-1 flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full ${city.color}"></div>
+                            ${city.name}
+                        </h3>
+                        <p class="text-slate-500 font-medium text-sm mb-3">${city.tagline}</p>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">${city.summary}</p>
+                        <div class="flex gap-4 text-xs text-slate-500 mb-4">
+                            <div class="flex items-center gap-1" title="Karriere"><i data-lucide="briefcase" class="w-3 h-3"></i> ${city.scores.career}/10</div>
+                            <div class="flex items-center gap-1" title="Kosten (Höher = Günstiger)"><i data-lucide="wallet" class="w-3 h-3"></i> ${city.scores.costs}/10</div> 
+                            <div class="flex items-center gap-1" title="Natur"><i data-lucide="mountain" class="w-3 h-3"></i> ${city.scores.nature}/10</div> 
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end min-w-[120px] border-t md:border-t-0 md:border-l border-slate-100 pt-4 md:pt-0 md:pl-4">
+                        <div class="text-right mb-2 flex flex-row md:flex-col items-center md:items-end justify-between w-full">
+                            <span class="text-xs text-slate-400 font-medium uppercase tracking-wide mr-2 md:mr-0">Match</span>
+                            <span class="block text-3xl font-bold ${matchPercentage > 85 ? 'text-emerald-600' : 'text-amber-600'}">${matchPercentage}%</span>
+                        </div>
+                        <div class="w-full mt-auto">
+                            <button class="show-details-btn w-full py-2.5 px-4 bg-slate-50 hover:bg-slate-100 text-slate-700 text-sm font-semibold rounded-lg transition-colors border border-slate-200 flex items-center justify-center gap-2 group" data-citykey="${city.key}">
+                                Details
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-slate-600 transition-colors"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            resultsContainer.appendChild(card);
+        });
+
+        if(typeof lucide !== 'undefined') lucide.createIcons();
+        
+        document.querySelectorAll('.show-details-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const target = e.target.closest('.show-details-btn');
+                const cityKey = target.getAttribute('data-citykey');
+                showCityModal(citiesData[cityKey]);
+            });
+        });
+        
+        if(window.innerWidth < 1024) {
+            resultsContainer.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+    }
+
+    // --- MODAL FUNCTIONS ---
+
+    // 1. City/Canton Details Modal
+    // Reuse this for both results and all cantons list
+    function showCityModal(city) {
+        modalBody.innerHTML = `
+            <div class="flex items-center gap-3 mb-2">
+                <div class="w-4 h-8 rounded-full ${city.color}"></div>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900">${city.name}</h2>
+            </div>
+            <p class="text-lg text-slate-500 mb-8 font-medium">${city.tagline}</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="bg-emerald-50/50 p-5 rounded-xl border border-emerald-100">
+                    <h4 class="font-bold text-emerald-800 mb-3 flex items-center gap-2"><i data-lucide="thumbs-up" class="w-4 h-4"></i> Stärken</h4>
+                    <ul class="space-y-2">
+                        ${city.pros.map(p => `<li class="text-sm text-slate-700 flex items-start gap-2"><span class="text-emerald-500 mt-1">•</span> <span>${p.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</span></li>`).join('')}
+                    </ul>
+                </div>
+                <div class="bg-rose-50/50 p-5 rounded-xl border border-rose-100">
+                    <h4 class="font-bold text-rose-800 mb-3 flex items-center gap-2"><i data-lucide="thumbs-down" class="w-4 h-4"></i> Herausforderungen</h4>
+                    <ul class="space-y-2">
+                         ${city.cons.map(c => `<li class="text-sm text-slate-700 flex items-start gap-2"><span class="text-rose-400 mt-1">•</span> <span>${c}</span></li>`).join('')}
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="space-y-6 border-t border-slate-100 pt-6">
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-2 flex items-center gap-2"><i data-lucide="baby" class="w-4 h-4 text-slate-400"></i> Für Familien</h4>
+                    <p class="text-slate-600 leading-relaxed text-sm md:text-base">${city.family_focus}</p>
+                </div>
+            </div>
+        `;
+        cityModal.classList.remove('hidden');
+        document.body.classList.add('modal-active');
+        if(typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function closeCityModal() {
+        cityModal.classList.add('hidden');
+        document.body.classList.remove('modal-active');
+    }
+
+    closeCityModalBtn.addEventListener('click', closeCityModal);
+    cityBackdrop.addEventListener('click', closeCityModal);
+
+    // 2. All Cantons List Modal
+    allCantonsBtn.addEventListener('click', () => {
+        renderCantonsList();
+        cantonsModal.classList.remove('hidden');
+        document.body.classList.add('modal-active');
+    });
+
+    function closeCantonsModal() {
+        cantonsModal.classList.add('hidden');
+        document.body.classList.remove('modal-active');
+    }
+
+    closeCantonsBtn.addEventListener('click', closeCantonsModal);
+    cantonsBackdrop.addEventListener('click', closeCantonsModal);
+
+    function renderCantonsList() {
+        cantonsGrid.innerHTML = allCantons.map(canton => `
+            <div onclick="openCantonDetail('${canton.code}')" class="cursor-pointer bg-white p-4 rounded-xl border border-slate-200 hover:border-slate-300 hover:shadow-md transition-all group">
+                <div class="flex justify-between items-start mb-2">
+                    <h3 class="font-bold text-lg text-slate-800">${canton.name}</h3>
+                    <span class="text-xs font-mono bg-slate-100 text-slate-500 px-2 py-1 rounded">${canton.code}</span>
+                </div>
+                <div class="text-xs font-semibold text-swiss-red mb-2 uppercase tracking-wide">${canton.type}</div>
+                <p class="text-sm text-slate-600 leading-snug">${canton.desc}</p>
+                <div class="mt-3 text-sm text-indigo-600 font-medium opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+                    Details anzeigen <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                </div>
+            </div>
+        `).join('');
+        if(typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    // Helper to open details from the list
+    function openCantonDetail(code) {
+        const canton = allCantons.find(c => c.code === code);
+        if (canton) {
+            showCityModal(canton);
+        }
+    }
+
+    // Global Escape Key to close any modal
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeCityModal();
+            closeCantonsModal();
+        }
+    });
+
+</script>
+</body>
+</html>
