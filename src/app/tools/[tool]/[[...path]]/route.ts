@@ -1,0 +1,43 @@
+import { currentUser } from "@/lib/auth/session";
+import { isPremium } from "@/lib/billing";
+import { addBackButton, readToolFile, TOOLS } from "@/lib/tools";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+/**
+ * Liefert die geschützten Tools aus (frühere Telegram-Mini-Apps).
+ *
+ * Jede Datei, auch CSS, Skripte und Bilder, geht durch diese Prüfung:
+ * ohne Login geht es zur Anmeldung, ohne Abo zur Kontoseite.
+ */
+export async function GET(_request: Request, ctx: RouteContext<"/tools/[tool]/[[...path]]">) {
+  const { tool, path = [] } = await ctx.params;
+  if (!TOOLS[tool]) return new Response("Dieses Tool gibt es nicht.", { status: 404 });
+
+  // Seiten immer mit Dateinamen aufrufen: dann stimmen relative Pfade
+  // (assets/…) und Sprunglinks (#…) bleiben auf der Seite.
+  if (path.length === 0) return redirect(`/tools/${tool}/index.html`);
+
+  const user = await currentUser();
+  const page = `/tools/${tool}/${path.join("/")}`;
+  if (!user) return redirect(`/login?next=${encodeURIComponent(page)}`);
+  if (!(await isPremium(user))) return redirect("/konto?tool=1");
+
+  const file = await readToolFile(tool, path);
+  if (!file) return new Response("Nicht gefunden.", { status: 404 });
+
+  const body = file.type.startsWith("text/html") ? addBackButton(file.body.toString("utf8")) : new Uint8Array(file.body);
+  return new Response(body, {
+    headers: {
+      "Content-Type": file.type,
+      // Nur im Browser des Mitglieds zwischenspeichern, nie in geteilten Caches.
+      "Cache-Control": "private, max-age=300",
+      "X-Robots-Tag": "noindex",
+    },
+  });
+}
+
+function redirect(location: string): Response {
+  return new Response(null, { status: 307, headers: { Location: location } });
+}

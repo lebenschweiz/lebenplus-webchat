@@ -29,6 +29,15 @@ const MAIN_MENU: { flow: string; node: string } = { flow: "tg_welcome", node: "e
 const PAYMENT_BOT_URL = "https://t.me/lebenplus_bot";
 const ACCOUNT_PAGE = "/konto";
 
+/**
+ * Mini-Apps von @gehalt_bot, die schon als geschütztes Tool in der App laufen
+ * (siehe lib/tools.ts). Die übrigen öffnen vorerst weiter Telegram.
+ */
+const MINI_APPS: Record<string, string> = {
+  einwanderungscheckliste: "/tools/einwanderungscheckliste",
+};
+const MINI_APP_URL = /^(?:https?:\/\/)?t\.me\/gehalt_bot\/([\w-]+)/i;
+
 const PAYWALL_TEXT =
   "Dieser Bereich ist für Lebenplus-Mitglieder.\n" +
   "Melde dich an und schließ dein Abo ab — oder verlängere es, falls es ausgelaufen ist.\n" +
@@ -63,6 +72,8 @@ const GROUP_NAMES: Record<string, string> = {
 const GROUP_LINK_TEXT = /^Über folgenden Link kommst du zur Chat\w* \[(.+?) - L\d\]/;
 
 function patchButton(button: Button): Button {
+  const miniApp = button.url ? MINI_APP_URL.exec(button.url)?.[1] : undefined;
+  if (miniApp && MINI_APPS[miniApp]) return { ...button, url: MINI_APPS[miniApp] };
   if (button.url === PAYMENT_BOT_URL) return { label: "Anmelden & Abo", url: ACCOUNT_PAGE };
   if (button.url && TELEGRAM_GROUPS[button.url]) return { ...button, url: `/gruppen/${TELEGRAM_GROUPS[button.url]}` };
   // Im Original springt "Zugriff prüfen" per "Start Automation" in die Abo-Prüfung;
