@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { FlowEngine } from "@/lib/flow/engine";
 import { externalContext } from "@/lib/flow/handlers";
-import { flows } from "@/lib/flow/flows";
+import { currentFlows } from "@/lib/flow/overrides";
 import { store } from "@/lib/store";
 import { accountFields, withAccount } from "@/lib/auth/chat";
 import type { OutMessage, Session } from "@/lib/flow/types";
@@ -10,7 +10,16 @@ import type { OutMessage, Session } from "@/lib/flow/types";
 // node:sqlite laeuft nicht im Edge-Runtime.
 export const runtime = "nodejs";
 
-const engine = new FlowEngine(flows, externalContext);
+/**
+ * Engine neu bauen, sobald im Prozessboard etwas gespeichert wurde —
+ * currentFlows() liefert bis dahin dasselbe Array zurueck.
+ */
+let cached: { flows: ReturnType<typeof currentFlows>; engine: FlowEngine } | null = null;
+function engine(): FlowEngine {
+  const flows = currentFlows();
+  if (cached?.flows !== flows) cached = { flows, engine: new FlowEngine(flows, externalContext) };
+  return cached.engine;
+}
 
 const COOKIE = "chat_session";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 Tage
@@ -46,7 +55,7 @@ function respond(payload: ChatPayload) {
 }
 
 async function startFresh(sessionId: string) {
-  const { session, messages } = engine.start(sessionId, await accountFields());
+  const { session, messages } = engine().start(sessionId, await accountFields());
   store.clearSnapshots(sessionId);
   store.save(session);
   store.appendMessages(sessionId, messages);
@@ -124,7 +133,7 @@ export async function POST(request: Request) {
   try {
     // Zustand vor der Eingabe sichern, damit "Zurueck" ihn wiederherstellen kann.
     store.pushSnapshot(current);
-    const { session, messages } = await engine.handleInput(withAccount(current, await accountFields()), {
+    const { session, messages } = await engine().handleInput(withAccount(current, await accountFields()), {
       text: body.text,
       buttonIndex: body.buttonIndex,
     });
