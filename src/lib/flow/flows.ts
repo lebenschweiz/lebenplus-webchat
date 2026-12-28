@@ -31,10 +31,31 @@ const ACCOUNT_PAGE = "/konto";
 
 /**
  * Mini-Apps von @gehalt_bot, die schon als geschütztes Tool in der App laufen
- * (siehe lib/tools.ts). Die übrigen öffnen vorerst weiter Telegram.
+ * (siehe lib/tools.ts).
  */
 const MINI_APPS: Record<string, string> = {
   einwanderungscheckliste: "/tools/einwanderungscheckliste",
+  autoguideswiss: "/tools/autoguideswiss",
+  bewerbungsenden: "/tools/bewerbungsenden",
+  bewilligungsberatung: "/tools/bewilligungsberatung",
+  bruttonettorechner: "/tools/bruttonettorechner",
+  budget_rechner: "/tools/budget-rechner",
+  drei_saeulen_prinzip: "/tools/drei-saeulen-prinzip",
+  gehaltsrechner: "/tools/gehaltsrechner",
+  immobilieninvestmentguide: "/tools/immobilieninvestmentguide",
+  immobilienkaufpreismonitor: "/tools/immobilienkaufpreismonitor",
+  job_ampel_schweiz: "/tools/job-ampel-schweiz",
+  jobmarktanalyse: "/tools/jobmarktanalyse",
+  jobportaleswiss: "/tools/jobportaleswiss",
+  kitakostenrechner: "/tools/kitakostenrechner",
+  lagerraumguide: "/tools/lagerraumguide",
+  mietpreisrechner: "/tools/mietpreisrechner",
+  recruiteranfrage: "/tools/recruiteranfrage",
+  selbststaendigkeitsguide: "/tools/selbststaendigkeitsguide",
+  umzugsratgeber: "/tools/umzugsratgeber",
+  versicherungsguide: "/tools/versicherungsguide",
+  wohnortwahlanalyse: "/tools/wohnortwahlanalyse",
+  wohnungsfinder: "/tools/wohnungsfinder",
 };
 const MINI_APP_URL = /^(?:https?:\/\/)?t\.me\/gehalt_bot\/([\w-]+)/i;
 

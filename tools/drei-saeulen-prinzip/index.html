@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="Vorsorge App 2026 – Maximiere deine Steuerersparnis.">
+    <title>VorsorgeCH – Steuerersparnis 2026</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        :root{
+            --blue:#2563eb;--blue-lt:#eff6ff;--blue-gl:rgba(37,99,235,.25);
+            --cyan:#00B8D4;--amber:#f59e0b;--amber-lt:#fffbeb;--emerald:#10b981;--emerald-lt:#ecfdf5;
+            --bg:#F4F6FB;--card:#fff;--text:#0f172a;--text2:#64748b;--muted:#94a3b8;
+            --border:rgba(0,0,0,.06);--r:20px;--rs:14px;--sh:0 4px 24px rgba(0,0,0,.06);
+            --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+        }
+        html{scroll-behavior:smooth}
+        body{font-family:'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;overflow-x:hidden;overscroll-behavior-y:none;min-height:100dvh;min-height:100vh;line-height:1.5}
+
+        /* HEADER */
+        .hd{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--border);padding-top:var(--st)}
+        .hd-in{max-width:480px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:60px}
+        .logo{display:flex;align-items:center;gap:10px}
+        .logo-i{width:36px;height:36px;background:var(--blue);border-radius:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px var(--blue-gl)}
+        .logo-i svg{width:20px;height:20px}
+        .logo-t{font-weight:800;font-size:18px;letter-spacing:-.5px}
+        .logo-t em{font-style:normal;color:var(--blue)}
+        .hb{width:40px;height:40px;border-radius:50%;background:var(--bg);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}
+        .hb:active{transform:scale(.9)}
+        .hb svg{width:18px;height:18px;color:var(--text2)}
+
+        /* MAIN */
+        .mn{max-width:480px;margin:0 auto;padding:calc(60px + var(--st) + 20px) 20px calc(80px + var(--sb) + 20px)}
+
+        /* HERO */
+        .hero{margin-bottom:28px}
+        .badge{display:inline-block;background:var(--blue-lt);color:var(--blue);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;padding:5px 12px;border-radius:20px;margin-bottom:14px}
+        .hero h1{font-size:28px;font-weight:800;line-height:1.18;letter-spacing:-.5px}
+        .grad{background:linear-gradient(135deg,var(--blue),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+        /* CARD */
+        .card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--border);padding:24px;margin-bottom:24px}
+        .card-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+        .card-hd h2{font-size:16px;font-weight:700}
+        .card-hd svg{width:18px;height:18px;color:var(--muted)}
+
+        /* FORM */
+        .fl{display:block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px}
+        .fw{position:relative;margin-bottom:24px}
+        .fi{width:100%;background:var(--bg);border:2px solid transparent;border-radius:var(--rs);padding:16px;padding-right:60px;font-family:inherit;font-size:20px;font-weight:700;color:var(--text);outline:none;transition:border-color .2s,background .2s;-webkit-appearance:none;appearance:none}
+        .fi:focus{border-color:var(--blue);background:#fff}
+        .fs{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--muted);pointer-events:none;font-size:15px}
+
+        /* SLIDER */
+        .shd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
+        .sv{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:var(--blue)}
+        .slt{padding:10px 0}
+        input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;background:#e2e8f0;border-radius:10px;outline:none;cursor:pointer}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;background:var(--blue);border:4px solid #fff;border-radius:50%;box-shadow:0 2px 10px var(--blue-gl);cursor:pointer}
+        input[type=range]::-moz-range-thumb{width:22px;height:22px;background:var(--blue);border:none;border-radius:50%;box-shadow:0 2px 10px var(--blue-gl);cursor:pointer}
+        input[type=range]::-moz-range-track{height:8px;background:#e2e8f0;border-radius:10px;border:none}
+        .sft{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+        .smn{font-size:11px;font-weight:700;color:var(--muted)}
+        .mxb{font-size:11px;font-weight:800;color:#fff;background:var(--blue);border:none;border-radius:20px;padding:7px 14px;cursor:pointer;box-shadow:0 2px 8px var(--blue-gl);transition:transform .15s}
+        .mxb:active{transform:scale(.92)}
+
+        /* RESULT */
+        .res{background:#0f172a;border-radius:18px;padding:24px;margin-top:28px;position:relative;overflow:hidden}
+        .res::before{content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;background:rgba(37,99,235,.2);border-radius:50%;filter:blur(40px)}
+        .res-l{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:#64748b;margin-bottom:8px}
+        .res-r{display:flex;align-items:baseline;gap:8px}
+        .res-n{font-family:'JetBrains Mono',monospace;font-size:36px;font-weight:700;color:#fff}
+        .res-u{font-size:16px;font-weight:600;color:#475569}
+
+        /* PILLARS */
+        .stit{font-size:18px;font-weight:700;margin-bottom:16px}
+        .pills{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory;-ms-overflow-style:none;scrollbar-width:none}
+        .pills::-webkit-scrollbar{display:none}
+        .pill{min-width:130px;flex-shrink:0;scroll-snap-align:center;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:2px solid transparent;padding:18px 14px;display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;transition:all .25s ease;user-select:none;-webkit-user-select:none}
+        .pill:active{transform:scale(.96)}
+        .pill.s1.on{background:var(--emerald);border-color:var(--emerald);color:#fff;box-shadow:0 8px 24px rgba(16,185,129,.3)}
+        .pill.s2.on{background:var(--amber);border-color:var(--amber);color:#fff;box-shadow:0 8px 24px rgba(245,158,11,.3)}
+        .pill.s3.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 8px 24px var(--blue-gl)}
+        .pi{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+        .pill:not(.on) .pi{background:var(--bg)}
+        .pill.on .pi{background:rgba(255,255,255,.2)}
+        .pi svg{width:24px;height:24px}
+        .pill:not(.on) .pi svg{color:var(--muted)}
+        .pill.on .pi svg{color:#fff}
+        .pn{font-size:10px;font-weight:800;text-transform:uppercase;margin-bottom:4px}
+        .pill:not(.on) .pn{color:var(--muted)}
+        .pill.on .pn{color:rgba(255,255,255,.6)}
+        .pm{font-size:12px;font-weight:700}
+
+        /* DETAIL PANELS */
+        .detail{margin-top:20px;display:none}
+        .detail.on{display:block;animation:fadeUp .35s ease forwards}
+        .dc{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--border);padding:24px}
+        .dc h3{font-size:17px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+        .dc h3 .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+        .dc>p{font-size:14px;color:var(--text2);line-height:1.65;margin-bottom:0}
+        .facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+        .fact{background:var(--bg);border-radius:var(--rs);padding:14px;text-align:center}
+        .fact-v{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;margin-bottom:2px}
+        .fact-l{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--muted)}
+        .fact-v.gr{color:var(--emerald)}.fact-v.am{color:var(--amber)}.fact-v.bl{color:var(--blue)}
+
+        .tip{display:flex;gap:12px;padding:16px;border-radius:var(--rs);margin-top:18px;align-items:flex-start}
+        .tip.tg{background:var(--emerald-lt)}.tip.ta{background:var(--amber-lt)}.tip.tb{background:var(--blue-lt)}
+        .tip-i{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        .tip.tg .tip-i{background:var(--emerald)}.tip.ta .tip-i{background:var(--amber)}.tip.tb .tip-i{background:var(--blue)}
+        .tip-i svg{width:16px;height:16px;color:#fff}
+        .tip-t{font-size:13px;font-weight:600;color:var(--text);line-height:1.55}
+
+        /* CHARTS */
+        .chc{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--border);overflow:hidden;margin-bottom:24px}
+        .tabs{display:flex;border-bottom:1px solid var(--border)}
+        .tab{flex:1;padding:16px;font-family:inherit;font-size:14px;font-weight:800;background:none;border:none;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+        .tab.on{color:var(--blue);border-bottom-color:var(--blue)}
+        .chb{padding:20px;height:260px;position:relative}
+        .chp{width:100%;height:100%;display:none}
+        .chp.on{display:block}
+
+        /* NAV */
+        .bn{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(255,255,255,.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid var(--border);padding-bottom:calc(var(--sb) + 4px)}
+        .bn-in{max-width:480px;margin:0 auto;display:flex;justify-content:space-around;align-items:center;height:60px;padding:0 12px}
+        .nb{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;color:var(--muted);padding:4px 8px;transition:color .15s}
+        .nb.on{color:var(--blue)}
+        .nb svg{width:24px;height:24px}
+        .nb span{font-family:'DM Sans',sans-serif;font-size:10px;font-weight:700}
+        .nc{position:relative;top:-20px;width:56px;height:56px;background:var(--blue);border:none;border-radius:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 24px var(--blue-gl);transition:transform .15s}
+        .nc:active{transform:scale(.9)}
+        .nc svg{width:26px;height:26px;color:#fff}
+
+        /* TOAST */
+        .toast{position:fixed;bottom:100px;left:20px;right:20px;max-width:440px;margin:0 auto;z-index:200;background:#0f172a;color:#fff;border-radius:16px;padding:16px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.2);transform:translateY(20px);opacity:0;pointer-events:none;transition:transform .3s ease,opacity .3s ease}
+        .toast.show{transform:translateY(0);opacity:1;pointer-events:auto}
+        .toast-i{width:32px;height:32px;background:#22c55e;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        .toast-i svg{width:16px;height:16px;color:#fff}
+
+        /* FOOTER */
+        .foot{text-align:center;padding:20px 0 8px;opacity:.4}
+        .foot p:first-child{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--text2)}
+        .foot p:last-child{font-size:9px;color:var(--text2);padding:0 32px;margin-top:4px}
+
+        @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+        .anim{animation:fadeUp .5s ease forwards;opacity:0}
+        .d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}.d4{animation-delay:.4s}
+    </style>
+</head>
+<body>
+
+    <header class="hd">
+        <div class="hd-in">
+            <div class="logo">
+                <div class="logo-i"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg></div>
+                <div class="logo-t">Vorsorge<em>CH</em></div>
+            </div>
+            <button class="hb" id="hTg"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg></button>
+        </div>
+    </header>
+
+    <main class="mn">
+
+        <section class="hero anim">
+            <div class="badge">Update 2026</div>
+            <h1>Maximiere deine<br><span class="grad">Steuerersparnis.</span></h1>
+        </section>
+
+        <!-- Calculator -->
+        <section class="card anim d1" id="rechner">
+            <div class="card-hd">
+                <h2>Quick-Rechner</h2>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 16v-4m0-4h.01"/></svg>
+            </div>
+            <div>
+                <label class="fl">Brutto-Einkommen (pro Jahr)</label>
+                <div class="fw">
+                    <input class="fi" type="number" inputmode="numeric" id="inc" value="85000" placeholder="z.B. 85000">
+                    <span class="fs">CHF</span>
+                </div>
+                <div class="shd">
+                    <label class="fl" style="margin-bottom:0">Säule 3a Einzahlung</label>
+                    <div class="sv" id="slV">7'258</div>
+                </div>
+                <div class="slt"><input type="range" id="sl" min="0" max="7258" step="100" value="7258"></div>
+                <div class="sft">
+                    <span class="smn">0 CHF</span>
+                    <button class="mxb" id="mxB">MAX: 7'258.-</button>
+                </div>
+            </div>
+            <div class="res">
+                <div class="res-l">Deine geschätzte Ersparnis</div>
+                <div class="res-r">
+                    <div class="res-n" id="sav">1'306</div>
+                    <div class="res-u">CHF / Jahr</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pillars + Details -->
+        <section class="anim d2">
+            <div class="stit">Dein Fundament</div>
+            <div class="pills" id="pillBox">
+                <!-- 1. Säule -->
+                <div class="pill s1" data-p="1">
+                    <div class="pi"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg></div>
+                    <div class="pn">1. Säule</div>
+                    <div class="pm">Staatlich (AHV)</div>
+                </div>
+                <!-- 2. Säule -->
+                <div class="pill s2" data-p="2">
+                    <div class="pi"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0M12 12.75h.008v.008H12v-.008z"/></svg></div>
+                    <div class="pn">2. Säule</div>
+                    <div class="pm">Beruflich (BVG)</div>
+                </div>
+                <!-- 3. Säule -->
+                <div class="pill s3 on" data-p="3">
+                    <div class="pi"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z"/></svg></div>
+                    <div class="pn">3. Säule</div>
+                    <div class="pm">Privat (3a/3b)</div>
+                </div>
+            </div>
+
+            <!-- 1. Säule Detail -->
+            <div class="detail" id="det1">
+                <div class="dc">
+                    <h3><span class="dot" style="background:var(--emerald)"></span>AHV / IV – Staatliche Vorsorge</h3>
+                    <p>Die 1. Säule sichert das Existenzminimum im Alter, bei Invalidität und für Hinterlassene. Jede Person in der Schweiz ist obligatorisch versichert.</p>
+                    <div class="facts">
+                        <div class="fact"><div class="fact-v gr">2'450</div><div class="fact-l">Max. Rente / Mt.</div></div>
+                        <div class="fact"><div class="fact-v gr">1'225</div><div class="fact-l">Min. Rente / Mt.</div></div>
+                        <div class="fact"><div class="fact-v gr">8.7%</div><div class="fact-l">Lohnbeitrag</div></div>
+                        <div class="fact"><div class="fact-v gr">44</div><div class="fact-l">Beitragsjahre</div></div>
+                    </div>
+                    <div class="tip tg">
+                        <div class="tip-i"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18"/></svg></div>
+                        <div class="tip-t">Lücken prüfen! Fehlende Beitragsjahre führen zu Rentenkürzungen. Beim Ausgleichskasse-Auszug kontrollieren.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Säule Detail -->
+            <div class="detail" id="det2">
+                <div class="dc">
+                    <h3><span class="dot" style="background:var(--amber)"></span>BVG – Berufliche Vorsorge</h3>
+                    <p>Die 2. Säule ergänzt die AHV und soll zusammen mit ihr rund 60% des letzten Lohns abdecken. Obligatorisch für Angestellte ab CHF 22'050 Jahreslohn.</p>
+                    <div class="facts">
+                        <div class="fact"><div class="fact-v am">6.8%</div><div class="fact-l">Umwandlungssatz</div></div>
+                        <div class="fact"><div class="fact-v am">25'725</div><div class="fact-l">Koordinationsabzug</div></div>
+                        <div class="fact"><div class="fact-v am">88'200</div><div class="fact-l">Max. vers. Lohn</div></div>
+                        <div class="fact"><div class="fact-v am">1%</div><div class="fact-l">BVG-Mindestzins</div></div>
+                    </div>
+                    <div class="tip ta">
+                        <div class="tip-i"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18"/></svg></div>
+                        <div class="tip-t">Einkauf prüfen! Freiwillige PK-Einkäufe sind voll steuerabzugsfähig und können tausende Franken Steuern sparen.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Säule Detail -->
+            <div class="detail on" id="det3">
+                <div class="dc">
+                    <h3><span class="dot" style="background:var(--blue)"></span>Säule 3a / 3b – Private Vorsorge</h3>
+                    <p>Dein grösster Hebel für Steueroptimierung. Einzahlungen in die Säule 3a sind bis zum Maximalbetrag vollständig vom steuerbaren Einkommen abziehbar.</p>
+                    <div class="facts">
+                        <div class="fact"><div class="fact-v bl">7'258</div><div class="fact-l">Max. 3a (Angest.)</div></div>
+                        <div class="fact"><div class="fact-v bl">36'288</div><div class="fact-l">Max. 3a (Selbst.)</div></div>
+                        <div class="fact"><div class="fact-v bl">~18–32%</div><div class="fact-l">Steuerersparnis</div></div>
+                        <div class="fact"><div class="fact-v bl">5+</div><div class="fact-l">Konten empfohlen</div></div>
+                    </div>
+                    <div class="tip tb">
+                        <div class="tip-i"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18"/></svg></div>
+                        <div class="tip-t">Gestaffelt beziehen! Mehrere 3a-Konten eröffnen und in verschiedenen Jahren auflösen spart bei der Auszahlung nochmals Steuern.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts -->
+        <section class="chc anim d3">
+            <div class="tabs">
+                <button class="tab on" data-t="3a">Säule 3a</button>
+                <button class="tab" data-t="3b">Säule 3b</button>
+            </div>
+            <div class="chb">
+                <div class="chp on" id="p3a"><canvas id="c3a"></canvas></div>
+                <div class="chp" id="p3b"><canvas id="c3b"></canvas></div>
+            </div>
+        </section>
+
+        <footer class="foot anim d4">
+            <p>&copy; 2026 Vorsorge Schweiz</p>
+            <p>Diese App dient zur Information und ersetzt keine professionelle Beratung durch Experten.</p>
+        </footer>
+    </main>
+
+    <!-- NAV -->
+    <nav class="bn">
+        <div class="bn-in">
+            <button class="nb on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z"/><path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"/></svg><span>Home</span></button>
+            <button class="nb" id="nR"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 15.75V18m-7.5-6.75h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V13.5zm0 2.25h.008v.008H8.25v-.008zm0 2.25h.008v.008H8.25V18zm2.498-6.75h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V13.5zm0 2.25h.007v.008h-.007v-.008zm0 2.25h.007v.008h-.007V18zm2.504-6.75h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V13.5zm0 2.25h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V18zm2.498-6.75h.008v.008H15.75v-.008zm0 2.25h.008v.008H15.75V13.5zM8.25 6h7.5v2.25h-7.5V6zM12 2.25c-1.892 0-3.758.11-5.593.322C5.307 2.7 4.5 3.65 4.5 4.757V19.5a2.25 2.25 0 002.25 2.25h10.5a2.25 2.25 0 002.25-2.25V4.757c0-1.108-.806-2.057-1.907-2.185A48.507 48.507 0 0012 2.25z"/></svg><span>Rechner</span></button>
+            <button class="nc" id="nT"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/></svg></button>
+            <button class="nb"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6"/></svg><span>Markt</span></button>
+            <button class="nb"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg><span>Profil</span></button>
+        </div>
+    </nav>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">
+        <div class="toast-i"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg></div>
+        <div>
+            <div style="font-size:14px;font-weight:700">Anfrage bereit!</div>
+            <div style="font-size:12px;color:#64748b">Telegram öffnet sich automatisch.</div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+    (function(){
+        var income=85000,amount=7258,MAX=7258,c3b=null;
+        var $=function(s){return document.querySelector(s)};
+
+        function fmt(v){return new Intl.NumberFormat('de-CH').format(v)}
+        function calc(){var r=.18;if(income>100000)r=.25;if(income>150000)r=.32;return Math.round(Math.min(amount,MAX)*r)}
+        function upd(){$('#slV').textContent=fmt(amount);$('#sav').textContent=fmt(calc())}
+
+        $('#inc').addEventListener('input',function(){income=parseInt(this.value)||0;upd()});
+        $('#sl').addEventListener('input',function(){amount=parseInt(this.value)||0;upd()});
+        $('#mxB').addEventListener('click',function(){amount=MAX;$('#sl').value=MAX;upd()});
+
+        // PILLARS
+        document.querySelectorAll('.pill').forEach(function(p){
+            p.addEventListener('click',function(){
+                var id=this.getAttribute('data-p');
+                document.querySelectorAll('.pill').forEach(function(x){x.classList.remove('on')});
+                this.classList.add('on');
+                document.querySelectorAll('.detail').forEach(function(x){x.classList.remove('on')});
+                var d=$('#det'+id);
+                if(d){d.classList.add('on');setTimeout(function(){d.scrollIntoView({behavior:'smooth',block:'nearest'})},50)}
+            });
+        });
+
+        // TABS
+        document.querySelectorAll('.tab').forEach(function(b){
+            b.addEventListener('click',function(){
+                var t=this.getAttribute('data-t');
+                document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});
+                this.classList.add('on');
+                document.querySelectorAll('.chp').forEach(function(x){x.classList.remove('on')});
+                $('#p'+t).classList.add('on');
+                if(t==='3b'&&!c3b)setTimeout(mk3b,60);
+            });
+        });
+
+        // TELEGRAM
+        function tg(){
+            var txt="Hallo Lebenplus Team, ich würde gerne meine Vorsorge 2026 optimieren.";
+            try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt)}else{var ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0;left:-9999px';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta)}$('#toast').classList.add('show');setTimeout(function(){$('#toast').classList.remove('show')},2500)}catch(e){}
+            setTimeout(function(){window.open('https://t.me/joehartLebenPlus','_blank')},600);
+        }
+        $('#hTg').addEventListener('click',tg);
+        $('#nT').addEventListener('click',tg);
+        $('#nR').addEventListener('click',function(){$('#rechner').scrollIntoView({behavior:'smooth',block:'center'})});
+
+        // CHARTS
+        function mk3a(){
+            var el=$('#c3a');if(!el)return;
+            new Chart(el,{type:'bar',data:{labels:['Bank','Versicherung'],datasets:[{data:[495000,380000],backgroundColor:['#2563eb','#cbd5e1'],borderRadius:12,barThickness:44}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{display:false},x:{grid:{display:false},border:{display:false},ticks:{font:{family:"'DM Sans'",weight:'600',size:13}}}}}});
+        }
+        function mk3b(){
+            var el=$('#c3b');if(!el)return;
+            c3b=new Chart(el,{type:'doughnut',data:{labels:['Aktien','Cash','Krypto'],datasets:[{data:[60,25,15],backgroundColor:['#2563eb','#94a3b8','#00B8D4'],hoverOffset:4,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:16,font:{family:"'DM Sans'",size:12,weight:'600'}}}}}});
+        }
+
+        upd();
+        function boot(){if(typeof Chart!=='undefined')mk3a();else setTimeout(boot,100)}
+        if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+    })();
+    </script>
+</body>
+</html>

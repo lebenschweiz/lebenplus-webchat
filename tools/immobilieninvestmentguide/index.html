@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strategischer Immobilien-Guide Schweiz 2026</title>
+    
+    <!-- Externe Bibliotheken -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Konfiguration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1', // Indigo
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        },
+                        emerald: {
+                            500: '#10b981',
+                            600: '#059669',
+                        },
+                        accent: '#0ea5e9', // Sky Blue
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 40px -10px rgba(0,0,0,0.08)',
+                        'glow': '0 0 20px rgba(99, 102, 241, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F8FAFC; 
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(14, 165, 233, 0.08) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+        
+        .investment-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .investment-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -5px rgba(0,0,0,0.1);
+        }
+
+        /* Checkmark List Styling */
+        ul.check-list li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        ul.check-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #10b981; /* emerald-500 */
+            font-weight: bold;
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Hero Header -->
+    <header class="pt-16 pb-12 px-6 text-center relative overflow-hidden">
+        <div class="relative z-10 max-w-4xl mx-auto">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold tracking-wide uppercase mb-6 shadow-sm">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-pulse absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+                </span>
+                Strategie & Ausblick 2026
+            </div>
+            <h1 class="text-4xl md:text-6xl font-extrabold text-slate-900 tracking-tight mb-6">
+                Immobilien-Investment <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-accent">Guide Schweiz</span>
+            </h1>
+            <p class="text-xl text-slate-500 max-w-2xl mx-auto leading-relaxed">
+                Die wichtigsten Finanzierungsregeln, Steuerstrategien und Marktdaten für den erfolgreichen Eigentumskauf im Jahr 2026.
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow px-4 md:px-6 pb-20 relative z-20">
+        <div class="max-w-6xl mx-auto">
+
+            <!-- INTRO TEXT -->
+            <div class="mb-12 text-center animate-fade-in">
+                <p class="text-slate-600 max-w-3xl mx-auto bg-white/50 p-6 rounded-2xl border border-white shadow-sm">
+                    In der Schweiz gelten andere Regeln als im restlichen Europa. Hohe Eigenkapitalanforderungen treffen auf steuerliche Besonderheiten. Dieser Guide fasst die <strong>Winning Strategies für 2026</strong> zusammen.
+                </p>
+            </div>
+
+            <!-- GRID LAYOUT -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 animate-fade-in delay-100">
+                
+                <!-- Card 1: Finanzierung -->
+                <div class="glass-panel rounded-3xl p-8 shadow-soft investment-card border-t-8 border-emerald-500 flex flex-col h-full">
+                    <div class="flex justify-between items-start mb-6">
+                        <div>
+                            <span class="text-emerald-600 font-bold text-xs uppercase tracking-wider">Regel #1</span>
+                            <h3 class="text-2xl font-bold text-slate-900 mt-1">Die 20/80 Finanzierung</h3>
+                        </div>
+                        <div class="p-3 bg-emerald-50 rounded-xl text-emerald-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        </div>
+                    </div>
+                    
+                    <p class="text-slate-600 mb-6 flex-grow">
+                        Die "Goldene Regel" der Schweizer Hypothekenvergabe: Sie müssen mindestens <strong>20% des Kaufpreises</strong> als Eigenkapital mitbringen. Die Bank finanziert maximal 80%.
+                    </p>
+                    
+                    <!-- Visual Bar -->
+                    <div class="w-full h-12 flex rounded-lg overflow-hidden mb-3 text-xs font-bold text-white text-center leading-[3rem] shadow-inner">
+                        <div class="w-[10%] bg-emerald-600 border-r border-emerald-700/20" title="10% Hartes EK">10% Cash</div>
+                        <div class="w-[10%] bg-emerald-400 border-r border-emerald-500/20" title="10% Weiches EK">10% PK</div>
+                        <div class="w-[80%] bg-slate-200 text-slate-500" title="80% Hypothek">80% Bank-Hypothek</div>
+                    </div>
+                    
+                    <div class="bg-emerald-50/50 rounded-xl p-4 mt-2">
+                        <h4 class="font-bold text-emerald-800 text-sm mb-2">Die wichtige Unterscheidung:</h4>
+                        <ul class="text-sm text-slate-700 space-y-2">
+                            <li class="flex items-start gap-2">
+                                <span class="font-bold text-emerald-600 min-w-[20px]">A.</span>
+                                <span><strong>"Hartes" Eigenkapital (min. 10%):</strong> Echtes Geld wie Sparkonto, Säule 3a, Wertschriften oder Schenkungen. Darf <em>nicht</em> aus der Pensionskasse stammen.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="font-bold text-emerald-600 min-w-[20px]">B.</span>
+                                <span><strong>"Weiches" Eigenkapital (max. 10%):</strong> Der Rest kann aus der 2. Säule (Pensionskasse) kommen.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Card 2: Vorsorge-Strategie -->
+                <div class="glass-panel rounded-3xl p-8 shadow-soft investment-card border-t-8 border-primary-500 flex flex-col h-full">
+                    <div class="flex justify-between items-start mb-6">
+                        <div>
+                            <span class="text-primary-600 font-bold text-xs uppercase tracking-wider">Regel #2</span>
+                            <h3 class="text-2xl font-bold text-slate-900 mt-1">Vorsorgegeld Smart Nutzen</h3>
+                        </div>
+                        <div class="p-3 bg-primary-50 rounded-xl text-primary-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        </div>
+                    </div>
+
+                    <p class="text-slate-600 mb-6 flex-grow">
+                        Um das nötige Eigenkapital zu erreichen, greifen viele auf die Pensionskasse (2. Säule) zurück. Hier gibt es zwei Wege mit massiven Unterschieden für Ihre Zukunft.
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <!-- Option A -->
+                        <div class="group p-4 rounded-xl border border-slate-200 hover:border-slate-300 transition-colors bg-white/40">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="bg-slate-200 text-slate-600 text-xs font-bold px-2 py-1 rounded">Option A: Vorbezug</span>
+                                <span class="text-xs text-slate-400 ml-auto">Kapitalbeschaffung</span>
+                            </div>
+                            <p class="text-sm text-slate-600">
+                                Sie nehmen das Geld physisch aus der Kasse. 
+                                <span class="block mt-1 text-xs text-rose-500">⚠ Nachteile: Altersrente sinkt, Risikoschutz (Tod/Invalidität) leidet, sofortige Kapitalsteuer fällig.</span>
+                            </p>
+                        </div>
+
+                        <!-- Option B -->
+                        <div class="group p-4 rounded-xl border border-primary-200 bg-primary-50/30 relative overflow-hidden">
+                            <div class="absolute top-0 right-0 bg-primary-500 text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg">Profi-Tipp</div>
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="bg-primary-100 text-primary-700 text-xs font-bold px-2 py-1 rounded">Option B: Verpfändung</span>
+                                <span class="text-xs text-primary-400 ml-auto">Sicherheitsleistung</span>
+                            </div>
+                            <p class="text-sm text-slate-700 font-medium">
+                                Das Geld bleibt in der Pensionskasse liegen, wird aber an die Bank "verpfändet".
+                            </p>
+                            <ul class="check-list mt-2 text-xs text-slate-600">
+                                <li>Geld verzinst sich weiter steuerfrei</li>
+                                <li>Keine Rentenkürzung</li>
+                                <li>Keine Steuern beim Kauf</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Steuer-Paradoxon (UPDATED) -->
+                <div class="glass-panel rounded-3xl p-8 shadow-soft investment-card border-t-8 border-accent flex flex-col h-full relative overflow-hidden">
+                    <div class="flex justify-between items-start mb-6">
+                        <div>
+                            <span class="text-sky-600 font-bold text-xs uppercase tracking-wider">Regel #3</span>
+                            <h3 class="text-2xl font-bold text-slate-900 mt-1">Eigenmietwert & Strategie</h3>
+                        </div>
+                        <div class="p-3 bg-sky-50 rounded-xl text-sky-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" /></svg>
+                        </div>
+                    </div>
+
+                    <!-- IMPORTANT UPDATE BADGE -->
+                    <div class="bg-rose-50 border border-rose-100 p-4 rounded-xl mb-6">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="relative flex h-3 w-3">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-rose-500"></span>
+                            </span>
+                            <span class="text-xs font-extrabold text-rose-600 uppercase tracking-wide">Breaking News 2026</span>
+                        </div>
+                        <p class="text-sm text-slate-800 font-bold leading-tight">
+                            Die Abstimmung dieses Jahr war erfolgreich: Der Eigenmietwert wird abgeschafft!
+                        </p>
+                    </div>
+
+                    <p class="text-slate-600 text-sm mb-4">
+                        <strong>Bisher (Das alte Paradox):</strong> Schulden lohnten sich, weil man die Zinsen vom fiktiven Eigenmietwert-Einkommen abziehen konnte.
+                    </p>
+
+                    <p class="text-slate-600 text-sm mb-4">
+                        <strong>Die neue Realität:</strong> Mit der Abschaffung entfällt die Besteuerung der fiktiven Miete. Im Gegenzug fallen jedoch auch die Abzüge für Schuldzinsen weg (oder werden massiv begrenzt).
+                    </p>
+
+                    <div class="mt-auto bg-sky-50 p-4 rounded-xl border border-sky-100">
+                        <strong class="text-sky-800 text-sm block mb-1">Neue Strategie-Empfehlung:</strong>
+                        <p class="text-xs text-sky-700 leading-relaxed">
+                            Da der steuerliche Anreiz zum Schuldenmachen wegfällt: <strong>Amortisieren lohnt sich wieder!</strong> Sobald das Gesetz in Kraft tritt, ist es finanziell oft sinnvoller, die Hypothek so weit wie möglich abzubezahlen, um Zinskosten zu sparen.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card 4: Marktlage 2026 -->
+                <div class="glass-panel rounded-3xl p-8 shadow-soft investment-card border-t-8 border-indigo-900 bg-slate-900 text-white flex flex-col h-full">
+                    <div class="flex justify-between items-start mb-6">
+                        <div>
+                            <span class="text-indigo-400 font-bold text-xs uppercase tracking-wider">Regel #4</span>
+                            <h3 class="text-2xl font-bold text-white mt-1">Marktlage & Zinsen 2026</h3>
+                        </div>
+                        <div class="p-3 bg-indigo-800/50 rounded-xl text-indigo-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="p-4 bg-white/10 rounded-2xl backdrop-blur-sm border border-white/10">
+                            <div class="text-[10px] text-indigo-300 uppercase font-bold tracking-wider mb-1">SNB Leitzins</div>
+                            <div class="text-3xl font-extrabold text-white">~0.00%</div>
+                            <div class="text-[10px] text-emerald-400 mt-1">Historisch tief</div>
+                        </div>
+                        <div class="p-4 bg-white/10 rounded-2xl backdrop-blur-sm border border-white/10">
+                            <div class="text-[10px] text-indigo-300 uppercase font-bold tracking-wider mb-1">SARON Hypo</div>
+                            <div class="text-3xl font-extrabold text-white">~0.95%</div>
+                            <div class="text-[10px] text-indigo-200 mt-1">Exkl. Marge</div>
+                        </div>
+                    </div>
+
+                    <p class="text-sm text-indigo-100 leading-relaxed flex-grow">
+                        Wir befinden uns 2026 weiterhin in einer extremen Niedrigzinsphase. Geld leihen ist günstig wie selten zuvor.
+                        <br><br>
+                        <strong>Die Profi-Strategie für 2026:</strong> 
+                        Nutzen Sie die tiefen Zinsen nicht, um teurere Immobilien zu kaufen, sondern für die <span class="text-white font-bold underline decoration-indigo-500 decoration-2">indirekte Amortisation</span>. Zahlen Sie nicht direkt an die Bank zurück, sondern zahlen Sie den Betrag in Ihre Säule 3a ein. Dieses Guthaben wird dann an die Bank verpfändet. So sparen Sie doppelt Steuern und bauen Vermögen auf.
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- SECTION 3: NETWORK & CONTACT (New) -->
+            <div class="mt-16 animate-fade-in delay-200">
+                <div class="glass-panel rounded-3xl p-8 md:p-12 shadow-soft border border-indigo-100 bg-gradient-to-br from-white to-indigo-50 text-center relative overflow-hidden">
+                    <!-- Decorational Background Element -->
+                    <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-indigo-400 to-accent"></div>
+                    
+                    <h2 class="text-3xl font-bold text-slate-900 mb-4">Der Weg zum Eigenheim ist komplex – wir machen ihn einfach.</h2>
+                    <p class="text-lg text-slate-600 max-w-2xl mx-auto mb-8">
+                        Das <strong>LebenPlus Netzwerk</strong> verbindet Sie mit visierten und vertrauenswürdigen Partnern, die Sie beim Kaufprozess von A bis Z begleiten. Profitieren Sie von unabhängiger Beratung und exklusivem Zugang.
+                    </p>
+
+                    <a href="mailto:info@lebenplus-consulting.ch?subject=Interesse%20an%20einem%20Wohnungskauf%20%2F%20Beratung&body=Sehr%20geehrtes%20LebenPlus-Team%2C%0D%0A%0D%0AIch%20habe%20Interesse%20an%20einem%20Wohnungskauf%20und%20w%C3%BCrde%20gerne%20mehr%20%C3%BCber%20eine%20Beratung%20durch%20Ihre%20Netzwerk-Partner%20erfahren.%0D%0A%0D%0ABitte%20kontaktieren%20Sie%20mich%20unter%3A%0D%0AName%3A%0D%0ATelefon%3A%0D%0A%0D%0AFreundliche%20Gr%C3%BCsse" 
+                       class="inline-flex items-center gap-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-8 rounded-xl transition-all shadow-lg hover:shadow-indigo-500/30 transform hover:-translate-y-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        Jetzt LebenPlus kontaktieren
+                    </a>
+                    <p class="text-xs text-slate-400 mt-4">Klicken öffnet Ihr E-Mail-Programm mit Vorlage.</p>
+                </div>
+            </div>
+
+            <!-- Footer Section -->
+            <div class="mt-16 text-center">
+                <p class="text-slate-400 text-sm">
+                    &copy; 2026 Immobilien-Investment Tool Schweiz. Alle Angaben ohne Gewähr.
+                </p>
+                <p class="text-xs text-slate-400 mt-2 max-w-2xl mx-auto">
+                    Dies ist ein edukativer Guide und stellt keine verbindliche Anlageberatung dar. Immobilienmärkte unterliegen Schwankungen. Konsultieren Sie vor Kaufentscheidungen immer einen zertifizierten Finanzberater.
+                </p>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

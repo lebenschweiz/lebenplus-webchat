@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brutto-Netto Rechner Schweiz 2026 | Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        swiss: {
+                            red: '#FF0000',
+                            dark: '#D80000'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F8FAFC;
+            background-image: radial-gradient(#E2E8F0 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        
+        /* Custom Toggle Switch CSS */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #DC2626;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #DC2626;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Smooth transitions for inputs */
+        input, select, .transition-all {
+            transition: all 0.3s ease-in-out;
+        }
+        input:focus, select:focus {
+            transform: translateY(-1px);
+        }
+
+        /* Segmented Control */
+        .segmented-control {
+            background: #F1F5F9;
+            padding: 4px;
+            border-radius: 12px;
+            display: flex;
+            position: relative;
+        }
+        .segmented-option {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            font-size: 0.75rem; /* slightly smaller for 3 items */
+            font-weight: 600;
+            color: #64748B;
+            cursor: pointer;
+            z-index: 10;
+            position: relative;
+            transition: color 0.3s;
+        }
+        @media (min-width: 768px) {
+            .segmented-option { font-size: 0.875rem; }
+        }
+        .segmented-option.active {
+            color: #1E293B;
+        }
+        .segmented-bg {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            height: calc(100% - 8px);
+            width: calc(33.333% - 4px); /* Adjusted for 3 items */
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col font-sans">
+
+    <!-- Navbar -->
+    <nav class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50">
+        <div class="container mx-auto px-4 md:px-8 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-red-600 to-red-700 rounded-xl flex items-center justify-center shadow-lg shadow-red-500/30">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 3H5C3.89543 3 3 3.89543 3 5V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V5C21 3.89543 20.1046 3 19 3Z" fill="#DC2626"/>
+                        <path d="M10 14V10H14V14H10Z" fill="white"/>
+                        <path d="M10 7H14V10H10V7Z" fill="white"/>
+                        <path d="M14 10H17V14H14V10Z" fill="white"/>
+                        <path d="M10 14H7V10H10V14Z" fill="white"/>
+                        <path d="M10 17H14V14H10V17Z" fill="white"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-xl font-bold tracking-tight text-slate-900 block leading-tight">Brutto Netto Rechner Schweiz</span>
+                </div>
+            </div>
+            <div class="hidden md:block text-sm font-semibold text-red-600 bg-red-50 px-3 py-1 rounded-full border border-red-100">
+                Daten 2026
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto p-4 md:p-8 flex-grow max-w-7xl">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+
+            <!-- LEFT COLUMN: INPUTS -->
+            <div class="xl:col-span-5 space-y-6">
+                <div class="glass-card rounded-3xl shadow-xl border border-white/50 overflow-hidden ring-1 ring-black/5">
+                    <div class="bg-slate-50/50 px-6 py-4 border-b border-slate-100">
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            Ihre Angaben (2026)
+                        </h2>
+                    </div>
+                    
+                    <form id="salary-form" class="p-6 space-y-6">
+                        
+                        <!-- Salary Mode Switch -->
+                        <div class="segmented-control mb-2">
+                            <div class="segmented-bg" id="mode-bg"></div>
+                            <div class="segmented-option active" id="mode-annual" onclick="setSalaryMode('annual')">Jahreslohn</div>
+                            <div class="segmented-option" id="mode-monthly" onclick="setSalaryMode('monthly')">Monatslohn</div>
+                            <div class="segmented-option" id="mode-hourly" onclick="setSalaryMode('hourly')">Stundenlohn</div>
+                        </div>
+
+                        <!-- Salary Input -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="col-span-2 group">
+                                <label for="gross-salary" id="salary-label" class="block text-xs font-bold uppercase text-slate-400 mb-1 tracking-wider">Brutto-Jahreslohn</label>
+                                <div class="relative rounded-2xl shadow-sm">
+                                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                        <span class="text-slate-400 font-bold">CHF</span>
+                                    </div>
+                                    <input type="number" id="gross-salary" value="85000" step="100" class="pl-14 block w-full py-4 bg-slate-50 border-0 ring-1 ring-slate-200 rounded-2xl focus:ring-2 focus:ring-red-500 focus:bg-white transition-all text-xl font-bold text-slate-900 placeholder-slate-300 shadow-inner" placeholder="0.00">
+                                </div>
+                            </div>
+                            
+                            <!-- Hourly specific inputs (Hidden by default) -->
+                            <div id="hourly-inputs-container" class="col-span-2 hidden grid-cols-2 gap-4">
+                                <div class="group col-span-1">
+                                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1 tracking-wider">Wochenstunden</label>
+                                    <div class="relative">
+                                        <input type="number" id="hours-per-week" value="42" class="block w-full py-3.5 px-4 bg-white border-0 ring-1 ring-slate-200 focus:ring-2 focus:ring-red-500 rounded-2xl shadow-sm font-medium text-slate-700 hover:ring-slate-300" placeholder="42">
+                                        <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                                            <span class="text-slate-400 text-xs">h</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="group col-span-1 flex items-end pb-3">
+                                     <label class="flex items-center gap-2 cursor-pointer w-full">
+                                        <input type="checkbox" id="hourly-13th" class="w-5 h-5 text-red-600 rounded border-slate-300 focus:ring-red-500">
+                                        <span class="text-xs font-medium text-slate-600 leading-tight">Inkl. 13. ML<br><span class="text-slate-400">(+8.33%)</span></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <!-- Canton -->
+                            <div class="group">
+                                <label for="kanton" class="block text-xs font-bold uppercase text-slate-400 mb-1 tracking-wider">Wohnkanton</label>
+                                <div class="relative">
+                                    <select id="kanton" class="block w-full pl-4 pr-10 py-3.5 text-base bg-white border-0 ring-1 ring-slate-200 focus:ring-2 focus:ring-red-500 rounded-2xl shadow-sm appearance-none font-medium text-slate-700 cursor-pointer hover:ring-slate-300 transition-all">
+                                        <option value="ZH" selected>Zürich (ZH)</option>
+                                        <option value="AG">Aargau (AG)</option>
+                                        <option value="BE">Bern (BE)</option>
+                                        <option value="LU">Luzern (LU)</option>
+                                        <option value="SG">St. Gallen (SG)</option>
+                                        <option disabled>──────────</option>
+                                        <option value="AR">Appenzell A.Rh. (AR)</option>
+                                        <option value="AI">Appenzell I.Rh. (AI)</option>
+                                        <option value="BL">Basel-Landschaft (BL)</option>
+                                        <option value="BS">Basel-Stadt (BS)</option>
+                                        <option value="FR">Freiburg (FR)</option>
+                                        <option value="GE">Genf (GE)</option>
+                                        <option value="GL">Glarus (GL)</option>
+                                        <option value="GR">Graubünden (GR)</option>
+                                        <option value="JU">Jura (JU)</option>
+                                        <option value="NE">Neuenburg (NE)</option>
+                                        <option value="NW">Nidwalden (NW)</option>
+                                        <option value="OW">Obwalden (OW)</option>
+                                        <option value="SH">Schaffhausen (SH)</option>
+                                        <option value="SZ">Schwyz (SZ)</option>
+                                        <option value="SO">Solothurn (SO)</option>
+                                        <option value="TI">Tessin (TI)</option>
+                                        <option value="TG">Thurgau (TG)</option>
+                                        <option value="UR">Uri (UR)</option>
+                                        <option value="VD">Waadt (VD)</option>
+                                        <option value="VS">Wallis (VS)</option>
+                                        <option value="ZG">Zug (ZG)</option>
+                                    </select>
+                                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Age -->
+                            <div class="group">
+                                <label for="age" class="block text-xs font-bold uppercase text-slate-400 mb-1 tracking-wider">Alter</label>
+                                <input type="number" id="age" value="30" class="block w-full py-3.5 px-4 bg-white border-0 ring-1 ring-slate-200 focus:ring-2 focus:ring-red-500 rounded-2xl shadow-sm font-medium text-slate-700 hover:ring-slate-300">
+                            </div>
+                        </div>
+
+                        <!-- Toggles Grid 1 -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Marital Status Toggle -->
+                            <label class="bg-white p-4 rounded-xl border border-slate-100 shadow-sm flex justify-between items-center hover:border-brand-200 transition-colors cursor-pointer" for="marital-toggle">
+                                <div class="flex flex-col">
+                                    <span class="text-sm font-bold text-slate-800">Verheiratet</span>
+                                    <span class="text-xs text-slate-500">Doppelverdiener</span>
+                                </div>
+                                <div class="relative inline-block w-12 align-middle select-none">
+                                    <input type="checkbox" name="marital-status" id="marital-toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer transition-all duration-300 border-slate-300 right-auto left-0"/>
+                                    <div class="toggle-label block overflow-hidden h-6 rounded-full bg-slate-200 cursor-pointer"></div>
+                                </div>
+                            </label>
+
+                            <!-- Church Tax Toggle -->
+                            <label class="bg-white p-4 rounded-xl border border-slate-100 shadow-sm flex justify-between items-center hover:border-brand-200 transition-colors cursor-pointer" for="church-toggle">
+                                <div class="flex flex-col">
+                                    <span class="text-sm font-bold text-slate-800">Kirchensteuer</span>
+                                    <span class="text-xs text-slate-500">Pflichtig?</span>
+                                </div>
+                                <div class="relative inline-block w-12 align-middle select-none">
+                                    <input type="checkbox" name="church-tax" id="church-toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer transition-all duration-300 border-slate-300 right-0 border-brand-600" checked/>
+                                    <div class="toggle-label block overflow-hidden h-6 rounded-full bg-brand-600 cursor-pointer"></div>
+                                </div>
+                            </label>
+                        </div>
+                        
+                        <!-- Toggles Grid 2 (Source Tax) -->
+                        <div class="grid grid-cols-1 gap-4">
+                             <!-- Source Tax Toggle -->
+                            <label class="bg-white p-4 rounded-xl border border-slate-100 shadow-sm flex justify-between items-center hover:border-brand-200 transition-colors cursor-pointer" for="tax-included-toggle">
+                                <div class="flex flex-col">
+                                    <span class="text-sm font-bold text-slate-800">Quellensteuer</span>
+                                    <span class="text-xs text-slate-500">Steuern direkt vom Lohn abziehen? (z.B. Ausweis B)</span>
+                                </div>
+                                <div class="relative inline-block w-12 align-middle select-none">
+                                    <input type="checkbox" name="tax-included" id="tax-included-toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer transition-all duration-300 border-slate-300 right-0 border-brand-600" checked/>
+                                    <div class="toggle-label block overflow-hidden h-6 rounded-full bg-brand-600 cursor-pointer"></div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Children -->
+                        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="block text-xs font-bold uppercase text-slate-400 tracking-wider">Kinder</label>
+                                <span id="children-display" class="px-2 py-0.5 bg-white text-slate-800 font-bold rounded shadow-sm text-sm ring-1 ring-slate-200">0</span>
+                            </div>
+                            <input type="range" id="children-slider" min="0" max="5" value="0" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-red-600 hover:accent-red-700">
+                            <div class="flex justify-between text-xs text-slate-400 mt-1 font-medium">
+                                <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5+</span>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Info Pill -->
+                <div class="bg-blue-50/80 backdrop-blur rounded-xl p-4 border border-blue-100 text-xs text-blue-800 flex gap-3 shadow-sm">
+                    <svg class="w-5 h-5 flex-shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <div>
+                        <p class="font-bold mb-1">Update 2026:</p>
+                        <p>AHV-Grenzen und BVG-Koordinationsabzug (CHF 26'460) angepasst. <strong>BVG:</strong> Berechnung zeigt nun korrekt nur den Arbeitnehmerbeitrag (50% der Gutschrift).</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: RESULTS -->
+            <div class="xl:col-span-7 space-y-6">
+                
+                <!-- Main Result Card -->
+                <div class="group relative overflow-hidden rounded-3xl bg-slate-900 p-8 text-white shadow-2xl shadow-slate-900/20">
+                    <!-- Decorative Gradients -->
+                    <div class="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-gradient-to-br from-red-600 to-pink-600 opacity-20 blur-3xl group-hover:opacity-30 transition-opacity duration-700"></div>
+                    <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-blue-600 opacity-20 blur-3xl"></div>
+                    
+                    <!-- Content -->
+                    <div class="relative z-10">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
+                            <div class="space-y-2">
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/10 backdrop-blur-md text-xs font-medium text-slate-300">
+                                    <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
+                                    Geschätzt pro Monat (2026)
+                                </div>
+                                <h2 class="text-5xl lg:text-6xl font-bold tracking-tight tabular-nums" id="net-monthly-salary">CHF 0.00</h2>
+                                <p class="text-slate-400 font-medium">Netto ausbezahlt</p>
+                            </div>
+                            
+                            <div class="bg-white/5 backdrop-blur-md rounded-2xl p-5 border border-white/10 min-w-[180px]">
+                                <p class="text-xs text-slate-400 uppercase tracking-wider font-bold mb-1">Brutto Basis</p>
+                                <p class="text-2xl font-bold tabular-nums" id="gross-monthly-salary">CHF 0.00</p>
+                                <div class="h-1 w-full bg-white/10 rounded-full mt-3 overflow-hidden">
+                                    <div class="h-full bg-red-500 w-full"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Details Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Deductions List -->
+                    <div class="bg-white rounded-3xl shadow-lg shadow-slate-200/50 border border-slate-100 p-6 hover:-translate-y-1 transition-transform duration-300">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-bold text-slate-800">Abzüge Detail 2026</h3>
+                            <div class="p-2 bg-slate-50 rounded-lg text-slate-400">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <!-- Row -->
+                            <div class="flex justify-between items-center text-sm group">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-1 h-4 bg-slate-200 rounded-full group-hover:bg-red-400 transition-colors"></div>
+                                    <span class="text-slate-600 font-medium">AHV/IV/EO (5.3%)</span>
+                                </div>
+                                <span class="font-mono font-semibold text-red-600 tabular-nums" id="ahv-deduction">- 0.00</span>
+                            </div>
+                            <!-- Row -->
+                            <div class="flex justify-between items-center text-sm group">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-1 h-4 bg-slate-200 rounded-full group-hover:bg-red-400 transition-colors"></div>
+                                    <span class="text-slate-600 font-medium">ALV (1.1%)</span>
+                                </div>
+                                <span class="font-mono font-semibold text-red-600 tabular-nums" id="alv-deduction">- 0.00</span>
+                            </div>
+                            <!-- Row -->
+                            <div class="flex justify-between items-center text-sm group">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-1 h-4 bg-slate-200 rounded-full group-hover:bg-red-400 transition-colors"></div>
+                                    <div class="flex flex-col">
+                                        <span class="text-slate-600 font-medium">Pensionskasse (BVG)</span>
+                                        <span class="text-[10px] text-slate-400">Arbeitnehmeranteil (ca. 50%)</span>
+                                    </div>
+                                </div>
+                                <span class="font-mono font-semibold text-red-600 tabular-nums" id="bvg-deduction">- 0.00</span>
+                            </div>
+                            <!-- Row -->
+                            <div class="flex justify-between items-center text-sm group">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-1 h-4 bg-slate-200 rounded-full group-hover:bg-red-400 transition-colors"></div>
+                                    <span class="text-slate-600 font-medium">Unfall (NBU)</span>
+                                </div>
+                                <span class="font-mono font-semibold text-red-600 tabular-nums" id="nbu-deduction">- 0.00</span>
+                            </div>
+                            <!-- Divider -->
+                            <div class="h-px bg-slate-100 my-2"></div>
+                            <!-- Row Tax -->
+                            <div class="flex justify-between items-center text-sm group bg-slate-50 p-2 rounded-lg transition-all" id="tax-row">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                                    <span class="text-slate-700 font-semibold" id="tax-label">Quellensteuer</span>
+                                </div>
+                                <span class="font-mono font-bold text-slate-800 tabular-nums" id="tax-deduction">- 0.00</span>
+                            </div>
+                            
+                            <!-- Total -->
+                            <div class="flex justify-between items-center pt-2 mt-2 border-t border-slate-100">
+                                <span class="font-bold text-slate-900">Total Abzüge</span>
+                                <span class="font-bold text-red-600 tabular-nums" id="total-deductions">- 0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart Section -->
+                    <div class="bg-white rounded-3xl shadow-lg shadow-slate-200/50 border border-slate-100 p-6 flex flex-col items-center justify-center hover:-translate-y-1 transition-transform duration-300">
+                         <h3 class="text-lg font-bold text-slate-800 w-full mb-4 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
+                            Verteilung
+                        </h3>
+                        <div class="relative w-full h-[220px] max-w-[220px]">
+                            <canvas id="salary-chart"></canvas>
+                            <!-- Center Text Overlay -->
+                            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                <span class="text-3xl font-bold text-slate-800 tracking-tight" id="chart-percent">--%</span>
+                                <span class="text-[10px] uppercase font-bold text-slate-400 tracking-widest">Netto</span>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 mt-6 text-xs font-medium">
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 rounded-full bg-slate-800"></div>
+                                <span class="text-slate-600">Netto</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                                <span class="text-slate-600">Abgaben</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-auto py-8 text-center text-slate-400 text-sm">
+        <p>© 2026 SwissLohn Pro. Alle Angaben sind Schätzungen ohne Gewähr.</p>
+    </footer>
+
+    <script>
+        // --- Configuration Data ---
+        // 2026 ESTIMATES
+        const kantonalTaxRates = {
+            ZH: { single: 0.11, married: 0.07, child_deduction: 0.015, church: 0.01 },
+            BE: { single: 0.125, married: 0.08, child_deduction: 0.018, church: 0.012 },
+            LU: { single: 0.10, married: 0.065, child_deduction: 0.016, church: 0.011 },
+            UR: { single: 0.09, married: 0.05, child_deduction: 0.02, church: 0.008 },
+            SZ: { single: 0.08, married: 0.045, child_deduction: 0.015, church: 0.009 },
+            OW: { single: 0.075, married: 0.04, child_deduction: 0.015, church: 0.008 },
+            NW: { single: 0.078, married: 0.042, child_deduction: 0.016, church: 0.007 },
+            GL: { single: 0.095, married: 0.055, child_deduction: 0.017, church: 0.01 },
+            ZG: { single: 0.065, married: 0.04, child_deduction: 0.015, church: 0.007 },
+            FR: { single: 0.13, married: 0.09, child_deduction: 0.02, church: 0.013 },
+            SO: { single: 0.12, married: 0.08, child_deduction: 0.018, church: 0.012 },
+            BS: { single: 0.14, married: 0.095, child_deduction: 0.02, church: 0.01 },
+            BL: { single: 0.135, married: 0.09, child_deduction: 0.019, church: 0.011 },
+            SH: { single: 0.115, married: 0.075, child_deduction: 0.017, church: 0.01 },
+            AR: { single: 0.11, married: 0.07, child_deduction: 0.016, church: 0.01 },
+            AI: { single: 0.09, married: 0.05, child_deduction: 0.018, church: 0.009 },
+            SG: { single: 0.11, married: 0.07, child_deduction: 0.016, church: 0.01 },
+            GR: { single: 0.10, married: 0.06, child_deduction: 0.017, church: 0.009 },
+            AG: { single: 0.12, married: 0.08, child_deduction: 0.017, church: 0.011 },
+            TG: { single: 0.11, married: 0.07, child_deduction: 0.016, church: 0.01 },
+            TI: { single: 0.125, married: 0.08, child_deduction: 0.018, church: 0.008 },
+            VD: { single: 0.145, married: 0.10, child_deduction: 0.02, church: 0.012 },
+            VS: { single: 0.11, married: 0.07, child_deduction: 0.02, church: 0.01 },
+            NE: { single: 0.15, married: 0.11, child_deduction: 0.022, church: 0.011 },
+            GE: { single: 0.16, married: 0.12, child_deduction: 0.025, church: 0.009 },
+            JU: { single: 0.13, married: 0.09, child_deduction: 0.019, church: 0.012 },
+        };
+
+        // --- Elements ---
+        const salaryChartElement = document.getElementById('salary-chart');
+        const childrenSlider = document.getElementById('children-slider');
+        const childrenDisplay = document.getElementById('children-display');
+        const taxRow = document.getElementById('tax-row');
+        const taxLabel = document.getElementById('tax-label');
+        const inputs = document.querySelectorAll('input, select');
+        
+        // Mode switch elements
+        let salaryMode = 'annual'; // 'annual' or 'monthly' or 'hourly'
+        const modeBg = document.getElementById('mode-bg');
+        const modeAnnual = document.getElementById('mode-annual');
+        const modeMonthly = document.getElementById('mode-monthly');
+        const modeHourly = document.getElementById('mode-hourly');
+        
+        const salaryLabel = document.getElementById('salary-label');
+        const grossInput = document.getElementById('gross-salary');
+        const hourlyInputsContainer = document.getElementById('hourly-inputs-container');
+        const hoursPerWeekInput = document.getElementById('hours-per-week');
+        const hourly13thCheckbox = document.getElementById('hourly-13th');
+
+        let salaryChart;
+
+        // --- Helper Functions ---
+        function formatCurrency(value) {
+            return `CHF ${value.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&\'')}`;
+        }
+
+        function setSalaryMode(mode) {
+            salaryMode = mode;
+            hourlyInputsContainer.classList.add('hidden');
+            hourlyInputsContainer.classList.remove('grid'); // Reset grid display
+            
+            if (mode === 'annual') {
+                modeBg.style.transform = 'translateX(0)';
+                modeAnnual.classList.add('active');
+                modeMonthly.classList.remove('active');
+                modeHourly.classList.remove('active');
+                salaryLabel.textContent = 'Brutto-Jahreslohn';
+                
+                // Estimation logic when switching
+                if (grossInput.value < 200) { // Assume it was hourly
+                     grossInput.value = (parseFloat(grossInput.value) * 42 * 52).toFixed(0);
+                } else if (grossInput.value < 20000) { // Assume it was monthly
+                     grossInput.value = (parseFloat(grossInput.value) * 12).toFixed(0);
+                }
+
+            } else if (mode === 'monthly') {
+                modeBg.style.transform = 'translateX(100%)';
+                modeMonthly.classList.add('active');
+                modeAnnual.classList.remove('active');
+                modeHourly.classList.remove('active');
+                salaryLabel.textContent = 'Brutto-Monatslohn';
+                
+                // Estimation logic
+                 if (grossInput.value > 20000) { // Assume it was annual
+                     grossInput.value = (parseFloat(grossInput.value) / 12).toFixed(0);
+                } else if (grossInput.value < 200) { // Assume it was hourly
+                     grossInput.value = (parseFloat(grossInput.value) * 42 * 4.33).toFixed(0);
+                }
+            } else {
+                // Hourly
+                modeBg.style.transform = 'translateX(200%)';
+                modeHourly.classList.add('active');
+                modeAnnual.classList.remove('active');
+                modeMonthly.classList.remove('active');
+                salaryLabel.textContent = 'Stundenlohn';
+                
+                hourlyInputsContainer.classList.remove('hidden');
+                hourlyInputsContainer.classList.add('grid');
+
+                // Estimation logic
+                if (grossInput.value > 20000) { // Assume annual
+                     grossInput.value = (parseFloat(grossInput.value) / 52 / 42).toFixed(2);
+                } else if (grossInput.value > 1000) { // Assume monthly
+                     grossInput.value = (parseFloat(grossInput.value) / 4.33 / 42).toFixed(2);
+                }
+            }
+            calculateNetSalary();
+        }
+
+        // --- Core Logic ---
+        function calculateNetSalary() {
+            // 1. Get Values
+            const inputSalary = parseFloat(grossInput.value) || 0;
+            const kanton = document.getElementById('kanton').value;
+            const age = parseInt(document.getElementById('age').value) || 0;
+            const isMarried = document.getElementById('marital-toggle').checked;
+            const children = parseInt(document.getElementById('children-slider').value) || 0;
+            const hasChurchTax = document.getElementById('church-toggle').checked;
+            const includeSourceTax = document.getElementById('tax-included-toggle').checked;
+
+            // 2. Determine Annual Gross based on Mode
+            let grossAnnual = 0;
+            if (salaryMode === 'annual') {
+                grossAnnual = inputSalary;
+            } else if (salaryMode === 'monthly') {
+                grossAnnual = inputSalary * 12;
+            } else {
+                // Hourly Mode
+                const hoursPerWeek = parseFloat(hoursPerWeekInput.value) || 42;
+                let hourlyRate = inputSalary;
+                
+                if (hourly13thCheckbox.checked) {
+                    hourlyRate = hourlyRate * 1.0833; // +8.33%
+                }
+                
+                // Formula: Hourly * HoursWeek * 52 Weeks
+                grossAnnual = hourlyRate * hoursPerWeek * 52;
+            }
+
+            // Calculations (2026 Parameters)
+            const grossMonthly = grossAnnual / 12; // Standard monthly visualization
+            const ahvRate = 0.053; 
+            const alvRate = 0.011; 
+            const alvMaxSalary = 148200; 
+            const nbuRate = 0.012; 
+
+            const ahvDeduction = grossAnnual * ahvRate;
+            const alvDeduction = Math.min(grossAnnual, alvMaxSalary) * alvRate;
+            
+            // BVG
+            const bvgCoordinationDeduction = 26460;
+            let bvgTotalRate = 0;
+            if (age >= 25 && age <= 34) bvgTotalRate = 0.07;
+            else if (age >= 35 && age <= 44) bvgTotalRate = 0.10;
+            else if (age >= 45 && age <= 54) bvgTotalRate = 0.15;
+            else if (age >= 55 && age <= 65) bvgTotalRate = 0.18;
+            
+            let bvgEmployeeRate = bvgTotalRate / 2;
+            
+            // For hourly wages, BVG entry threshold logic still applies to the projected annual income
+            const bvgEntryThreshold = 22680;
+            let bvgDeduction = 0;
+            
+            // Important: Some hourly contracts calculate BVG purely on hours worked without coordination deduction
+            // but standard BVG law applies coordination deduction. We stick to standard law here.
+            let bvgInsuredSalary = Math.max(0, grossAnnual - bvgCoordinationDeduction);
+            
+            if (grossAnnual > bvgEntryThreshold && bvgInsuredSalary > 0) {
+                 bvgDeduction = bvgInsuredSalary * bvgEmployeeRate;
+            }
+
+            const nbuDeduction = grossAnnual * nbuRate;
+
+            // Tax
+            let taxDeduction = 0;
+            if (includeSourceTax) {
+                const taxRates = kantonalTaxRates[kanton] || kantonalTaxRates['ZH'];
+                let baseTaxRate = isMarried ? taxRates.married : taxRates.single;
+                baseTaxRate -= children * taxRates.child_deduction;
+                if (hasChurchTax) {
+                    baseTaxRate += taxRates.church;
+                }
+                baseTaxRate = Math.max(0, baseTaxRate);
+                taxDeduction = grossAnnual * baseTaxRate;
+                taxRow.classList.remove('opacity-50');
+                taxLabel.textContent = "Quellensteuer";
+            } else {
+                taxRow.classList.add('opacity-50');
+                taxLabel.textContent = "Kein Steuerabzug (Rechnung separat)";
+            }
+            
+            // Totals
+            const totalDeductionsAnnual = ahvDeduction + alvDeduction + bvgDeduction + nbuDeduction + taxDeduction;
+            const netAnnualSalary = grossAnnual - totalDeductionsAnnual;
+            const netMonthlySalary = netAnnualSalary / 12;
+
+            // 3. Update UI
+            document.getElementById('gross-monthly-salary').textContent = formatCurrency(grossMonthly);
+            document.getElementById('net-monthly-salary').textContent = formatCurrency(netMonthlySalary);
+
+            document.getElementById('ahv-deduction').textContent = `- ${formatCurrency(ahvDeduction / 12)}`;
+            document.getElementById('alv-deduction').textContent = `- ${formatCurrency(alvDeduction / 12)}`;
+            document.getElementById('bvg-deduction').textContent = `- ${formatCurrency(bvgDeduction / 12)}`;
+            document.getElementById('nbu-deduction').textContent = `- ${formatCurrency(nbuDeduction / 12)}`;
+            document.getElementById('tax-deduction').textContent = taxDeduction > 0 ? `- ${formatCurrency(taxDeduction / 12)}` : '0.00';
+            document.getElementById('total-deductions').textContent = `- ${formatCurrency(totalDeductionsAnnual / 12)}`;
+
+            // 4. Update Chart
+            updateChart(netAnnualSalary, totalDeductionsAnnual);
+        }
+
+        function updateChart(net, deductions) {
+            const data = {
+                labels: ['Nettolohn', 'Abgaben'],
+                datasets: [{
+                    data: [Math.max(0, net), Math.max(0, deductions)],
+                    backgroundColor: [
+                        '#1e293b', 
+                        '#ef4444', 
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            };
+
+            const total = Math.max(0, net) + Math.max(0, deductions);
+            const percent = total > 0 ? Math.round((net / total) * 100) : 0;
+            document.getElementById('chart-percent').textContent = `${percent}%`;
+
+            if (salaryChart) {
+                salaryChart.data = data;
+                salaryChart.update();
+            } else {
+                Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+                salaryChart = new Chart(salaryChartElement, {
+                    type: 'doughnut',
+                    data: data,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '80%',
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: 'rgba(30, 41, 59, 0.9)',
+                                padding: 12,
+                                cornerRadius: 8,
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.label || '';
+                                        if (label) label += ': ';
+                                        if (context.parsed !== null) label += formatCurrency(context.parsed);
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // --- Event Listeners ---
+        
+        childrenSlider.addEventListener('input', (e) => {
+            childrenDisplay.textContent = e.target.value;
+        });
+
+        // Add auto-calculate to all inputs
+        inputs.forEach(input => {
+            input.addEventListener('input', calculateNetSalary);
+            input.addEventListener('change', calculateNetSalary);
+        });
+        
+        // Add specific listener for hourly inputs which might be dynamically shown
+        hoursPerWeekInput.addEventListener('input', calculateNetSalary);
+        hourly13thCheckbox.addEventListener('change', calculateNetSalary);
+
+        // Initial Calc
+        window.addEventListener('load', calculateNetSalary);
+
+    </script>
+</body>
+</html>

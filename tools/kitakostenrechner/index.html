@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kita Kostenrechner Schweiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans für einen modernen Look -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #f8fafc;
+        }
+        
+        /* Animationen */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Input Focus Styles */
+        .input-focus-ring:focus-within {
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+            border-color: #6366f1;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row text-slate-800">
+
+    <!-- SIDEBAR / INPUT SECTION -->
+    <div class="w-full lg:w-5/12 xl:w-1/3 bg-white border-r border-slate-200 h-auto lg:h-screen flex flex-col shadow-xl z-20 relative">
+        
+        <!-- Header -->
+        <div class="p-6 lg:p-8 border-b border-slate-100">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-indigo-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <h1 class="text-xl font-bold text-slate-900 tracking-tight">Kita Rechner CH</h1>
+            </div>
+            <p class="text-sm text-slate-500">Kalkulieren Sie Betreuungskosten, Subventionen und Steuervorteile pro Kanton.</p>
+        </div>
+
+        <!-- Form Container (Scrollable) -->
+        <div class="flex-1 overflow-y-auto p-6 lg:p-8 space-y-6">
+            
+            <!-- Kanton -->
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Wohnkanton</label>
+                <div class="relative input-focus-ring rounded-xl border border-slate-200 bg-slate-50 transition-all duration-200">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                    </div>
+                    <select id="canton" class="w-full pl-10 pr-4 py-3 bg-transparent border-none focus:ring-0 text-slate-700 font-medium appearance-none cursor-pointer">
+                        <option value="ZH" selected>Zürich (ZH)</option>
+                        <option value="BE">Bern (BE)</option>
+                        <option value="LU">Luzern (LU)</option>
+                        <option value="UR">Uri (UR)</option>
+                        <option value="SZ">Schwyz (SZ)</option>
+                        <option value="OW">Obwalden (OW)</option>
+                        <option value="NW">Nidwalden (NW)</option>
+                        <option value="GL">Glarus (GL)</option>
+                        <option value="ZG">Zug (ZG)</option>
+                        <option value="FR">Freiburg (FR)</option>
+                        <option value="SO">Solothurn (SO)</option>
+                        <option value="BS">Basel-Stadt (BS)</option>
+                        <option value="BL">Basel-Landschaft (BL)</option>
+                        <option value="SH">Schaffhausen (SH)</option>
+                        <option value="AR">Appenzell A.R. (AR)</option>
+                        <option value="AI">Appenzell I.R. (AI)</option>
+                        <option value="SG">St. Gallen (SG)</option>
+                        <option value="GR">Graubünden (GR)</option>
+                        <option value="AG">Aargau (AG)</option>
+                        <option value="TG">Thurgau (TG)</option>
+                        <option value="TI">Tessin (TI)</option>
+                        <option value="VD">Waadt (VD)</option>
+                        <option value="VS">Wallis (VS)</option>
+                        <option value="NE">Neuenburg (NE)</option>
+                        <option value="GE">Genf (GE)</option>
+                        <option value="JU">Jura (JU)</option>
+                    </select>
+                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Einkommen -->
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Bruttoeinkommen (Jahr)</label>
+                <div class="relative input-focus-ring rounded-xl border border-slate-200 bg-slate-50 transition-all duration-200">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 font-bold text-sm">CHF</div>
+                    <input type="number" id="income" value="90000" step="1000" class="w-full pl-12 pr-4 py-3 bg-transparent border-none focus:ring-0 text-slate-700 font-bold placeholder-slate-300" placeholder="80000">
+                </div>
+                <p class="text-xs text-slate-400 mt-1 ml-1">Haushaltseinkommen vor Abzügen.</p>
+            </div>
+
+            <!-- Kinder & Pensum Grid -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Anzahl Kinder</label>
+                    <div class="relative input-focus-ring rounded-xl border border-slate-200 bg-slate-50 transition-all duration-200">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        </div>
+                        <input type="number" id="children" value="1" min="0" max="10" class="w-full pl-10 pr-4 py-3 bg-transparent border-none focus:ring-0 text-slate-700 font-bold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Pensum</label>
+                    <div class="relative input-focus-ring rounded-xl border border-slate-200 bg-slate-50 transition-all duration-200">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        </div>
+                        <select id="care-extent" class="w-full pl-10 pr-4 py-3 bg-transparent border-none focus:ring-0 text-slate-700 font-bold appearance-none cursor-pointer">
+                            <option value="0">0%</option>
+                            <option value="20">20%</option>
+                            <option value="40">40%</option>
+                            <option value="50" selected>50%</option>
+                            <option value="60">60%</option>
+                            <option value="80">80%</option>
+                            <option value="100">100%</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Calculate Button -->
+        <div class="p-6 lg:p-8 border-t border-slate-100 bg-white z-10">
+            <button onclick="calculateBenefits()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-200 transition-all transform active:scale-[0.98] flex items-center justify-center gap-2">
+                <span>Kosten Berechnen</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- RIGHT SIDE: DASHBOARD / RESULTS -->
+    <div class="flex-1 bg-slate-50 h-auto lg:h-screen overflow-y-auto relative">
+        
+        <!-- Decorative Background Elements -->
+        <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-100 rounded-full blur-3xl opacity-40 pointer-events-none -mt-20 -mr-20"></div>
+        <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-indigo-100 rounded-full blur-3xl opacity-40 pointer-events-none -mb-20 -ml-20"></div>
+
+        <!-- Placeholder State -->
+        <div id="placeholder-state" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-10 text-center z-0">
+            <div class="w-24 h-24 bg-white rounded-full shadow-sm flex items-center justify-center mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-500 mb-2">Noch keine Berechnung</h3>
+            <p class="max-w-xs">Starten Sie die Berechnung über das Formular, um Ihre persönliche Kostenschätzung zu erhalten.</p>
+        </div>
+
+        <!-- Results Content (Hidden by default) -->
+        <div id="results-container" class="relative z-10 hidden p-6 lg:p-10 max-w-5xl mx-auto">
+            
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-2xl font-extrabold text-slate-900">Ergebnisübersicht</h2>
+                <span class="px-3 py-1 bg-white border border-slate-200 rounded-full text-xs font-bold text-slate-500 uppercase tracking-wider shadow-sm" id="result-canton-badge">Kanton ZH</span>
+            </div>
+
+            <!-- Main Highlight Card -->
+            <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden mb-8 animate-slide-up">
+                <div class="p-8 md:p-10 relative">
+                    <!-- Background Graphic -->
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 w-64 h-64 bg-gradient-to-br from-indigo-50 to-blue-50 rounded-full opacity-50 pointer-events-none"></div>
+                    
+                    <div class="relative z-10">
+                        <p class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Geschätzte Netto-Belastung</p>
+                        <div class="flex flex-col md:flex-row md:items-end gap-2 md:gap-4">
+                            <span id="display-net-cost" class="text-5xl md:text-6xl font-black text-slate-900 tracking-tight">CHF 0.00</span>
+                            <span class="text-lg font-medium text-slate-400 mb-2">/ Monat</span>
+                        </div>
+                        <p class="mt-4 text-slate-600 max-w-xl leading-relaxed">
+                            Dieser Betrag verbleibt nach Abzug aller kantonalen Subventionen. Kinderzulagen und Steuervorteile sind hierbei noch nicht gegengerechnet.
+                        </p>
+                    </div>
+                </div>
+                <!-- Bottom Bar -->
+                <div class="bg-slate-50 px-8 py-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-2 text-sm text-slate-600">
+                        <div class="w-2 h-2 rounded-full bg-green-500"></div>
+                        <span>Subventionsdeckung: <strong id="display-subsidy-percent" class="text-slate-900">0%</strong></span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-slate-600">
+                        <div class="w-2 h-2 rounded-full bg-blue-500"></div>
+                        <span>Einkommenskategorie: <strong id="display-income-band" class="text-slate-900">Mittel</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Breakdown Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 animate-slide-up" style="animation-delay: 0.1s;">
+                
+                <!-- Kostenstruktur -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                        Kostenstruktur
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-600">Brutto Kosten (Basis)</span>
+                            <span id="display-gross-cost" class="font-bold text-slate-900">CHF 0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center text-green-600 bg-green-50 p-3 rounded-lg">
+                            <span class="font-medium">Geschätzte Subvention</span>
+                            <span id="display-subsidy" class="font-bold">- CHF 0.00</span>
+                        </div>
+                        <div class="border-t border-slate-100 pt-3 flex justify-between items-center">
+                            <span class="text-slate-900 font-bold">Netto Kosten</span>
+                            <span id="display-net-cost-small" class="font-bold text-slate-900">CHF 0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Finanzielle Vorteile -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Indirekte Vorteile
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center flex-shrink-0 text-xs font-bold">+</div>
+                            <div class="flex-1">
+                                <div class="flex justify-between">
+                                    <span class="font-bold text-slate-800">Kinderzulage</span>
+                                    <span id="display-allowance" class="font-bold text-blue-600">CHF 0.00</span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-1">Direkte Auszahlung auf Ihr Konto (Arbeitgeber/Ausgleichskasse)</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3 pt-2">
+                            <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center flex-shrink-0 text-xs font-bold">~</div>
+                            <div class="flex-1">
+                                <div class="flex justify-between">
+                                    <span class="font-bold text-slate-800">Steuervorteil (Est.)</span>
+                                    <span id="display-tax" class="font-bold text-indigo-600">CHF 0.00</span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-1">Monatliche Ersparnis durch Abzug der Betreuungskosten.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Disclaimer -->
+            <div class="text-center text-xs text-slate-400 max-w-2xl mx-auto animate-slide-up" style="animation-delay: 0.2s;">
+                <p class="font-semibold mb-1">Wichtiger Hinweis:</p>
+                <p>Dies ist eine Simulation basierend auf kantonalen Richtwerten. Die tatsächlichen Tarife variieren stark je nach Gemeinde und Krippe. Die Steuerberechnung ist eine Annäherung basierend auf einem Grenzsteuersatz von ca. 20%.</p>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const formatCHF = (amount) => {
+            return new Intl.NumberFormat('de-CH', {
+                style: 'currency',
+                currency: 'CHF',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(Math.max(0, amount));
+        };
+
+        function calculateBenefits() {
+            // 1. DOM Elemente holen
+            const cantonSelect = document.getElementById('canton');
+            const incomeInput = document.getElementById('income');
+            const childrenInput = document.getElementById('children');
+            const careExtentSelect = document.getElementById('care-extent');
+            
+            const canton = cantonSelect.value;
+            const income = parseFloat(incomeInput.value);
+            const children = parseInt(childrenInput.value, 10);
+            const careExtentValue = parseInt(careExtentSelect.value, 10);
+            const careExtent = careExtentValue / 100;
+
+            // 2. Validierung
+            if (isNaN(income) || income < 0 || isNaN(children) || children < 0) {
+                alert("Bitte überprüfen Sie Ihre Eingaben.");
+                return;
+            }
+
+            // 3. BERECHNUNGSLOGIK
+
+            // Basiskosten pro Kind bei 100% (Hypothetischer Durchschnitt)
+            const baseCareCost = 2500; 
+            const totalSimulatedCareCost = baseCareCost * careExtent * children;
+            
+            // Subventionslogik (Einkommensabhängig)
+            let subsidyPercentage = 0; 
+            let incomeBandText = "";
+
+            if (income < 60000) {
+                subsidyPercentage = 80;
+                incomeBandText = "Niedrig";
+            } else if (income < 110000) {
+                subsidyPercentage = 50; 
+                incomeBandText = "Mittel";
+            } else if (income < 160000) {
+                subsidyPercentage = 30; 
+                incomeBandText = "Gehoben";
+            } else {
+                subsidyPercentage = 10; 
+                incomeBandText = "Hoch";
+            }
+            
+            // Kantonaler Multiplikator
+            const cantonSubsidyMultiplier = {
+                'ZH': 0.9, 'BS': 1.2, 'GE': 1.3, 'ZG': 0.7, 'BE': 1.05,
+                'FR': 1.1, 'VD': 1.1, 'VS': 1.05
+            }[canton] || 1.0; 
+
+            // Effektive Subvention
+            let adjustedSubsidyPercentage = Math.min(subsidyPercentage * cantonSubsidyMultiplier, 100);
+            
+            // Wenn keine Kinder oder 0% Betreuung, dann 0% Subvention logischerweise
+            if (children === 0 || careExtent === 0) adjustedSubsidyPercentage = 0;
+
+            const estimatedSubsidy = totalSimulatedCareCost * (adjustedSubsidyPercentage / 100);
+            const estimatedNetCareCost = totalSimulatedCareCost - estimatedSubsidy;
+            
+            // Kinderzulage
+            const highAllowanceCantons = ['GE', 'VS', 'VD', 'FR', 'JU']; 
+            let childAllowanceBase = highAllowanceCantons.includes(canton) ? 300 : 250;
+            const totalChildAllowance = children * childAllowanceBase;
+
+            // Steuerabzug (Simulation)
+            const cantonTaxDeductionFactor = {
+                'ZH': 1.1, 'BE': 1.05, 'GE': 1.2, 'ZG': 1.3, 'BS': 1.15, 'UR': 1.1
+            }[canton] || 1.0; 
+            
+            // Max Abzug pro Jahr (grobe Schätzung)
+            const annualDeductionBase = estimatedNetCareCost * 12 * 0.8; 
+            const simulatedAnnualTaxDeduction = annualDeductionBase * cantonTaxDeductionFactor;
+            // Angenommener Grenzsteuersatz ~20%
+            const monthlyTaxBenefit = (simulatedAnnualTaxDeduction * 0.20) / 12;
+
+            // 4. UI UPDATES
+            
+            // Badge Update
+            const cantonName = cantonSelect.options[cantonSelect.selectedIndex].text;
+            document.getElementById('result-canton-badge').textContent = cantonName;
+
+            // Werte setzen
+            document.getElementById('display-net-cost').textContent = formatCHF(estimatedNetCareCost);
+            document.getElementById('display-net-cost-small').textContent = formatCHF(estimatedNetCareCost);
+            
+            document.getElementById('display-gross-cost').textContent = formatCHF(totalSimulatedCareCost);
+            document.getElementById('display-subsidy').textContent = "- " + formatCHF(estimatedSubsidy);
+            
+            document.getElementById('display-subsidy-percent').textContent = `${adjustedSubsidyPercentage.toFixed(1)}%`;
+            document.getElementById('display-income-band').textContent = incomeBandText;
+
+            document.getElementById('display-allowance').textContent = "+ " + formatCHF(totalChildAllowance);
+            document.getElementById('display-tax').textContent = "~ " + formatCHF(monthlyTaxBenefit);
+
+            // View Switch
+            const placeholder = document.getElementById('placeholder-state');
+            const results = document.getElementById('results-container');
+            
+            placeholder.classList.add('hidden');
+            results.classList.remove('hidden');
+            
+            // Animation Trigger (kleiner Hack um Animation neu zu starten)
+            results.querySelectorAll('.animate-slide-up').forEach(el => {
+                el.style.animation = 'none';
+                el.offsetHeight; /* trigger reflow */
+                el.style.animation = null; 
+            });
+
+            // Scroll on Mobile
+            if(window.innerWidth < 1024) {
+                results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+    </script>
+</body>
+</html>

@@ -8,6 +8,27 @@ import path from "node:path";
  */
 export const TOOLS: Record<string, { title: string }> = {
   einwanderungscheckliste: { title: "Einwanderungs-Checkliste" },
+  "autoguideswiss": { title: "SwissDrive Guide" },
+  "bewerbungsenden": { title: "LebenPlus | Dossier Upload Express" },
+  "bewilligungsberatung": { title: "LebenPlus Consulting - Umzug & Steuern Schweiz" },
+  "bruttonettorechner": { title: "Brutto-Netto Rechner Schweiz 2026 | Premium" },
+  "budget-rechner": { title: "LebenPlus: Interaktiver Budget-Simulator" },
+  "drei-saeulen-prinzip": { title: "VorsorgeCH – Steuerersparnis 2026" },
+  "gehaltsrechner": { title: "Interaktiver Lohnvergleich Schweiz" },
+  "immobilieninvestmentguide": { title: "Strategischer Immobilien-Guide Schweiz 2026" },
+  "immobilienkaufpreismonitor": { title: "Immobilien-Monitor Schweiz 2025 | Premium Dashboard" },
+  "job-ampel-schweiz": { title: "Job-Ampel Schweiz 2.0" },
+  "jobmarktanalyse": { title: "Schweizer Arbeitsmarkt-Analyse 2026" },
+  "jobportaleswiss": { title: "Job-Kompass Schweiz" },
+  "kitakostenrechner": { title: "Kita Kostenrechner Schweiz" },
+  "lagerraumguide": { title: "Lagerraum Guide - Dein Experten-Begleiter" },
+  "mietpreisrechner": { title: "Mietpreis-Monitor Schweiz | Modern Edition" },
+  "recruiteranfrage": { title: "LebenPlus | Recruiter Match Express" },
+  "selbststaendigkeitsguide": { title: "LebenPlus StartUp Guide 2026" },
+  "umzugsratgeber": { title: "LebenPlus Umzugs-Ratgeber & Logistik" },
+  "versicherungsguide": { title: "leben+ versicherungsguide" },
+  "wohnortwahlanalyse": { title: "SwissLife Compass | Ihr Wegweiser" },
+  "wohnungsfinder": { title: "LebenPlus Wohnungsfinder - Ihr Weg zum neuen Zuhause" },
 };
 
 /** Liegt neben server.js im Container bzw. im Projektordner lokal. */
