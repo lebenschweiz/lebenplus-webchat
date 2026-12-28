@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
+/* dark:-Klassen folgen dem gewählten Modus (data-theme am <html>), nicht nur dem System. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* ---------------------------------------------------------------------------
    Design-Tokens. Light ist die Basis, Dark überschreibt nur die Werte —
    dadurch bleibt jede Farbe an genau einer Stelle definiert.
+   Welcher Modus gilt, steht in data-theme am <html> (siehe lib/theme.ts):
+   Hell, Dunkel oder automatisch wie das Gerät.
    --------------------------------------------------------------------------- */
 :root {
   --bg: #eef1f6;
@@ -28,34 +33,35 @@
   --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.04);
   --shadow-md: 0 4px 12px rgb(16 24 40 / 0.08), 0 2px 4px rgb(16 24 40 / 0.04);
   --shadow-lg: 0 12px 32px rgb(16 24 40 / 0.14);
+
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #070b14;
-    --bg-accent: #0b1220;
-    --surface: #121a2b;
-    --surface-2: #18233a;
-    --border: #22304a;
-    --border-strong: #2e3f5e;
-    --text: #e8edf7;
-    --text-muted: #94a3b8;
-    --text-faint: #64748b;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #070b14;
+  --bg-accent: #0b1220;
+  --surface: #121a2b;
+  --surface-2: #18233a;
+  --border: #22304a;
+  --border-strong: #2e3f5e;
+  --text: #e8edf7;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
 
-    --accent: #3b82f6;
-    --accent-hover: #60a5fa;
-    --accent-soft: #16233d;
-    --accent-fg: #041020;
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-soft: #16233d;
+  --accent-fg: #041020;
 
-    --bubble-bot: #1a2437;
-    --bubble-bot-text: #e6ecf8;
-    --bubble-user: #2563eb;
-    --bubble-user-text: #ffffff;
+  --bubble-bot: #1a2437;
+  --bubble-bot-text: #e6ecf8;
+  --bubble-user: #2563eb;
+  --bubble-user-text: #ffffff;
 
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-    --shadow-md: 0 4px 14px rgb(0 0 0 / 0.45);
-    --shadow-lg: 0 16px 40px rgb(0 0 0 / 0.6);
-  }
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 14px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 16px 40px rgb(0 0 0 / 0.6);
 }
 
 @theme inline {

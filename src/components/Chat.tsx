@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { OutMessage } from "@/lib/flow/types";
 import RichText from "./RichText";
 import { ArrowDown, ArrowLeft, Close, ExternalLink, Refresh, Send, User, Users } from "./icons";
+import ThemeToggle from "./ThemeToggle";
 
 type Awaiting = null | { kind: "buttons" | "text" };
 type Choices = Extract<OutMessage, { kind: "choices" }>;
@@ -289,6 +290,8 @@ function Header({
         >
           <Users />
         </Link>
+        {/* Auf schmalen Handys fehlt im Chat-Kopf der Platz; dort sitzt der Umschalter auf Login-, Konto- und Gruppenseite. */}
+        <ThemeToggle className="hidden sm:grid" />
         <AccountLink account={account} />
       </div>
     </header>
