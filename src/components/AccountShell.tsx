@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ThemeToggle from "./ThemeToggle";
 
 /**
  * Rahmen fuer Login- und Kontoseite: gleiche Farben und Kopfzeile wie der
@@ -17,6 +18,7 @@ export default function AccountShell({ title, children }: { title: string; child
             L+
           </Link>
           <h1 className="flex-1 truncate text-[15px] font-semibold tracking-tight text-ink">{title}</h1>
+          <ThemeToggle />
           <Link href="/" className="text-sm font-medium text-accent hover:text-accent-hover">
             Zum Chat
           </Link>

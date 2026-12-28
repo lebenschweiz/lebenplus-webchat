@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { GroupEvent, GroupMessage } from "@/lib/groups";
 import RichText from "./RichText";
 import { ArrowLeft, Close, Send } from "./icons";
+import ThemeToggle from "./ThemeToggle";
 
 const MAX_LENGTH = 2000;
 
@@ -120,6 +121,7 @@ export default function GroupChat({
               {connected ? group.description : "Verbinde …"}
             </p>
           </div>
+          <ThemeToggle />
           <Link href="/" className="text-sm font-medium text-accent hover:text-accent-hover">
             Zum Chat
           </Link>
