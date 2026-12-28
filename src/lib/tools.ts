@@ -67,7 +67,7 @@ export async function readToolFile(tool: string, parts: string[]): Promise<{ bod
 export function addBackButton(html: string): string {
   const back =
     `<a href="/" style="position:fixed;left:12px;bottom:12px;z-index:2147483647;padding:8px 14px;` +
-    `border-radius:999px;background:#1d4ed8;color:#fff;font:600 14px/1.2 system-ui,sans-serif;` +
+    `border-radius:999px;background:linear-gradient(135deg,#f0dca0,#cba65c 48%,#a97c34);color:#1a1305;font:600 14px/1.2 system-ui,sans-serif;` +
     `text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)">← Zurück zum Chat</a>`;
   return html.replace(/<\/body>/i, `${back}</body>`);
 }

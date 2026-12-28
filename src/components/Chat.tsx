@@ -290,8 +290,8 @@ function Header({
         >
           <Users />
         </Link>
-        {/* Auf schmalen Handys fehlt im Chat-Kopf der Platz; dort sitzt der Umschalter auf Login-, Konto- und Gruppenseite. */}
-        <ThemeToggle className="hidden sm:grid" />
+        {/* Auf schmalen Handys fehlt im Chat-Kopf der Platz; dort sitzt der Darstellungs-Knopf auf Login-, Konto- und Gruppenseite. */}
+        <ThemeToggle className="relative hidden sm:block" />
         <AccountLink account={account} />
       </div>
     </header>
