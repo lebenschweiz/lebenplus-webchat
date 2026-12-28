@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Monitor, Moon, Sun } from "./icons";
-import { THEME_KEY, type ThemeChoice } from "@/lib/theme";
+import { useEffect, useRef, useState } from "react";
+import { Palette } from "./icons";
+import { DEFAULT_STYLE, DEFAULT_THEME, STYLE_KEY, THEME_KEY, type StyleChoice, type ThemeChoice } from "@/lib/theme";
 
-const NEXT: Record<ThemeChoice, ThemeChoice> = { auto: "light", light: "dark", dark: "auto" };
-const LABEL: Record<ThemeChoice, string> = {
-  auto: "Farbmodus: automatisch (wie das Gerät)",
-  light: "Farbmodus: hell",
-  dark: "Farbmodus: dunkel",
-};
+const STYLES: { value: StyleChoice; label: string }[] = [
+  { value: "community", label: "Community" },
+  { value: "klassisch", label: "Klassisch" },
+];
+const MODES: { value: ThemeChoice; label: string }[] = [
+  { value: "light", label: "Hell" },
+  { value: "dark", label: "Dunkel" },
+  { value: "auto", label: "Automatisch" },
+];
 
 declare global {
   interface Window {
@@ -17,38 +20,116 @@ declare global {
   }
 }
 
-/** Schaltet reihum: Automatisch → Hell → Dunkel. */
-export default function ThemeToggle({ className = "grid" }: { className?: string }) {
-  // Erst nach dem Laden bekannt (localStorage); bis dahin neutral "auto".
-  const [choice, setChoice] = useState<ThemeChoice>("auto");
+function store(key: string, value: string | null) {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    // Speicher gesperrt (z. B. strenger Privatmodus): dann gilt der Standard.
+  }
+}
 
+/** Knopf "Darstellung": Design (Community/Klassisch) und Modus (Hell/Dunkel/Automatisch). */
+export default function ThemeToggle({ className = "relative" }: { className?: string }) {
+  const [open, setOpen] = useState(false);
+  const [style, setStyle] = useState<StyleChoice>(DEFAULT_STYLE);
+  const [mode, setMode] = useState<ThemeChoice>(DEFAULT_THEME[DEFAULT_STYLE]);
+  const ref = useRef<HTMLDivElement>(null);
+
+  // Erst nach dem Laden bekannt (localStorage); das Skript im <head> hat es schon ans <html> geschrieben.
   useEffect(() => {
-    const stored = document.documentElement.dataset.themeChoice as ThemeChoice | undefined;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- einmaliges Übernehmen aus dem DOM
-    if (stored && stored in NEXT) setChoice(stored);
+    const d = document.documentElement.dataset;
+    /* eslint-disable react-hooks/set-state-in-effect -- einmaliges Übernehmen aus dem DOM */
+    if (d.style === "community" || d.style === "klassisch") setStyle(d.style);
+    if (d.themeChoice === "auto" || d.themeChoice === "light" || d.themeChoice === "dark") setMode(d.themeChoice);
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
-  function cycle() {
-    const next = NEXT[choice];
-    try {
-      if (next === "auto") localStorage.removeItem(THEME_KEY);
-      else localStorage.setItem(THEME_KEY, next);
-    } catch {
-      // Speicher gesperrt (z. B. strenger Privatmodus): dann bleibt es beim Gerätemodus.
-    }
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: MouseEvent | KeyboardEvent) => {
+      if (event instanceof KeyboardEvent ? event.key === "Escape" : !ref.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+
+  function chooseStyle(next: StyleChoice) {
+    store(STYLE_KEY, next === DEFAULT_STYLE ? null : next);
+    setStyle(next);
     window.__lpApplyTheme?.();
-    setChoice(next);
+    // Ohne eigene Wahl gilt der Standardmodus des jeweiligen Designs.
+    const choice = document.documentElement.dataset.themeChoice as ThemeChoice | undefined;
+    if (choice) setMode(choice);
+  }
+
+  function chooseMode(next: ThemeChoice) {
+    store(THEME_KEY, next);
+    setMode(next);
+    window.__lpApplyTheme?.();
   }
 
   return (
-    <button
-      type="button"
-      onClick={cycle}
-      title={LABEL[choice]}
-      aria-label={LABEL[choice]}
-      className={`${className} h-9 w-9 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-ink`}
-    >
-      {choice === "auto" ? <Monitor /> : choice === "light" ? <Sun /> : <Moon />}
-    </button>
+    <div ref={ref} className={className}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        title="Darstellung"
+        aria-label="Darstellung"
+        aria-expanded={open}
+        className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-ink"
+      >
+        <Palette />
+      </button>
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Darstellung"
+          className="absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-line bg-surface p-3 text-ink shadow-[var(--shadow-lg)]"
+        >
+          <Group label="Design" options={STYLES} value={style} onChange={chooseStyle} />
+          <Group label="Modus" options={MODES} value={mode} onChange={chooseMode} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Group<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <fieldset className="mb-2 last:mb-0">
+      <legend className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wide text-faint">{label}</legend>
+      <div className="flex gap-1 rounded-xl bg-surface-2 p-1">
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={value === option.value}
+            onClick={() => onChange(option.value)}
+            className={`flex-1 rounded-lg px-2 py-1.5 text-[13px] font-medium transition ${
+              value === option.value ? "bg-surface text-ink shadow-[var(--shadow-sm)]" : "text-muted hover:text-ink"
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </fieldset>
   );
 }

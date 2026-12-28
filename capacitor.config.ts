@@ -25,7 +25,7 @@ const config: CapacitorConfig = {
         errorPath: "index.html",
       }
     : undefined,
-  backgroundColor: "#070b14",
+  backgroundColor: "#0c0b09",
   ios: { contentInset: "automatic" },
 };
 

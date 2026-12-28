@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Inter } from "next/font/google";
 import NativeBridge from "@/components/NativeBridge";
 import { THEME_COLORS, THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -8,6 +8,10 @@ const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
+
+// Schriften des Community-Designs (wie lebenplus-community.ch).
+const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext"] });
+const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin", "latin-ext"], weight: ["500", "700"] });
 
 export const metadata: Metadata = {
   title: "Lebenplus",
@@ -18,10 +22,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
-    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
-  ],
+  // Startwert fuer das Standard-Design; das Theme-Skript passt die Farbe an die Wahl an.
+  themeColor: THEME_COLORS.community.dark,
   // Verhindert das Zoom-Springen beim Fokussieren des Eingabefelds auf iOS.
   initialScale: 1,
   maximumScale: 1,
@@ -33,7 +35,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // data-theme setzt das Skript vor React, daher die Warnung beim Hydrieren unterdruecken.
-    <html lang="de" className={`${geistSans.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="de" className={`${geistSans.variable} ${inter.variable} ${bricolage.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

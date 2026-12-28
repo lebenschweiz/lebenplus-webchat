@@ -64,6 +64,77 @@
   --shadow-lg: 0 16px 40px rgb(0 0 0 / 0.6);
 }
 
+/* ---------------------------------------------------------------------------
+   Design "Community" (Standard): Gold auf warmem Schwarz bzw. Creme, wie
+   lebenplus-community.ch. Überschreibt nur Werte, die Struktur bleibt gleich.
+   --------------------------------------------------------------------------- */
+:root[data-style="community"] {
+  color-scheme: light;
+  --bg: #f7efdf;
+  --bg-accent: #efe3cb;
+  --surface: #fffaf0;
+  --surface-2: #f8f0e0;
+  --border: #e6d9bd;
+  --border-strong: #d4c096;
+  --text: #1a160f;
+  --text-muted: #5f5545;
+  --text-faint: #8f8470;
+
+  --accent: #8a6326;
+  --accent-hover: #6f4f1c;
+  --accent-soft: #f1e3c4;
+  --accent-fg: #fffaf0;
+
+  --bubble-bot: #fffaf0;
+  --bubble-bot-text: #1a160f;
+  --bubble-user: #cba65c;
+  --bubble-user-text: #1a1305;
+
+  --shadow-sm: 0 1px 2px rgb(26 22 15 / 0.06), 0 1px 3px rgb(26 22 15 / 0.04);
+  --shadow-md: 0 4px 12px rgb(26 22 15 / 0.08), 0 2px 4px rgb(26 22 15 / 0.04);
+  --shadow-lg: 0 12px 32px rgb(26 22 15 / 0.14);
+
+  --font-body: var(--font-inter);
+  --font-display: var(--font-bricolage);
+}
+
+:root[data-style="community"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c0b09;
+  --bg-accent: #14120e;
+  --surface: #1b1813;
+  --surface-2: #232019;
+  --border: rgb(236 214 160 / 0.12);
+  --border-strong: rgb(236 214 160 / 0.26);
+  --text: #f6efe0;
+  --text-muted: #b5ab97;
+  --text-faint: #7c7466;
+
+  --accent: #cba65c;
+  --accent-hover: #f0dca0;
+  --accent-soft: rgb(203 166 92 / 0.14);
+  --accent-fg: #1a1305;
+
+  --bubble-bot: #1b1813;
+  --bubble-bot-text: #f6efe0;
+  --bubble-user: #cba65c;
+  --bubble-user-text: #1a1305;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+  --shadow-md: 0 6px 18px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 18px 44px rgb(0 0 0 / 0.65);
+}
+
+/* Goldverlauf fuer Logo und Hauptknoepfe, Bricolage fuer Ueberschriften. */
+:root[data-style="community"] .bg-accent {
+  background-image: linear-gradient(135deg, #f0dca0 0%, #cba65c 48%, #a97c34 100%);
+  color: #1a1305;
+}
+:root[data-style="community"] :is(h1, h2, h3) {
+  font-family: var(--font-display), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-bg-accent: var(--bg-accent);
@@ -95,6 +166,9 @@ body {
   color: var(--text);
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+:root[data-style="community"] body {
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 }
 
 ::selection {
