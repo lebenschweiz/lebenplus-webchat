@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Brutto-Netto Rechner Schweiz 2026 | Premium</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -285,8 +285,8 @@
                 <div class="bg-blue-50/80 backdrop-blur rounded-xl p-4 border border-blue-100 text-xs text-blue-800 flex gap-3 shadow-sm">
                     <svg class="w-5 h-5 flex-shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <div>
-                        <p class="font-bold mb-1">Update 2026:</p>
-                        <p>AHV-Grenzen und BVG-Koordinationsabzug (CHF 26'460) angepasst. <strong>BVG:</strong> Berechnung zeigt nun korrekt nur den Arbeitnehmerbeitrag (50% der Gutschrift).</p>
+                        <p class="font-bold mb-1">Stand Januar 2027:</p>
+                        <p>AHV/IV/EO 5,3 %, ALV 1,1 % bis CHF 148'200. <strong>BVG ab 1.1.2027:</strong> Eintrittsschwelle CHF 23'040, Koordinationsabzug CHF 26'880, versicherter Lohn höchstens CHF 92'160 (Bundesrat, 02.10.2026); gerechnet wird der Arbeitnehmeranteil (50 % der Altersgutschrift). NBU als Durchschnittswert 1,2 %. <strong>Quellensteuer:</strong> grobe Schätzung, verbindlich ist der Tarif deines Kantons.</p>
                     </div>
                 </div>
             </div>
@@ -579,7 +579,11 @@
             const alvDeduction = Math.min(grossAnnual, alvMaxSalary) * alvRate;
             
             // BVG
-            const bvgCoordinationDeduction = 26460;
+            // BVG-Grenzbeträge (Bundesrat 02.10.2026): 2027 Koordinationsabzug 26'880, Eintrittsschwelle 23'040,
+            // oberer Grenzbetrag 92'160, min. koordinierter Lohn 3'840; 2025/2026: 26'460, 22'680, 90'720, 3'780.
+            const BVG_YEAR = new Date() >= new Date(2027, 0, 1) ? 2027 : 2026;
+            const BVG = BVG_YEAR === 2027 ? { coord: 26880, entry: 23040, upper: 92160, minCoord: 3840 } : { coord: 26460, entry: 22680, upper: 90720, minCoord: 3780 };
+            const bvgCoordinationDeduction = BVG.coord;
             let bvgTotalRate = 0;
             if (age >= 25 && age <= 34) bvgTotalRate = 0.07;
             else if (age >= 35 && age <= 44) bvgTotalRate = 0.10;
@@ -589,12 +593,13 @@
             let bvgEmployeeRate = bvgTotalRate / 2;
             
             // For hourly wages, BVG entry threshold logic still applies to the projected annual income
-            const bvgEntryThreshold = 22680;
+            const bvgEntryThreshold = BVG.entry;
             let bvgDeduction = 0;
             
             // Important: Some hourly contracts calculate BVG purely on hours worked without coordination deduction
             // but standard BVG law applies coordination deduction. We stick to standard law here.
-            let bvgInsuredSalary = Math.max(0, grossAnnual - bvgCoordinationDeduction);
+            // Koordinierter Lohn: zwischen Minimum und (oberer Grenzbetrag - Koordinationsabzug)
+            let bvgInsuredSalary = Math.min(Math.max(BVG.minCoord, Math.min(grossAnnual, BVG.upper) - bvgCoordinationDeduction), BVG.upper - bvgCoordinationDeduction);
             
             if (grossAnnual > bvgEntryThreshold && bvgInsuredSalary > 0) {
                  bvgDeduction = bvgInsuredSalary * bvgEmployeeRate;

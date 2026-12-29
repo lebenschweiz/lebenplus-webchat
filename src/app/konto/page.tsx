@@ -4,6 +4,7 @@ import AccountShell, { Notice, primaryButton, secondaryButton } from "@/componen
 import { currentUser } from "@/lib/auth/session";
 import { isPremium, simulationAllowed, stripeEnabled } from "@/lib/billing";
 import { isModerator } from "@/lib/groups";
+import { TOOLS } from "@/lib/tools";
 
 export const metadata = { title: "Dein Konto — Lebenplus" };
 
@@ -28,7 +29,14 @@ export default async function AccountPage({ searchParams }: PageProps<"/konto">)
       <p className="mt-0.5 mb-6 truncate text-[15px] font-medium text-ink">{user.email}</p>
 
       {error && <Notice tone="error">{error}</Notice>}
-      {params.tool === "1" && !premium && <Notice>Die Lebenplus-Tools sind für Mitglieder mit Abo.</Notice>}
+      {typeof params.tool === "string" && !premium && (
+        <Notice>
+          <strong className="block">Premium freischalten</strong>
+          {TOOLS[params.tool]
+            ? `„${TOOLS[params.tool].title}“ ist ein Premium-Tool. Mit dem Abo nutzt du es und alle anderen Premium-Inhalte.`
+            : "Dieses Tool ist für Mitglieder mit Abo."}
+        </Notice>
+      )}
       {params.simulation === "1" && (
         <Notice>
           {simulationAllowed() ? (

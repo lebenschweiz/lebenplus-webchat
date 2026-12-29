@@ -14,10 +14,11 @@
     <!-- React & Babel -->
     <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone@8.1.9/babel.min.js"></script>
     
     <!-- UI Libraries -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>window.react = window.React; /* lucide-react (UMD) erwartet React unter window.react */</script>
     <script src="https://unpkg.com/lucide-react@0.344.0/dist/lucide-react.min.js"></script>
 
     <style>
@@ -114,7 +115,7 @@
 
     <script type="text/babel">
         const { useState, useEffect, useRef } = React;
-        const LucideIcons = window.lucideReact || window.lucide || {};
+        const LucideIcons = window.LucideReact || window.lucideReact || window.lucide || {};
         const { UserSearch, ShieldCheck, Lock, ArrowRight, X, Briefcase, Mail, Building2, GraduationCap, Clock, User, Sparkles, CheckCircle, Send, LogOut, Loader2, Phone, AtSign, FileText, UploadCloud, Trash2, AlertTriangle, Bug } = LucideIcons;
 
         const Icon = ({ i: Cmp, ...props }) => Cmp ? <Cmp {...props} /> : null;

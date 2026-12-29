@@ -1,6 +1,6 @@
 import { currentUser } from "@/lib/auth/session";
 import { isPremium } from "@/lib/billing";
-import { addToolChrome, readToolFile, TOOLS } from "@/lib/tools";
+import { addToolChrome, readToolFile, toolNeedsPremium, TOOLS } from "@/lib/tools";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,7 +9,9 @@ export const dynamic = "force-dynamic";
  * Liefert die geschützten Tools aus (frühere Telegram-Mini-Apps).
  *
  * Jede Datei, auch CSS, Skripte und Bilder, geht durch diese Prüfung:
- * ohne Login geht es zur Anmeldung, ohne Abo zur Kontoseite.
+ * ohne Login geht es zur Anmeldung. Premium-Tools (siehe `access` in
+ * src/lib/tools.ts) brauchen zudem ein Abo, sonst geht es zur Kontoseite
+ * mit der Meldung „Premium freischalten“.
  */
 export async function GET(request: Request, ctx: RouteContext<"/tools/[tool]/[[...path]]">) {
   const { tool, path = [] } = await ctx.params;
@@ -23,7 +25,7 @@ export async function GET(request: Request, ctx: RouteContext<"/tools/[tool]/[[.
   // Mit Suchteil, damit z. B. ?d=… (Modul im Bewerbungstraining) nach dem Login erhalten bleibt.
   const page = `/tools/${tool}/${path.join("/")}${new URL(request.url).search}`;
   if (!user) return redirect(`/login?next=${encodeURIComponent(page)}`);
-  if (!(await isPremium(user))) return redirect("/konto?tool=1");
+  if (toolNeedsPremium(tool) && !(await isPremium(user))) return redirect(`/konto?tool=${encodeURIComponent(tool)}`);
 
   const file = await readToolFile(tool, path);
   if (!file) return new Response("Nicht gefunden.", { status: 404 });

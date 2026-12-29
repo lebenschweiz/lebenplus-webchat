@@ -8,11 +8,12 @@
     <!-- React & Babel -->
     <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone@8.1.9/babel.min.js"></script>
     
     <!-- UI Libraries -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Load Lucide React -->
+    <script>window.react = window.React; /* lucide-react (UMD) erwartet React unter window.react */</script>
     <script src="https://unpkg.com/lucide-react@0.344.0/dist/lucide-react.min.js"></script>
     <!-- EmailJS SDK -->
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
@@ -96,7 +97,7 @@
 
     <script type="text/babel">
         const { useState } = React;
-        const LucideIcons = window.lucideReact || window.LucideReact || window.lucide || {};
+        const LucideIcons = window.LucideReact || window.lucideReact || window.LucideReact || window.lucide || {};
         const { FileText, ShieldCheck, Lock, Upload, X, CheckCircle, Mail, Info } = LucideIcons;
 
         // Sicherheits-Renderer für Icons

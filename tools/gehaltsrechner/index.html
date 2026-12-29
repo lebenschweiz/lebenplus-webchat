@@ -1,481 +1,176 @@
-<!DOCTYPE html>
-<html lang="de">
+<!doctype html>
+<html lang="de-CH" data-lp-native>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interaktiver Lohnvergleich Schweiz</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Chosen Palette: Warm Neutrals & Slate -->
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8f9fa;
-        }
-        .chart-container {
-            position: relative;
-            width: 100%;
-            max-width: 800px;
-            margin-left: auto;
-            margin-right: auto;
-            height: 320px;
-            max-height: 400px;
-        }
-        @media (min-width: 768px) {
-            .chart-container {
-                height: 400px;
-            }
-        }
-        .card {
-            background-color: white;
-            border-radius: 0.75rem;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-        }
-        .card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-        }
-        .btn-primary {
-            background-color: #2563eb;
-            color: white;
-        }
-        .btn-primary:hover {
-            background-color: #1d4ed8;
-        }
-        select, .btn-primary {
-            border-radius: 0.5rem;
-            border: 1px solid #d1d5db;
-        }
-        /* Styling für deaktiviertes Select */
-        select:disabled {
-            background-color: #e5e7eb;
-            cursor: not-allowed;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medianlohn-Rechner Schweiz · Lebenplus</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/lp/lp-tool.css">
 </head>
-<body class="text-slate-800">
+<body>
+<div class="wrap">
+  <header class="hero">
+    <p class="kicker">Lohnvergleich · offizielle Daten</p>
+    <h1>Medianlohn-Rechner Schweiz</h1>
+    <p class="lead">Was verdienen Leute in deinem Beruf, in deiner Region und in deinem Alter? Alle Zahlen stammen aus der Lohnstrukturerhebung 2024 des Bundesamts für Statistik (BFS), der grössten Lohnerhebung der Schweiz.</p>
+    <div class="pills">
+      <span class="pill">BFS · LSE 2024</span>
+      <span class="pill subtle">Bruttolohn, Vollzeit (40 Std./Woche)</span>
+      <span class="pill subtle">inkl. 1/12 des 13. Monatslohns</span>
+    </div>
+  </header>
 
-    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+  <div class="seg" role="tablist" id="tabs" style="margin-bottom:16px">
+    <button type="button" data-tab="beruf" aria-pressed="true">Nach Beruf &amp; Region</button>
+    <button type="button" data-tab="branche" aria-pressed="false">Nach Branche</button>
+    <button type="button" data-tab="alle" aria-pressed="false">Alle Berufe im Vergleich</button>
+  </div>
 
-        <header class="text-center mb-8 md:mb-12">
-            <h1 class="text-3xl md:text-5xl font-bold text-slate-900">Interaktiver Lohnvergleich Schweiz</h1>
-            <p class="mt-2 md:mt-4 text-lg text-slate-600">Vergleichen Sie Ihr Gehalt direkt mit dem nationalen Durchschnitt Ihres Berufs.</p>
-        </header>
-
-        <main>
-            <section id="filters" class="card p-6 mb-8">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-                    <div>
-                        <label for="job-select" class="block text-sm font-medium text-slate-700 mb-1">Beruf auswählen</label>
-                        <select id="job-select" class="w-full p-2.5 bg-white border border-slate-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        </select>
-                    </div>
-                    <div>
-                        <label for="canton-select" class="block text-sm font-medium text-slate-700 mb-1">Kanton auswählen</label>
-                        <select id="canton-select" class="w-full p-2.5 bg-white border border-slate-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500" disabled>
-                            <option value="" disabled selected>Zuerst Beruf wählen</option>
-                        </select>
-                    </div>
-                    <button id="compare-btn" class="w-full btn-primary font-bold py-2.5 px-4 rounded-lg shadow-md transition duration-150 ease-in-out">
-                        Vergleichen
-                    </button>
-                </div>
-            </section>
-
-            <section id="results" class="space-y-8">
-                <div class="text-center p-6 card">
-                    <h2 class="text-lg font-semibold text-slate-600 mb-2">Medianlohn für Ihre Auswahl</h2>
-                     <p id="median-salary" class="text-4xl md:text-5xl font-bold text-blue-600">Bitte Auswahl treffen</p>
-                    <p class="text-sm text-slate-500 mt-2">Bruttojahresgehalt in CHF</p>
-                </div>
-
-                <div class="card p-4 md:p-6">
-                     <h3 class="text-xl font-bold text-center mb-4 text-slate-800">Gehaltsvergleich (Kanton vs. Job-National)</h3>
-                     <p class="text-center text-slate-600 mb-6 max-w-3xl mx-auto">Dieses Diagramm vergleicht den Medianlohn Ihrer Auswahl mit dem nationalen Median und dem nationalen Durchschnitt **speziell für Ihren Beruf**.</p>
-                    <div class="chart-container">
-                        <canvas id="salaryChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="card p-6">
-                    <h3 class="text-xl font-bold mb-3 text-slate-800">Kontext und Einblicke</h3>
-                    <p id="context-text" class="text-slate-700 leading-relaxed">Wählen Sie oben einen Beruf und einen Kanton aus und klicken Sie auf "Vergleichen", um eine Analyse der Gehaltslandschaft zu erhalten. Die Ergebnisse basieren auf modellierten Daten und dienen als Referenz.</p>
-                </div>
-            </section>
-        </main>
-
-        <footer class="text-center mt-12 py-4 border-t border-slate-200">
-            <p class="text-sm text-slate-500">&copy; 2025 Lohnvergleichs-Tool. Alle Daten sind modelliert und dienen nur zu Demonstrationszwecken.</p>
-        </footer>
+  <!-- ============ Nach Beruf ============ -->
+  <section id="tab-beruf">
+    <div class="card">
+      <h2>Deine Angaben</h2>
+      <div class="field">
+        <label for="q">Beruf suchen</label>
+        <input id="q" type="search" placeholder="z. B. Pflege, Informatik, Koch, Elektriker, Buchhaltung" autocomplete="off">
+        <div id="hits" class="seg" style="margin-top:8px"></div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="grp">Berufsgruppe (CH-ISCO-19)</label>
+          <select id="grp"></select>
+        </div>
+        <div class="field">
+          <label for="kt">Arbeitsort (Kanton)</label>
+          <select id="kt"></select>
+        </div>
+      </div>
+      <p class="sub" id="examples"></p>
+      <div class="grid2">
+        <div class="field">
+          <span class="label">Alter</span>
+          <div class="seg" id="age">
+            <button type="button" data-v="0" aria-pressed="true">Alle</button>
+            <button type="button" data-v="1" aria-pressed="false">bis 29</button>
+            <button type="button" data-v="2" aria-pressed="false">30–49</button>
+            <button type="button" data-v="3" aria-pressed="false">50+</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label">Geschlecht</span>
+          <div class="seg" id="sex">
+            <button type="button" data-v="0" aria-pressed="true">Alle</button>
+            <button type="button" data-v="1" aria-pressed="false">Frauen</button>
+            <button type="button" data-v="2" aria-pressed="false">Männer</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="field">
+          <label for="mine">Dein Bruttolohn (optional)</label>
+          <input id="mine" type="number" inputmode="numeric" min="0" step="100" placeholder="z. B. 6500">
+        </div>
+        <div class="field">
+          <span class="label">Angabe pro</span>
+          <div class="seg" id="per">
+            <button type="button" data-v="m12" aria-pressed="true">Monat (×12)</button>
+            <button type="button" data-v="m13" aria-pressed="false">Monat (×13)</button>
+            <button type="button" data-v="y" aria-pressed="false">Jahr</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="pensum">Pensum in %</label>
+          <input id="pensum" type="number" inputmode="numeric" min="10" max="100" step="5" value="100">
+        </div>
+      </div>
     </div>
 
-    <script>
-        // Funktion zur Berechnung des Medians aus einer Spanne (Min-Max)
-        const getMedian = (min, max) => (min + max) / 2;
+    <div class="card" id="result">
+      <p class="kicker" id="r-title"></p>
+      <div class="big" id="r-median"></div>
+      <p class="sub" id="r-year"></p>
+      <div class="band" id="band" aria-hidden="true"></div>
+      <p id="r-you" class="note hidden"></p>
+      <div class="grid4" id="r-stats"></div>
+      <p class="sub" id="r-flag" style="margin-top:10px"></p>
+    </div>
 
-        // Daten aus dem hochgeladenen PDF (Ärzte-Liste)
-        const doctorData = [
-            // FA = Facharzt (Lohnrahmen FA)
-            { job: 'Facharzt Allgemeinmedizin (Praxis)', canton: 'Zürich', medianSalary: getMedian(160000, 225000) },
-            { job: 'Facharzt Allgemeinmedizin (Praxis)', canton: 'Bern', medianSalary: getMedian(160000, 220000) },
-            { job: 'Facharzt Allgemeinmedizin (Reha)', canton: 'Zürich', medianSalary: getMedian(140000, 150000) },
-            { job: 'Facharzt Innere Medizin (Praxis)', canton: 'Zürich', medianSalary: getMedian(160000, 240000) },
-            { job: 'Facharzt Innere Medizin (Praxis)', canton: 'Genf', medianSalary: getMedian(160000, 235000) },
-            { job: 'Facharzt Innere Medizin (Klinik)', canton: 'Zürich', medianSalary: getMedian(160000, 170000) },
-            { job: 'Facharzt Kardiologie (Reha)', canton: 'Zürich', medianSalary: getMedian(160000, 170000) },
-            { job: 'Facharzt Kardiologie (Klinik)', canton: 'Genf', medianSalary: getMedian(160000, 170000) },
-            { job: 'Facharzt Psychiatrie (Klinik)', canton: 'Bern', medianSalary: getMedian(150000, 160000) },
-            { job: 'Facharzt Gynäkologie (Klinik)', canton: 'Zürich', medianSalary: getMedian(150000, 160000) },
-            { job: 'Facharzt Ophthalmologie (Praxis)', canton: 'Genf', medianSalary: getMedian(200000, 220000) },
+    <div class="grid2">
+      <div class="card">
+        <h3>Gleicher Beruf in anderen Regionen</h3>
+        <div class="bars" id="cmp-region"></div>
+      </div>
+      <div class="card">
+        <h3>Gleicher Beruf nach Alter</h3>
+        <div class="bars" id="cmp-age"></div>
+        <h3 style="margin-top:16px">Frauen und Männer</h3>
+        <div class="bars" id="cmp-sex"></div>
+      </div>
+    </div>
 
-            // OA = Oberarzt (Lohnrahmen OA)
-            { job: 'Oberarzt Allgemeinmedizin (Reha)', canton: 'Zürich', medianSalary: getMedian(150000, 165000) },
-            { job: 'Oberarzt Innere Medizin (Klinik)', canton: 'Zürich', medianSalary: getMedian(160000, 170000) },
-            { job: 'Oberarzt Kardiologie (Klinik)', canton: 'Genf', medianSalary: getMedian(160000, 170000) },
-            { job: 'Oberarzt Psychiatrie (Klinik)', canton: 'Bern', medianSalary: getMedian(160000, 170000) },
-            { job: 'Oberarzt Gynäkologie (Klinik)', canton: 'Zürich', medianSalary: getMedian(160000, 170000) },
-            { job: 'Oberarzt Ophthalmologie (Praxis)', canton: 'Genf', medianSalary: getMedian(200000, 220000) },
+    <div class="card">
+      <h3>So liest du die Zahlen</h3>
+      <ul class="sources" style="padding-left:18px;margin:0">
+        <li><strong>Median:</strong> Die Hälfte verdient mehr, die Hälfte weniger. Er ist aussagekräftiger als der Durchschnitt, weil sehr hohe Löhne ihn kaum verzerren.</li>
+        <li><strong>Spanne:</strong> 10 % verdienen weniger als der linke, 10 % mehr als der rechte Wert. Im hervorgehobenen Bereich liegt die mittlere Hälfte aller Löhne.</li>
+        <li><strong>Bruttolohn:</strong> vor Abzug von AHV/IV/EO, ALV und Pensionskasse, umgerechnet auf eine Vollzeitstelle. Familienzulagen sind nicht enthalten.</li>
+        <li><strong>Berufsgruppe:</strong> Das BFS veröffentlicht Löhne nach Berufsgruppen (zweistellig), nicht nach einzelnen Berufen. Innerhalb einer Gruppe variieren die Löhne je nach Erfahrung, Ausbildung, Branche und Funktion.</li>
+      </ul>
+    </div>
+  </section>
 
-            // LA = Leitender Arzt (Lohnrahmen LA)
-            { job: 'Leitender Arzt Innere Medizin (Klinik)', canton: 'Zürich', medianSalary: getMedian(230000, 260000) },
-            { job: 'Leitender Arzt Kardiologie (Klinik)', canton: 'Genf', medianSalary: getMedian(230000, 260000) },
-            { job: 'Leitender Arzt Psychiatrie (Klinik)', canton: 'Bern', medianSalary: getMedian(180000, 200000) + 10000 }, // + 10k für das "+"
-            { job: 'Leitender Arzt Gynäkologie (Klinik)', canton: 'Zürich', medianSalary: getMedian(250000, 300000) },
-            { job: 'Leitender Arzt Ophthalmologie (Praxis)', canton: 'Genf', medianSalary: getMedian(250000, 300000) },
-            
-            // AA = Assistenzarzt (Lohnrahmen AA) - Hier nehmen wir den Mittelwert 100-130k = 115k
-            { job: 'Assistenzarzt Psychiatrie (Klinik)', canton: 'Bern', medianSalary: getMedian(100000, 130000) },
-            { job: 'Assistenzarzt Kinder- u. Jugendmedizin (Klinik)', canton: 'Zürich', medianSalary: getMedian(100000, 130000) },
-        ];
+  <!-- ============ Nach Branche ============ -->
+  <section id="tab-branche" class="hidden">
+    <div class="card">
+      <h2>Medianlohn nach Branche</h2>
+      <p class="sub">Ganze Schweiz, 2024. Das Kompetenzniveau beschreibt die Anforderungen der Stelle: <strong>4</strong> komplexe Problemlösung (meist Hochschule), <strong>3</strong> komplexe praktische Tätigkeiten (z. B. Techniker/in, Fachausweis), <strong>2</strong> praktische Tätigkeiten (z. B. Verkauf, Pflege, Administration, Maschinen), <strong>1</strong> einfache körperliche oder handwerkliche Tätigkeiten.</p>
+      <div class="field" style="max-width:340px">
+        <label for="bq">Branche filtern</label>
+        <input id="bq" type="search" placeholder="z. B. Bau, Bank, Pharma, Gastro">
+      </div>
+      <div class="table-wrap">
+        <table class="data" id="btable">
+          <thead><tr>
+            <th data-sort="1">Branche (NOGA)</th>
+            <th data-sort="2" class="num">Total</th>
+            <th data-sort="3" class="num">Frauen</th>
+            <th data-sort="4" class="num">Männer</th>
+            <th data-sort="5" class="num">Niveau 4</th>
+            <th data-sort="6" class="num">Niveau 3</th>
+            <th data-sort="7" class="num">Niveau 2</th>
+            <th data-sort="8" class="num">Niveau 1</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="sub" style="margin-top:10px">Werte in CHF pro Monat. Zahlen in Klammern sind statistisch weniger genau, ein Strich heisst: zu wenige Daten.</p>
+    </div>
+  </section>
 
+  <!-- ============ Alle Berufe ============ -->
+  <section id="tab-alle" class="hidden">
+    <div class="card">
+      <h2>Alle Berufsgruppen im Vergleich</h2>
+      <div class="field" style="max-width:340px">
+        <label for="akt">Region</label>
+        <select id="akt"></select>
+      </div>
+      <div class="bars" id="all-bars"></div>
+    </div>
+  </section>
 
-        const salaryData = [
-            ...doctorData, // Hinzugefügte ärztliche Daten
-            // Datenbasis mit leichten Abweichungen, um Median und Durchschnitt national zu trennen (Skew)
-            // IT/Tech
-            { job: 'Softwareentwickler/in', canton: 'Zürich', medianSalary: 125000 },
-            { job: 'Softwareentwickler/in', canton: 'Bern', medianSalary: 112000 }, 
-            { job: 'Softwareentwickler/in', canton: 'Genf', medianSalary: 128500 }, 
-            { job: 'SAP Berater/in', canton: 'Zürich', medianSalary: 147000 }, // Skew nach oben
-            { job: 'SAP Berater/in', canton: 'Bern', medianSalary: 130000 },
-            { job: 'SAP Berater/in', canton: 'Genf', medianSalary: 136000 },
-            { job: 'Projektleiter/in IT', canton: 'Zürich', medianSalary: 140000 },
-            { job: 'Projektleiter/in IT', canton: 'Waadt', medianSalary: 130000 },
-            { job: 'Data Scientist', canton: 'Zürich', medianSalary: 155000 }, // Skew nach oben
-            { job: 'Data Scientist', canton: 'Bern', medianSalary: 138000 },
-            { job: 'Systemadministrator', canton: 'St. Gallen', medianSalary: 100000 },
-            { job: 'Systemadministrator', canton: 'Zürich', medianSalary: 112000 },
-            // Marketing/Admin/Finance
-            { job: 'Marketing Manager/in', canton: 'Zürich', medianSalary: 115000 },
-            { job: 'Marketing Manager/in', canton: 'Bern', medianSalary: 96000 },
-            { job: 'Buchhalter/in', canton: 'Aargau', medianSalary: 90500 },
-            { job: 'Buchhalter/in', canton: 'Zürich', medianSalary: 105000 },
-            { job: 'HR-Spezialist/in', canton: 'Zürich', medianSalary: 100000 },
-            { job: 'HR-Spezialist/in', canton: 'Genf', medianSalary: 115000 },
-            { job: 'Finanzanalyst/in', canton: 'Zürich', medianSalary: 165000 }, // Skew nach oben
-            { job: 'Finanzanalyst/in', canton: 'Genf', medianSalary: 160000 },
-            { job: 'Bankberater/in', canton: 'Zürich', medianSalary: 130000 },
-            { job: 'Bankberater/in', canton: 'Genf', medianSalary: 138000 },
-            { job: 'Bankberater/in', canton: 'Bern', medianSalary: 115000 },
-            { job: 'KV-Angestellte/r', canton: 'Bern', medianSalary: 70000 },
-            { job: 'KV-Angestellte/r', canton: 'Luzern', medianSalary: 68000 },
-            { job: 'Vermögensberater/in', canton: 'Zürich', medianSalary: 190000 }, // Skew stark nach oben
-            { job: 'Vermögensberater/in', canton: 'Genf', medianSalary: 185000 },
-            { job: 'HR Business Partner', canton: 'Genf', medianSalary: 130000 },
-            { job: 'HR Business Partner', canton: 'Zürich', medianSalary: 135000 },
-            // Gesundheit/Öffentlich/Bildung (Original-Daten, um Abweichungen zu zeigen)
-            { job: 'Pflegefachperson', canton: 'Basel-Stadt', medianSalary: 92000 },
-            { job: 'Pflegefachperson', canton: 'Tessin', medianSalary: 85000 },
-            { job: 'Lehrer/in Sekundarstufe', canton: 'Luzern', medianSalary: 102000 },
-            { job: 'Lehrer/in Sekundarstufe', canton: 'Zürich', medianSalary: 110000 },
-            { job: 'Primarlehrer/in', canton: 'Luzern', medianSalary: 90000 },
-            { job: 'Primarlehrer/in', canton: 'Bern', medianSalary: 93000 },
-            // HINWEIS: Die ursprünglichen Chef-/Zahnarzt-Einträge wurden gelöscht und durch die detaillierten Spannen aus dem PDF ersetzt.
-            { job: 'Pharma-Assistent/in', canton: 'Basel-Stadt', medianSalary: 80000 },
-            { job: 'Pharma-Assistent/in', canton: 'Bern', medianSalary: 78000 },
-            { job: 'Sozialarbeiter/in', canton: 'Bern', medianSalary: 98000 },
-            { job: 'Sozialarbeiter/in', canton: 'Waadt', medianSalary: 95000 },
-            { job: 'Physiotherapeut/in', canton: 'Bern', medianSalary: 85000 },
-            { job: 'Physiotherapeut/in', canton: 'Zürich', medianSalary: 88000 },
-            { job: 'Tierarzt/Tierärztin', canton: 'Bern', medianSalary: 110000 },
-            { job: 'Tierarzt/Tierärztin', canton: 'Waadt', medianSalary: 105000 },
-            // Industrie/Handwerk/Bau
-            { job: 'Kundenberater/in', canton: 'Bern', medianSalary: 88000 },
-            { job: 'Kundenberater/in', canton: 'St. Gallen', medianSalary: 85000 },
-            { job: 'Elektriker/in', canton: 'Bern', medianSalary: 82000 },
-            { job: 'Elektriker/in', canton: 'Waadt', medianSalary: 85000 },
-            { job: 'Bäcker/in', canton: 'Aargau', medianSalary: 72000 },
-            { job: 'Bäcker/in', canton: 'Zürich', medianSalary: 76000 },
-            { job: 'Elektrotechnik-Ing.', canton: 'Bern', medianSalary: 115000 },
-            { job: 'Elektrotechnik-Ing.', canton: 'Zürich', medianSalary: 125000 },
-            { job: 'Bauleiter/in', canton: 'Waadt', medianSalary: 110000 },
-            { job: 'Bauleiter/in', canton: 'Aargau', medianSalary: 105000 },
-            { job: 'Polymechaniker/in', canton: 'Tessin', medianSalary: 75000 },
-            { job: 'Polymechaniker/in', canton: 'Aargau', medianSalary: 80000 },
-            { job: 'LKW-Fahrer/in', canton: 'Aargau', medianSalary: 72000 },
-            { job: 'LKW-Fahrer/in', canton: 'St. Gallen', medianSalary: 71000 },
-            { job: 'Gipser/in', canton: 'Zürich', medianSalary: 78000 },
-            { job: 'Gipser/in', canton: 'Bern', medianSalary: 75000 },
-            { job: 'Architekt/in', canton: 'Zürich', medianSalary: 120000 },
-            { job: 'Architekt/in', canton: 'Genf', medianSalary: 125000 },
-            { job: 'Maschineningenieur/in', canton: 'Bern', medianSalary: 118000 },
-            { job: 'Maschineningenieur/in', canton: 'Aargau', medianSalary: 115000 },
-            { job: 'Schreiner/in', canton: 'Luzern', medianSalary: 73000 },
-            { job: 'Schreiner/in', canton: 'St. Gallen', medianSalary: 75000 },
-            // Weitere
-            { job: 'Koch/Köchin (Allgemein)', canton: 'Zürich', medianSalary: 75000 },
-            { job: 'Koch/Köchin (Allgemein)', canton: 'Wallis', medianSalary: 68000 },
-            { job: 'Jurist/in', canton: 'Zürich', medianSalary: 160000 },
-            { job: 'Jurist/in', canton: 'Bern', medianSalary: 140000 },
-            { job: 'Jurist/in', canton: 'Genf', medianSalary: 155000 },
-            { job: 'Grafiker/in', canton: 'Waadt', medianSalary: 85000 },
-            { job: 'Grafiker/in', canton: 'Zürich', medianSalary: 90000 },
-            { job: 'Immobilienmakler/in', canton: 'Genf', medianSalary: 140000 },
-            { job: 'Immobilienmakler/in', canton: 'Zürich', medianSalary: 145000 },
-            { job: 'Chemielaborant/in', canton: 'Basel-Stadt', medianSalary: 95000 },
-            { job: 'Chemielaborant/in', canton: 'Aargau', medianSalary: 92000 },
-            { job: 'Logistiker/in EFZ', canton: 'St. Gallen', medianSalary: 70000 },
-            { job: 'Logistiker/in EFZ', canton: 'Aargau', medianSalary: 68000 },
-            { job: 'Kassierer/in', canton: 'Bern', medianSalary: 62000 },
-            { job: 'Kassierer/in', canton: 'Tessin', medianSalary: 59000 },
-        ];
-
-        const jobs = [...new Set(salaryData.map(item => item.job))].sort();
-
-        const jobSelect = document.getElementById('job-select');
-        const cantonSelect = document.getElementById('canton-select');
-        const compareBtn = document.getElementById('compare-btn');
-        const medianSalaryEl = document.getElementById('median-salary');
-        const contextTextEl = document.getElementById('context-text');
-
-        function populateSelect(selectElement, options, placeholderText = null) {
-            selectElement.innerHTML = '';
-            if (placeholderText) {
-                const placeholder = document.createElement('option');
-                placeholder.value = '';
-                placeholder.textContent = placeholderText;
-                placeholder.disabled = true;
-                placeholder.selected = true;
-                selectElement.appendChild(placeholder);
-            }
-            options.forEach(option => {
-                const opt = document.createElement('option');
-                opt.value = option;
-                opt.textContent = option;
-                selectElement.appendChild(opt);
-            });
-        }
-        
-        // 1. Job-Dropdown initial befüllen
-        populateSelect(jobSelect, jobs, 'Wählen Sie einen Beruf...');
-
-        function filterCantonsBasedOnJob() {
-            const selectedJob = jobSelect.value;
-            
-            // Canton-Select zurücksetzen
-            cantonSelect.disabled = true;
-            cantonSelect.innerHTML = '';
-
-            if (selectedJob) {
-                // Nur Kantone filtern, die Daten für den gewählten Beruf haben
-                const availableCantons = [...new Set(
-                    salaryData
-                        .filter(d => d.job === selectedJob)
-                        .map(d => d.canton)
-                )].sort();
-
-                populateSelect(cantonSelect, availableCantons, 'Wählen Sie einen Kanton...');
-                cantonSelect.disabled = false;
-            } else {
-                 const placeholder = document.createElement('option');
-                 placeholder.value = '';
-                 placeholder.textContent = 'Zuerst Beruf wählen';
-                 placeholder.disabled = true;
-                 placeholder.selected = true;
-                 cantonSelect.appendChild(placeholder);
-            }
-            
-            // Ergebnisse zurücksetzen
-            medianSalaryEl.textContent = 'Bitte Auswahl treffen';
-            contextTextEl.textContent = 'Wählen Sie oben einen Beruf und einen Kanton aus und klicken Sie auf "Vergleichen", um eine Analyse der Gehaltslandschaft zu erhalten. Die Ergebnisse basieren auf modellierten Daten und dienen als Referenz.';
-            createOrUpdateChart({ labels: ['Ihre Auswahl', 'Job Median (CH)', 'Job Durchschnitt (CH)'], values: [0, 0, 0] });
-        }
-        
-        // Listener für die Job-Auswahl, der die Kantonsliste filtert
-        jobSelect.addEventListener('change', filterCantonsBasedOnJob);
-
-
-        const ctx = document.getElementById('salaryChart').getContext('2d');
-        let salaryChart;
-
-        function createOrUpdateChart(data) {
-            if (salaryChart) {
-                salaryChart.destroy();
-            }
-            salaryChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: data.labels,
-                    datasets: [{
-                        label: 'Medianlohn (CHF)',
-                        data: data.values,
-                        backgroundColor: [
-                            'rgba(59, 130, 246, 0.7)', // Ihre Auswahl (Blau)
-                            'rgba(239, 68, 68, 0.7)', // Job Median (Rot)
-                            'rgba(168, 85, 247, 0.7)'  // Job Durchschnitt (Violett)
-                        ],
-                        borderColor: [
-                            'rgba(59, 130, 246, 1)',
-                            'rgba(239, 68, 68, 1)',
-                            'rgba(168, 85, 247, 1)'
-                        ],
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    indexAxis: 'y',
-                    plugins: {
-                        legend: {
-                            display: false
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    let label = context.dataset.label || '';
-                                    if (label) {
-                                        label += ': ';
-                                    }
-                                    if (context.parsed.x !== null) {
-                                        label += new Intl.NumberFormat('de-CH', { style: 'currency', currency: 'CHF', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(context.parsed.x);
-                                    }
-                                    return label;
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        x: {
-                            beginAtZero: true,
-                             title: {
-                                display: true,
-                                text: 'Bruttojahresgehalt in CHF'
-                            }
-                        }
-                    }
-                }
-            });
-        }
-
-        // Funktion zur Berechnung des Nationalen Medians und Durchschnitts FÜR DEN AUSGEWÄHLTEN BERUF
-        function calculateNationalJobStats(selectedJob) {
-            const jobSalaries = salaryData
-                .filter(d => d.job === selectedJob)
-                .map(d => d.medianSalary)
-                .sort((a, b) => a - b); // Für Median sortieren
-
-            if (jobSalaries.length === 0) {
-                return { jobMedian: 0, jobAverage: 0 };
-            }
-
-            // Durchschnitt (Average)
-            const sum = jobSalaries.reduce((a, b) => a + b, 0);
-            const jobAverage = sum / jobSalaries.length;
-
-            // Median
-            const mid = Math.floor(jobSalaries.length / 2);
-            const jobMedian = jobSalaries.length % 2 === 0
-                ? (jobSalaries[mid - 1] + jobSalaries[mid]) / 2 // Gerade Anzahl
-                : jobSalaries[mid]; // Ungerade Anzahl
-
-            return { jobMedian: Math.round(jobMedian), jobAverage: Math.round(jobAverage) };
-        }
-
-        function updateUI() {
-            const selectedJob = jobSelect.value;
-            const selectedCanton = cantonSelect.value;
-
-            // Visuelle Rückmeldung statt alert()
-            if (!selectedJob || !selectedCanton) {
-                const originalText = compareBtn.textContent;
-                compareBtn.classList.add('ring-4', 'ring-red-400', 'bg-red-500');
-                compareBtn.textContent = '❌ Bitte beide Felder wählen';
-                setTimeout(() => {
-                    compareBtn.classList.remove('ring-4', 'ring-red-400', 'bg-red-500');
-                    compareBtn.textContent = originalText;
-                }, 2000);
-                return;
-            }
-
-            // Suche nach der exakten Lohnangabe für die Kombination Job/Kanton
-            const result = salaryData.find(d => 
-                d.job === selectedJob && 
-                d.canton === selectedCanton
-            );
-
-            if (result) {
-                medianSalaryEl.textContent = new Intl.NumberFormat('de-CH', { style: 'currency', currency: 'CHF', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(result.medianSalary);
-                
-                // Job-Fokus-Statistiken abrufen
-                const { jobMedian, jobAverage } = calculateNationalJobStats(selectedJob);
-                
-                const chartData = {
-                    labels: [
-                        `Ihre Auswahl (${selectedCanton})`,
-                        `Median für ${selectedJob} (Schweiz)`,
-                        `Durchschnitt für ${selectedJob} (Schweiz)`
-                    ],
-                    values: [result.medianSalary, jobMedian, jobAverage]
-                };
-                createOrUpdateChart(chartData);
-                
-                let context = `Der Medianlohn für eine/n **${selectedJob}** im Kanton **${selectedCanton}** liegt bei **${chartData.values[0].toLocaleString('de-CH')} CHF**. `;
-                
-                // Vergleich mit nationalem Job-Median
-                if (result.medianSalary > jobMedian * 1.02) {
-                    context += `Dies liegt **deutlich über** dem nationalen Median für Ihren Beruf (${jobMedian.toLocaleString('de-CH')} CHF), was auf eine beachtliche Lohnprämie durch den Standort ${selectedCanton} hindeutet. `;
-                } else if (result.medianSalary < jobMedian * 0.98) {
-                     context += `Dies liegt **unter** dem nationalen Median für Ihren Beruf (${jobMedian.toLocaleString('de-CH')} CHF). `;
-                } else {
-                     context += `Dies liegt im **Rahmen** des nationalen Medians für Ihren Beruf (${jobMedian.toLocaleString('de-CH')} CHF). `;
-                }
-
-                // Vergleich Median vs. Durchschnitt zur Interpretation der Verteilung
-                if (jobAverage > jobMedian * 1.05) {
-                    // Durchschnitt ist signifikant höher als Median
-                    context += `Der Durchschnitt (${jobAverage.toLocaleString('de-CH')} CHF) ist **signifikant höher** als der Median (${jobMedian.toLocaleString('de-CH')} CHF). Dies deutet auf eine **positive Schiefe** hin: Es gibt einige Top-Verdiener (Ausreisser), die den Durchschnitt nach oben ziehen.`;
-                } else if (jobMedian > jobAverage * 1.05) {
-                    // Median ist signifikant höher als Durchschnitt
-                    context += `Der Median (${jobMedian.toLocaleString('de-CH')} CHF) ist **signifikant höher** als der Durchschnitt (${jobAverage.toLocaleString('de-CH')} CHF). Dies deutet auf eine **negative Schiefe** hin: Es gibt einige Geringverdiener (z.B. Teilzeitkräfte oder Junioren), die den Durchschnitt nach unten ziehen.`;
-                } else {
-                    // Median und Durchschnitt sind nah beieinander
-                    context += `Der Median und der Durchschnitt für Ihren Beruf in der Schweiz sind ähnlich (${jobAverage.toLocaleString('de-CH')} CHF), was auf eine **gleichmässige Lohnverteilung** ohne extreme Ausreisser hindeutet.`;
-                }
-
-                contextTextEl.textContent = context.trim();
-
-            } else {
-                medianSalaryEl.textContent = 'N/A';
-                contextTextEl.textContent = 'Für diese spezifische Kombination konnten keine Daten gefunden werden. Bitte versuchen Sie eine andere Auswahl.';
-                createOrUpdateChart({ labels: ['Ihre Auswahl', 'Job Median (CH)', 'Job Durchschnitt (CH)'], values: [0, 0, 0] });
-            }
-        }
-        
-        compareBtn.addEventListener('click', updateUI);
-        
-        // Initialer Ladezustand
-        window.addEventListener('load', () => {
-             filterCantonsBasedOnJob();
-             const initialData = {
-                labels: ['Ihre Auswahl', 'Job Median (CH)', 'Job Durchschnitt (CH)'],
-                values: [0, 0, 0]
-            };
-            createOrUpdateChart(initialData);
-        });
-
-    </script>
+  <div class="card">
+    <h3>Quellen</h3>
+    <ul class="sources" style="padding-left:18px;margin:0">
+      <li>Bundesamt für Statistik (BFS): Schweizerische Lohnstrukturerhebung (LSE) 2024, Datenwürfel „Monatlicher Bruttolohn nach Grossregion, Berufsgruppe, Lebensalter und Geschlecht“ (px-x-0304010000_205).</li>
+      <li>BFS: LSE 2024, Tabelle T1_skill-level „Monatlicher Bruttolohn nach Wirtschaftszweigen, Kompetenzniveau und Geschlecht“.</li>
+      <li><a href="https://statistik.admin.ch/de/news/2026-0487" target="_blank" rel="noopener">BFS-Mitteilung „Löhne nach Berufsgruppen ISCO“ vom 24.02.2026</a> · <a href="https://statistik.admin.ch/de/themen/arbeit-erwerb/loehne-erwerbseinkommen-arbeitskosten" target="_blank" rel="noopener">BFS-Themenseite Löhne</a> (dort auch der individuelle Lohnrechner „Salarium“).</li>
+      <li>Erhebung im Oktober 2024, privater und öffentlicher Sektor. Die nächste Erhebung (LSE 2026) erscheint voraussichtlich Ende 2027.</li>
+    </ul>
+  </div>
+  <p class="foot">Lebenplus · Daten abgerufen am 29.12.2026</p>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
