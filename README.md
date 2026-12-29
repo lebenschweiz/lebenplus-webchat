@@ -213,8 +213,9 @@ aus ManyChat ergänzt werden. Beide sind im generierten Code als
 
 - **9 „Start Automation"-Sprünge** ohne auslesbares Ziel und **6 Action-Nodes**
   ohne Inhalt. Die sichtbaren davon sind in `flows.ts` überbrückt: unbekannter
-  Text bekommt einen Hinweis mit Menü-Button, „Ich akzeptiere" im AGB-Gate
-  setzt `AGB_ACCEPTED` und führt ins Hauptmenü, „1:1-Beratung buchen" ohne Abo
+  Text bekommt einen Hinweis mit Menü-Button, neue Besucher sehen zuerst das
+  AGB-Gate, „Ich akzeptiere" setzt `AGB_ACCEPTED` und führt ins Hauptmenü
+  (bleibt auch nach „Neu starten“ gültig), „1:1-Beratung buchen" ohne Abo
   zeigt die Paywall.
 - **Inline-Link-Buttons** (`<<inline-button-anchor:…>>`) fehlen im Export. Der
   Platzhalter wird ausgeblendet, die Links selbst (Bewerbungstraining,

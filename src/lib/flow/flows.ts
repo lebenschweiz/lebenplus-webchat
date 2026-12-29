@@ -109,6 +109,9 @@ const LABEL_FIXES: Record<string, string> = {
 const AGB_FLOW = "content20260412075556_969985"; // 00 - AGB GATE
 const AGB_ACCEPT_ACTION = "eacd5d64-a3f3-4d5e-8925-183c80041ea2";
 const AGB_ACCEPT_TAG = "AGB_ACCEPTED";
+/** Übersteht "Neu starten": die Chat-Route reicht das Feld in die neue Session weiter. */
+export const AGB_FIELD = "_agbAccepted";
+const AGB_CHECK_NODE = "web-agb-check";
 const DEFAULT_FLOW = "tg_default";
 const DEFAULT_FALLBACK_NODE = "web-default-fallback";
 
@@ -163,7 +166,14 @@ function fixNode(flowId: string, node: Node): Node {
   }
   if (flowId === AGB_FLOW && node.id === AGB_ACCEPT_ACTION && node.type === "action") {
     // Im Export fehlen Tag und Sprungziel nach "Ich akzeptiere".
-    return { ...node, actions: [{ type: "add_tag", tag: AGB_ACCEPT_TAG }], next: MAIN_MENU };
+    return {
+      ...node,
+      actions: [
+        { type: "add_tag", tag: AGB_ACCEPT_TAG },
+        { type: "set_field", field: AGB_FIELD, value: true },
+      ],
+      next: MAIN_MENU,
+    };
   }
   if (flowId === DEFAULT_FLOW && node.type === "condition") {
     // Freitext, den kein Keyword trifft: im Export fehlt das Ziel, der Chat
@@ -234,16 +244,37 @@ const DEFAULT_FALLBACK: Node = {
   next: null,
 };
 
+/**
+ * Vor dem ersten Hauptmenü müssen AGB und Datenschutz akzeptiert werden.
+ * Der Einstieg des Welcome-Flows prüft das; Sprünge ins Hauptmenü (MAIN_MENU)
+ * gehen direkt auf den Menü-Schritt und fragen nicht erneut.
+ */
+const AGB_CHECK: Node = {
+  id: AGB_CHECK_NODE,
+  type: "condition",
+  if: {
+    type: "any",
+    of: [
+      { type: "has_tag", tag: AGB_ACCEPT_TAG },
+      { type: "field_is", field: AGB_FIELD, value: true },
+    ],
+  },
+  then: MAIN_MENU,
+  else: { flow: AGB_FLOW },
+};
+
 /** Im Web tippt man eher "Menü" als "/start". */
 const MENU_KEYWORDS = ["menü", "menu", "hauptmenü", "hauptmenu"];
 
 export const flows: Flow[] = generatedFlows.map((flow) => ({
   ...flow,
+  ...(flow.id === MAIN_MENU.flow ? { entry: AGB_CHECK_NODE } : {}),
   trigger: flow.trigger?.isWelcome
     ? { ...flow.trigger, keywords: [...(flow.trigger.keywords ?? []), ...MENU_KEYWORDS] }
     : flow.trigger,
   nodes: [
     ...flow.nodes.map((node) => patchNode(flow.id, node)),
     ...(flow.id === DEFAULT_FLOW ? [DEFAULT_FALLBACK] : []),
+    ...(flow.id === MAIN_MENU.flow ? [AGB_CHECK] : []),
   ],
 }));

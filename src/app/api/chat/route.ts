@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { FlowEngine } from "@/lib/flow/engine";
 import { externalContext } from "@/lib/flow/handlers";
 import { currentFlows } from "@/lib/flow/overrides";
+import { AGB_FIELD } from "@/lib/flow/flows";
 import { store } from "@/lib/store";
 import { accountFields, withAccount } from "@/lib/auth/chat";
 import type { OutMessage, Session } from "@/lib/flow/types";
@@ -54,8 +55,8 @@ function respond(payload: ChatPayload) {
   return response;
 }
 
-async function startFresh(sessionId: string) {
-  const { session, messages } = engine().start(sessionId, await accountFields());
+async function startFresh(sessionId: string, carry: Session["fields"] = {}) {
+  const { session, messages } = engine().start(sessionId, { ...carry, ...(await accountFields()) });
   store.clearSnapshots(sessionId);
   store.save(session);
   store.appendMessages(sessionId, messages);
@@ -94,7 +95,10 @@ export async function POST(request: Request) {
 
   if (body.reset) {
     const id = randomUUID();
-    const { session, messages } = await startFresh(id);
+    // Wer die AGB schon akzeptiert hat, wird beim Neustart nicht erneut gefragt.
+    const previous = store.load(sessionId);
+    const accepted = previous?.tags.includes("AGB_ACCEPTED") || previous?.fields[AGB_FIELD] === true;
+    const { session, messages } = await startFresh(id, accepted ? { [AGB_FIELD]: true } : {});
     return respond({ sessionId: id, messages, awaiting: session.awaiting, canGoBack: false, full: true });
   }
 
