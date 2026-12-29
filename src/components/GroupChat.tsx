@@ -101,7 +101,7 @@ export default function GroupChat({
   }
 
   return (
-    <div className="flex h-dvh flex-col bg-bg">
+    <div className="lp-photo lp-photo-alp flex h-dvh flex-col bg-bg">
       <header className="z-10 border-b border-line bg-surface/85 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 sm:px-6">
           <Link

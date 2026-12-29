@@ -176,7 +176,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
   const status = busy || typing ? "schreibt …" : "Online — antwortet sofort";
 
   return (
-    <div className="relative flex h-dvh flex-col bg-bg">
+    <div className="lp-photo lp-photo-see relative flex h-dvh flex-col bg-bg">
       <Header
         status={status}
         active={busy || typing}

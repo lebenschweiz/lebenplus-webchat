@@ -70,7 +70,7 @@ const STEPS: { title: string; text: string; image: string; alt: string; wide?: b
 
 export default function GuidePage() {
   return (
-    <div className="flex min-h-dvh flex-col bg-bg">
+    <div className="lp-photo lp-photo-see flex min-h-dvh flex-col bg-bg">
       <header className="border-b border-line bg-surface/85 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 sm:px-6">
           <Link href="/" className="shrink-0" aria-label="Zurück zum Chat">
