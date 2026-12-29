@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { OutMessage } from "@/lib/flow/types";
 import RichText from "./RichText";
-import { ArrowDown, ArrowLeft, Close, ExternalLink, Refresh, Send, User, Users } from "./icons";
+import { ArrowDown, ArrowLeft, Close, ExternalLink, Home, Refresh, Send, User, Users } from "./icons";
 import { BrandMark, Wordmark } from "./Brand";
 import ThemeToggle from "./ThemeToggle";
 
@@ -179,13 +179,8 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
       <Header
         status={status}
         active={busy || typing}
-        canGoBack={canGoBack}
         busy={busy}
         account={account}
-        onBack={() => {
-          setAtBottom(true);
-          void send({ back: true });
-        }}
         onReset={() => {
           setAtBottom(true);
           void send({ reset: true });
@@ -227,6 +222,17 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
         }}
         choices={choices}
         onChoose={choose}
+        canGoBack={canGoBack}
+        onBack={() => {
+          setAtBottom(true);
+          void send({ back: true });
+        }}
+        onMenu={() => {
+          if (busy) return;
+          setAtBottom(true);
+          // "Hauptmenü" ist ein Keyword des Welcome-Flows (siehe flows.ts).
+          void send({ text: "Hauptmenü" }, { role: "user", kind: "text", text: "Hauptmenü" });
+        }}
         draft={draft}
         setDraft={setDraft}
         onSubmit={submit}
@@ -245,18 +251,14 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
 function Header({
   status,
   active,
-  canGoBack,
   busy,
   account,
-  onBack,
   onReset,
 }: {
   status: string;
   active: boolean;
-  canGoBack: boolean;
   busy: boolean;
   account: ChatAccount | null;
-  onBack: () => void;
   onReset: () => void;
 }) {
   return (
@@ -278,9 +280,6 @@ function Header({
           </p>
         </div>
 
-        <IconButton label="Einen Schritt zurück" onClick={onBack} disabled={!canGoBack || busy}>
-          <ArrowLeft />
-        </IconButton>
         <IconButton label="Gespräch neu starten" onClick={onReset} disabled={busy}>
           <Refresh />
         </IconButton>
@@ -457,7 +456,13 @@ function Composer({
   inputRef,
   showJump,
   onJump,
+  canGoBack,
+  onBack,
+  onMenu,
 }: {
+  canGoBack: boolean;
+  onBack: () => void;
+  onMenu: () => void;
   choices: Choices | null;
   onChoose: (index: number, button: { label: string; url?: string }) => void;
   draft: string;
@@ -535,6 +540,28 @@ function Composer({
             })}
           </div>
         )}
+
+        {/* Navigation unten bei den Antworten, wo der Daumen ohnehin ist. */}
+        <div className="flex gap-2 pt-3">
+          <button
+            type="button"
+            onClick={onBack}
+            disabled={!canGoBack || busy}
+            className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[13px] font-medium text-muted transition hover:border-line-strong hover:text-ink disabled:opacity-40"
+          >
+            <ArrowLeft />
+            Zurück
+          </button>
+          <button
+            type="button"
+            onClick={onMenu}
+            disabled={busy}
+            className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[13px] font-medium text-muted transition hover:border-line-strong hover:text-ink disabled:opacity-40"
+          >
+            <Home />
+            Zurück ins Menü
+          </button>
+        </div>
 
         <form onSubmit={onSubmit} className="flex items-center gap-2 py-3">
           <input
