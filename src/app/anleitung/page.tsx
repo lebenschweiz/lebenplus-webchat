@@ -13,9 +13,9 @@ export const metadata = { title: "So funktioniert Lebenplus — Anleitung" };
 const STEPS: { title: string; text: string; image: string; alt: string; wide?: boolean }[] = [
   {
     title: "Anmelden",
-    text: "Mit Google oder per Login-Link an deine E-Mail. Ein Passwort brauchst du nicht.",
+    text: "Mit Google oder per Code an deine E-Mail. Ein Passwort brauchst du nicht.",
     image: "login",
-    alt: "Anmeldeseite mit den Knöpfen „Mit Google anmelden“ und „Login-Link schicken“",
+    alt: "Anmeldeseite mit den Knöpfen „Mit Google anmelden“ und „Login-Code schicken“",
   },
   {
     title: "Einmal zustimmen",
