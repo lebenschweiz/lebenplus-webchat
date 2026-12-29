@@ -26,6 +26,8 @@ export interface SessionStore {
   /** Entfernt alle Nachrichten, die nach diesem Stand entstanden sind. */
   truncateMessagesAfter(sessionId: string, messageId: number): void;
   clearSnapshots(sessionId: string): void;
+  /** Entfernt die Session samt Verlauf und Schritt-Historie endgültig. */
+  deleteSession(sessionId: string): void;
 }
 
 /**
@@ -138,5 +140,11 @@ export const store: SessionStore = {
 
   clearSnapshots(sessionId) {
     db.prepare("DELETE FROM snapshots WHERE session_id = ?").run(sessionId);
+  },
+
+  deleteSession(sessionId) {
+    db.prepare("DELETE FROM snapshots WHERE session_id = ?").run(sessionId);
+    db.prepare("DELETE FROM messages WHERE session_id = ?").run(sessionId);
+    db.prepare("DELETE FROM sessions WHERE id = ?").run(sessionId);
   },
 };
