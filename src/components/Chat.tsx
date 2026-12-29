@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { OutMessage } from "@/lib/flow/types";
 import RichText from "./RichText";
-import { ArrowDown, ArrowLeft, Close, ExternalLink, Home, Refresh, Send, User, Users } from "./icons";
+import { ArrowDown, ArrowLeft, Close, ExternalLink, Home, Refresh, Send, Trash, User, Users } from "./icons";
 import { BrandMark, Wordmark } from "./Brand";
 import ThemeToggle from "./ThemeToggle";
 
@@ -52,6 +52,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
   const [error, setError] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [atBottom, setAtBottom] = useState(true);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -185,7 +186,19 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
           setAtBottom(true);
           void send({ reset: true });
         }}
+        onClear={() => setConfirmClear(true)}
       />
+
+      {confirmClear && (
+        <ConfirmClear
+          onCancel={() => setConfirmClear(false)}
+          onConfirm={() => {
+            setConfirmClear(false);
+            setAtBottom(true);
+            void send({ clear: true });
+          }}
+        />
+      )}
 
       <div
         ref={scrollRef}
@@ -254,12 +267,14 @@ function Header({
   busy,
   account,
   onReset,
+  onClear,
 }: {
   status: string;
   active: boolean;
   busy: boolean;
   account: ChatAccount | null;
   onReset: () => void;
+  onClear: () => void;
 }) {
   return (
     <header className="z-10 border-b border-line bg-surface/85 backdrop-blur-md">
@@ -282,6 +297,9 @@ function Header({
 
         <IconButton label="Gespräch neu starten" onClick={onReset} disabled={busy}>
           <Refresh />
+        </IconButton>
+        <IconButton label="Chat-Verlauf löschen" onClick={onClear} disabled={busy}>
+          <Trash />
         </IconButton>
         <Link
           href="/gruppen"
@@ -582,6 +600,55 @@ function Composer({
             <Send />
           </button>
         </form>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------- Verlauf löschen */
+
+function ConfirmClear({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onCancel]);
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="clear-title"
+      onClick={onCancel}
+      className="animate-fade fixed inset-0 z-50 grid place-items-center bg-black/60 p-6 backdrop-blur-sm"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-lg)]"
+      >
+        <h2 id="clear-title" className="text-[17px] font-semibold tracking-tight text-ink">
+          Chat-Verlauf löschen?
+        </h2>
+        <p className="mt-2 text-sm text-muted">
+          Alle Nachrichten in diesem Chat werden endgültig gelöscht. Danach startest du neu im Hauptmenü.
+        </p>
+        <div className="mt-6 flex gap-2">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex-1 rounded-full border border-line-strong px-4 py-2.5 text-sm font-medium text-ink transition hover:border-accent hover:text-accent"
+          >
+            Abbrechen
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            autoFocus
+            className="flex-1 rounded-full bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
+          >
+            Löschen
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -32,6 +32,8 @@ interface ChatRequest {
   back?: boolean;
   /** Verlauf verwerfen und neu am Welcome-Flow starten. */
   reset?: boolean;
+  /** Wie reset, löscht den bisherigen Verlauf aber endgültig aus der Datenbank. */
+  clear?: boolean;
 }
 
 interface ChatPayload {
@@ -93,11 +95,12 @@ export async function POST(request: Request) {
 
   const sessionId = readCookie(request) ?? randomUUID();
 
-  if (body.reset) {
+  if (body.reset || body.clear) {
     const id = randomUUID();
     // Wer die AGB schon akzeptiert hat, wird beim Neustart nicht erneut gefragt.
     const previous = store.load(sessionId);
     const accepted = previous?.tags.includes("AGB_ACCEPTED") || previous?.fields[AGB_FIELD] === true;
+    if (body.clear) store.deleteSession(sessionId);
     const { session, messages } = await startFresh(id, accepted ? { [AGB_FIELD]: true } : {});
     return respond({ sessionId: id, messages, awaiting: session.awaiting, canGoBack: false, full: true });
   }
