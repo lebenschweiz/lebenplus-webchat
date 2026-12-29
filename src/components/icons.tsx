@@ -23,6 +23,15 @@ export function ArrowLeft() {
   );
 }
 
+export function Home() {
+  return (
+    <svg {...base} width={16} height={16}>
+      <path d="M3 10.5 12 3l9 7.5" />
+      <path d="M5 9.5V21h14V9.5" />
+    </svg>
+  );
+}
+
 export function ArrowDown() {
   return (
     <svg {...base} width={16} height={16}>
