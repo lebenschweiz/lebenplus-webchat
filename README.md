@@ -211,11 +211,16 @@ Zwei Dinge stehen im Datenmodell des Builders schlicht nicht drin und müssen
 aus ManyChat ergänzt werden. Beide sind im generierten Code als
 `TODO`-Kommentar markiert:
 
-- **9 „Start Automation"-Sprünge** ohne auslesbares Ziel. Sichtbare Folge:
-  unbekannter Text löst derzeit keine Antwort aus, weil `tg_default` über so
-  einen Sprung läuft.
-- **6 Action-Nodes** (Tags setzen, Felder schreiben). Sichtbare Folge: das
-  AGB-Gate vergibt den Tag `AGB_ACCEPTED` noch nicht.
+- **9 „Start Automation"-Sprünge** ohne auslesbares Ziel und **6 Action-Nodes**
+  ohne Inhalt. Die sichtbaren davon sind in `flows.ts` überbrückt: unbekannter
+  Text bekommt einen Hinweis mit Menü-Button, neue Besucher sehen zuerst das
+  AGB-Gate, „Ich akzeptiere" setzt `AGB_ACCEPTED` und führt ins Hauptmenü
+  (bleibt auch nach „Neu starten“ gültig), „1:1-Beratung buchen" ohne Abo
+  zeigt die Paywall.
+- **Inline-Link-Buttons** (`<<inline-button-anchor:…>>`) fehlen im Export. Ihre
+  Ziele sind in `INLINE_LINKS` (`flows.ts`) nachgetragen (Stand 2026-12-29,
+  aus dem ManyChat-Builder) und erscheinen als Link-Buttons.
+- Jede Nachricht ohne Buttons am Ende eines Zweigs bekommt „Zum Hauptmenü".
 
 Außerdem:
 

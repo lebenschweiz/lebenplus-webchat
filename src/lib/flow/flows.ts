@@ -92,7 +92,84 @@ const GROUP_NAMES: Record<string, string> = {
 /** "Über folgenden Link kommst du zur Chatgruppe [Wohnen - L1] <<inline-button-anchor:…>>" */
 const GROUP_LINK_TEXT = /^Über folgenden Link kommst du zur Chat\w* \[(.+?) - L\d\]/;
 
+/** Rechtstexte: die alten Pfade auf lebenplus-community.ch liefern einen Fehler. */
+const LEGAL_LINKS: Record<string, string> = {
+  "https://lebenplus-community.ch/allgemeine-geschaftsbedingungen": "https://lebenplus-community.ch/agb.html",
+  "https://lebenplus-community.ch/datenschutzerklarung": "https://lebenplus-community.ch/datenschutz.html",
+};
+/** Weitere Links auf alte Netlify-Seiten, die jetzt als Tool in der App laufen. */
+const NETLIFY_TOOLS: Record<string, string> = {
+  "https://jobmarktanalyse.netlify.app": "/tools/jobmarktanalyse",
+};
+/** Tippfehler in Button-Beschriftungen aus dem Export. */
+const LABEL_FIXES: Record<string, string> = {
+  "Ärtze ": "Ärzte",
+};
+
+const AGB_FLOW = "content20260412075556_969985"; // 00 - AGB GATE
+const AGB_ACCEPT_ACTION = "eacd5d64-a3f3-4d5e-8925-183c80041ea2";
+const AGB_ACCEPT_TAG = "AGB_ACCEPTED";
+/** Übersteht "Neu starten": die Chat-Route reicht das Feld in die neue Session weiter. */
+export const AGB_FIELD = "_agbAccepted";
+const AGB_CHECK_NODE = "web-agb-check";
+const DEFAULT_FLOW = "tg_default";
+const DEFAULT_FALLBACK_NODE = "web-default-fallback";
+
+/** 1:1-Beratung ohne Abo: im Export endet der Zweig in einem leeren "Start Automation". */
+const CONSULTING_CONDITION = "4c706fdd-2b30-4609-9bf6-34434f912834";
+const PAYWALL_NODE = "b57fc36b-301c-45c6-bc4c-709ce7c67bf7";
+
+const TO_MAIN_MENU: Button = { label: "Zum Hauptmenü", goto: MAIN_MENU };
+
+/**
+ * Inline-Buttons stecken im Export nur als Platzhalter im Text
+ * (<<inline-button-anchor:…>>), ManyChat-Formatierung als <mc-bold>.
+ * Beides darf nicht roh im Chat erscheinen.
+ */
+/**
+ * Ziele der Inline-Buttons, 2026-12-29 aus dem ManyChat-Builder ausgelesen
+ * (Button-ID = ID im Platzhalter). Sie werden als Link-Buttons angehängt.
+ */
+const INLINE_LINKS: Record<string, Button> = {
+  // Online-Bewerbungstraining (Google Form)
+  "57ee46cb-caba-4f1c-9e73-c529fbb5cf8a": { label: "Zur Anmeldung", url: "https://forms.gle/oGZaJncGzM3psxZH9" },
+  "eef665d2-b41e-463f-a20b-2469426b5a25": { label: "Zur Anmeldung", url: "https://forms.gle/oGZaJncGzM3psxZH9" },
+  // Netzwerk-Event (Google Form)
+  "747fa4e0-5cd8-4af8-88fb-d4c3f4f9a751": { label: "Jetzt anmelden", url: "https://forms.gle/PKMmcuzEXsHfc9Fu7" },
+  "e5d1aa3b-8e95-482d-9147-69ee1138e849": { label: "Jetzt anmelden", url: "https://forms.gle/PKMmcuzEXsHfc9Fu7" },
+  "e4d81488-54dc-4add-9210-5a0f8e256c71": { label: "Jetzt anmelden", url: "https://forms.gle/PKMmcuzEXsHfc9Fu7" },
+  // Podcast-Gast (Google Form)
+  "b92e34d5-8b45-474e-af32-e9eb611d60d6": { label: "Zum Bewerbungsformular", url: "https://forms.gle/DMHVaFDtm8NXgqy4A" },
+  "5486e209-66d5-4ff1-ab21-106d922ca272": { label: "Zum Bewerbungsformular", url: "https://forms.gle/DMHVaFDtm8NXgqy4A" },
+  // Kautionsversicherung
+  "a52ab446-2284-41a5-8854-c007410da549": { label: "SwissCaution", url: "https://www.swisscaution.ch/de/" },
+  "1353326c-4d89-47b8-a92b-77cb9e2e7f96": { label: "Anbieter vergleichen", url: "https://www.mietkautionschweiz.ch/privatkunden/vergleich" },
+  "3f0167a6-8ac2-4472-ac59-243a4d365d9d": { label: "goCaution", url: "https://www.gocaution.ch/de" },
+  // Telegram-Kanal und Direktkontakt (gibt es nur in Telegram)
+  "9075111f-36d2-4033-8ec2-8875a245fe59": { label: "Groundzero-Official", url: "https://t.me/+dddtIfHI6oMzMzE0" },
+  "5efb25a6-43c5-4965-9e5a-4e1676919f8d": {
+    label: "Marcel schreiben",
+    url: "https://t.me/Marcelkandlen?text=Hallo%20Marcel%2C%20ich%20komme%20%C3%BCber%20Leben%2B%20und%20habe%20eine%20Frage%20zu%20meiner%20Versicherung.%20Es%20geht%20konkret%20um%3A%20_____",
+  },
+};
+const ANCHOR = /<<inline-button-anchor:([^>]+)>>/g;
+
+function inlineButtons(text: string): Button[] {
+  return [...text.matchAll(ANCHOR)].map((m) => INLINE_LINKS[m[1]]).filter((b): b is Button => Boolean(b));
+}
+
+function cleanText(text: string): string {
+  return text
+    .replace(/[ \t]*<<inline-button-anchor:[^>]*>>/g, "")
+    .replace(/<\/?mc-[a-z]+>/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 function patchButton(button: Button): Button {
+  if (button.label in LABEL_FIXES) button = { ...button, label: LABEL_FIXES[button.label] };
+  if (button.url && LEGAL_LINKS[button.url]) return { ...button, url: LEGAL_LINKS[button.url] };
+  if (button.url && NETLIFY_TOOLS[button.url]) return { ...button, url: NETLIFY_TOOLS[button.url] };
   const miniApp = button.url ? MINI_APP_URL.exec(button.url)?.[1] : undefined;
   if (miniApp && MINI_APPS[miniApp]) return { ...button, url: MINI_APPS[miniApp] };
   if (button.url === PAYMENT_BOT_URL) return { label: "Anmelden & Abo", url: ACCOUNT_PAGE };
@@ -104,6 +181,55 @@ function patchButton(button: Button): Button {
 }
 
 function patchNode(flowId: string, node: Node): Node {
+  node = fixNode(flowId, node);
+  // Endet der Chat an einer Nachricht ohne Buttons, bleibt der Nutzer ohne
+  // Ausweg stehen. Im Web führt dann immer ein Button zurück ins Hauptmenü.
+  if (node.type === "message" && !node.next && !node.buttons?.some((b) => b.goto)) {
+    return { ...node, buttons: [...(node.buttons ?? []), TO_MAIN_MENU] };
+  }
+  return node;
+}
+
+function fixNode(flowId: string, node: Node): Node {
+  if (node.type === "message") {
+    const extra = inlineButtons(node.text);
+    node = { ...node, text: cleanText(node.text), buttons: extra.length ? [...extra, ...(node.buttons ?? [])] : node.buttons };
+  } else if (node.type === "ask") {
+    node = { ...node, text: cleanText(node.text) };
+  }
+
+  if (node.id === CONSULTING_CONDITION && node.type === "condition") {
+    return { ...node, else: { node: PAYWALL_NODE } };
+  }
+  if (flowId === AGB_FLOW && node.id === AGB_ACCEPT_ACTION && node.type === "action") {
+    // Im Export fehlen Tag und Sprungziel nach "Ich akzeptiere".
+    return {
+      ...node,
+      actions: [
+        { type: "add_tag", tag: AGB_ACCEPT_TAG },
+        { type: "set_field", field: AGB_FIELD, value: true },
+      ],
+      next: MAIN_MENU,
+    };
+  }
+  if (flowId === DEFAULT_FLOW && node.type === "condition") {
+    // Freitext, den kein Keyword trifft: im Export fehlt das Ziel, der Chat
+    // blieb stumm und die Buttons verschwanden. Jetzt kommt ein Hinweis.
+    return { ...node, then: { node: DEFAULT_FALLBACK_NODE }, else: { node: DEFAULT_FALLBACK_NODE } };
+  }
+  if (node.type === "message" && node.text.includes("Kautionsversicherung jetzt prüfen")) {
+    // Die Links stehen im Web als Buttons unter der Nachricht.
+    node = {
+      ...node,
+      text: node.text
+        .replace(/hier ist der Link:\n🔗 Kautionsversicherung jetzt prüfen/, "klick unten 👇")
+        .replace(/\n\noder hier:/, ""),
+    };
+  }
+  if (node.type === "message" && node.text === "Hier sehr ihr die Jobmarktanalyse") {
+    node = { ...node, text: "Hier seht ihr die Jobmarktanalyse." };
+  }
+
   if (flowId === VERIFY_FLOW) {
     // Wer zugeordnet werden kann, entscheidet hier das Konto statt der Telegram-ID.
     if (node.type === "condition" && node.if.type === "field_set" && node.if.field === "TG_ID") {
@@ -153,7 +279,48 @@ function patchNode(flowId: string, node: Node): Node {
   return node;
 }
 
+/** Antwort auf Freitext, den kein Keyword trifft (ersetzt den leeren Default-Reply). */
+const DEFAULT_FALLBACK: Node = {
+  id: DEFAULT_FALLBACK_NODE,
+  type: "message",
+  text:
+    "Freie Fragen kann ich hier leider noch nicht beantworten. Nutz am besten die Buttons — im Hauptmenü findest du alle Themen.\n\n" +
+    "Bei Fragen erreichst du uns unter lebenschweizconsulting@gmail.com.",
+  buttons: [TO_MAIN_MENU, { label: "Hilfe", goto: { flow: "content20260411211439_651817" } }],
+  next: null,
+};
+
+/**
+ * Vor dem ersten Hauptmenü müssen AGB und Datenschutz akzeptiert werden.
+ * Der Einstieg des Welcome-Flows prüft das; Sprünge ins Hauptmenü (MAIN_MENU)
+ * gehen direkt auf den Menü-Schritt und fragen nicht erneut.
+ */
+const AGB_CHECK: Node = {
+  id: AGB_CHECK_NODE,
+  type: "condition",
+  if: {
+    type: "any",
+    of: [
+      { type: "has_tag", tag: AGB_ACCEPT_TAG },
+      { type: "field_is", field: AGB_FIELD, value: true },
+    ],
+  },
+  then: MAIN_MENU,
+  else: { flow: AGB_FLOW },
+};
+
+/** Im Web tippt man eher "Menü" als "/start". */
+const MENU_KEYWORDS = ["menü", "menu", "hauptmenü", "hauptmenu"];
+
 export const flows: Flow[] = generatedFlows.map((flow) => ({
   ...flow,
-  nodes: flow.nodes.map((node) => patchNode(flow.id, node)),
+  ...(flow.id === MAIN_MENU.flow ? { entry: AGB_CHECK_NODE } : {}),
+  trigger: flow.trigger?.isWelcome
+    ? { ...flow.trigger, keywords: [...(flow.trigger.keywords ?? []), ...MENU_KEYWORDS] }
+    : flow.trigger,
+  nodes: [
+    ...flow.nodes.map((node) => patchNode(flow.id, node)),
+    ...(flow.id === DEFAULT_FLOW ? [DEFAULT_FALLBACK] : []),
+    ...(flow.id === MAIN_MENU.flow ? [AGB_CHECK] : []),
+  ],
 }));
