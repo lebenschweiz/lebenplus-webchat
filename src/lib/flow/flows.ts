@@ -122,6 +122,13 @@ const PAYWALL_NODE = "b57fc36b-301c-45c6-bc4c-709ce7c67bf7";
 /** "Unterlagen prüfen": Hinweis aufs Hochladen statt nur Mailadresse. */
 const DOSSIER_CHECK_NODE = "7ee66d37-e65a-450a-8958-115ca32eaa6e";
 
+/**
+ * "Anleitung" im Hauptmenü: Das Telegram-Anleitungsvideo gibt es nicht mehr.
+ * Stattdessen führt der Button zur Bild-Anleitung unter /anleitung.
+ */
+const GUIDE_NODE = "7138435a-b7a8-423b-b57a-850e389bc0a1";
+const GUIDE_PAGE = "/anleitung";
+
 const TO_MAIN_MENU: Button = { label: "Zum Hauptmenü", goto: MAIN_MENU };
 
 /**
@@ -264,6 +271,15 @@ function fixNode(flowId: string, node: Node): Node {
           "Falls du Fragen hast, schreib an lebenschweizconsulting@gmail.com.",
       ),
       buttons: node.buttons?.map((b) => (b.label === "Unterlagen senden" ? { ...b, label: "Lebenslauf senden" } : b)),
+    };
+  }
+  if (node.id === GUIDE_NODE && node.type === "message") {
+    return {
+      id: node.id,
+      type: "message",
+      text: "In wenigen Bildern siehst du, wie Lebenplus funktioniert 👇",
+      buttons: [{ label: "📖 Anleitung öffnen", url: GUIDE_PAGE }, ...(node.buttons ?? []).map(patchButton)],
+      next: null,
     };
   }
   if (node.type === "message" && node.text === "Hier sehr ihr die Jobmarktanalyse") {
