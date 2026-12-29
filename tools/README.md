@@ -14,7 +14,7 @@ Neues Tool: Ordner `tools/<name>/` mit `index.html` anlegen, Namen in
 | `bewerbungstraining/` | Eigenes Tool: 20 Workbooks/Checklisten in 5 Phasen (Inhalte in `data.js`, Eingaben nur im localStorage, eigenes Design über `<html data-lp-native>`). Verlinkt aus den Leitfäden-Nachrichten (`TRAINING_PHASES` in `flows.ts`). |
 | `einwanderungscheckliste/` | Kopie aus `lebenschweiz/einwanderungshilfe` (Ordner `einwanderungscheckliste/`) |
 | `autoguideswiss/` | autoguideswiss.netlify.app (Mini-App `autoguideswiss`) |
-| `bewerbungsenden/` | sendvita2lp.netlify.app (Mini-App `bewerbungsenden`) |
+| `bewerbungsenden/` | Eigenes Formular „Unterlagen prüfen lassen“ (ersetzt sendvita2lp.netlify.app/EmailJS): Upload von bis zu 3 PDF/Word-Dateien, Versand per Mail über `/api/unterlagen` (Brevo), Dateien werden nicht gespeichert. |
 | `bewilligungsberatung/` | bewilligungsberatung.netlify.app (Mini-App `bewilligungsberatung`) |
 | `bruttonettorechner/` | bruttonettorechner.netlify.app (Mini-App `bruttonettorechner`) |
 | `budget-rechner/` | budget-rechner.netlify.app (Mini-App `budget_rechner`) |

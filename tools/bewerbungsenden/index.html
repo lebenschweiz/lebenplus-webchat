@@ -1,348 +1,86 @@
-<!DOCTYPE html>
-<html lang="de">
+<!doctype html>
+<html lang="de-CH" data-lp-native>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LebenPlus | Dossier Upload Express</title>
-    
-    <!-- React & Babel -->
-    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    
-    <!-- UI Libraries -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Load Lucide React -->
-    <script src="https://unpkg.com/lucide-react@0.344.0/dist/lucide-react.min.js"></script>
-    <!-- EmailJS SDK -->
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
-        
-        :root {
-            --swiss-red: #D52B1E;
-            --deep-black: #0A0A0B;
-        }
-
-        body { 
-            font-family: 'Inter', sans-serif; 
-            background-color: var(--deep-black); 
-            color: #F8FAFC; 
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .glass-panel {
-            background: rgba(20, 20, 22, 0.7);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .custom-checkbox {
-            appearance: none;
-            width: 1.25rem;
-            height: 1.25rem;
-            border: 2px solid rgba(255,255,255,0.1);
-            border-radius: 0.375rem;
-            background: rgba(255,255,255,0.05);
-            cursor: pointer;
-            position: relative;
-            transition: all 0.2s;
-            flex-shrink: 0;
-            margin-top: 0.15rem;
-        }
-        .custom-checkbox:checked {
-            background: #D52B1E;
-            border-color: #D52B1E;
-        }
-        .custom-checkbox:checked::after {
-            content: "✓";
-            position: absolute;
-            color: white;
-            font-size: 0.75rem;
-            font-weight: bold;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade { animation: fadeIn 0.6s ease-out forwards; }
-        
-        /* Custom Scrollbar for Modals */
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 6px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.05);
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unterlagen prüfen lassen · Lebenplus</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-    <div id="root" class="flex-1 flex flex-col"></div>
+<main class="wrap">
+  <header class="hero">
+    <p class="kicker">Bewerbung · Dossier-Check</p>
+    <h1>Unterlagen prüfen lassen</h1>
+    <p class="lead">Lade deinen Lebenslauf (und gern Motivationsschreiben oder Zeugnisse) hoch. Das Lebenplus-Team prüft, ob dein Dossier fit für den Schweizer Arbeitsmarkt ist, und meldet sich per Mail bei dir.</p>
+    <div class="steps">
+      <div class="step"><b>1. Hochladen</b>PDF oder Word, bis 3 Dateien</div>
+      <div class="step"><b>2. Prüfung</b>Persönlich durch unser Team</div>
+      <div class="step"><b>3. Feedback</b>Per Mail, danach Löschung</div>
+    </div>
+  </header>
 
-    <script type="text/babel">
-        const { useState } = React;
-        const LucideIcons = window.lucideReact || window.LucideReact || window.lucide || {};
-        const { FileText, ShieldCheck, Lock, Upload, X, CheckCircle, Mail, Info } = LucideIcons;
+  <section id="view-form" class="card">
+    <form id="form" novalidate>
+      <div class="row">
+        <div class="field">
+          <label for="name">Name *</label>
+          <input id="name" name="name" type="text" autocomplete="name" maxlength="120" required placeholder="Vor- und Nachname">
+        </div>
+        <div class="field">
+          <label for="email">E-Mail für die Rückmeldung *</label>
+          <input id="email" name="email" type="email" autocomplete="email" maxlength="200" required placeholder="du@beispiel.ch">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="phone">Telefon <span style="font-weight:400;color:var(--faint)">(optional)</span></label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="60" placeholder="+41 …">
+        </div>
+        <div class="field">
+          <label for="role">Wunschstelle / Branche <span style="font-weight:400;color:var(--faint)">(optional)</span></label>
+          <input id="role" name="role" type="text" maxlength="200" placeholder="z. B. Pflegefachperson, Zürich">
+        </div>
+      </div>
 
-        // Sicherheits-Renderer für Icons
-        const Icon = ({ i: Cmp, ...props }) => Cmp ? <Cmp {...props} /> : null;
+      <div class="field">
+        <span class="label" id="files-label">Lebenslauf &amp; weitere Unterlagen *</span>
+        <label class="drop" id="drop">
+          <strong>Dateien auswählen oder hierher ziehen</strong>
+          <span>PDF, DOC oder DOCX · max. 5 MB pro Datei · bis 3 Dateien</span>
+          <input id="files" type="file" multiple accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-labelledby="files-label">
+        </label>
+        <ul class="files" id="file-list"></ul>
+      </div>
 
-        const App = () => {
-            const [consents, setConsents] = useState({
-                agb: false,
-                partner: false,
-                ai: false
-            });
-            const [formData, setFormData] = useState({
-                name: '',
-                email: '',
-                message: ''
-            });
-            const [file, setFile] = useState(null);
-            const [isSending, setIsSending] = useState(false);
-            const [showModal, setShowModal] = useState(null); // 'agb' | 'privacy' | null
-            const formRef = React.useRef(null);
+      <div class="field">
+        <label for="message">Nachricht an uns <span style="font-weight:400;color:var(--faint)">(optional)</span></label>
+        <textarea id="message" name="message" maxlength="3000" placeholder="Worauf sollen wir besonders achten? Z. B. Branche, Bewilligung, Sprachniveau …"></textarea>
+      </div>
 
-            // Formular ist bereit, wenn Checkboxen aktiv sind und Name/E-Mail ausgefüllt sind UND eine Datei ausgewählt ist
-            const isReady = consents.agb && consents.partner && consents.ai && formData.name.trim() !== '' && formData.email.trim() !== '' && file !== null;
+      <label class="check">
+        <input type="checkbox" id="consent" name="consent">
+        <span class="tick"></span>
+        <span>Ich bin einverstanden, dass Lebenplus meine Unterlagen zur Prüfung erhält und mich dazu per Mail kontaktiert. Die Unterlagen werden <strong>nicht</strong> an Firmen oder Vermittler weitergegeben und nach der Prüfung gelöscht. Es gelten die <a href="https://lebenplus-community.ch/agb.html" target="_blank" rel="noopener">AGB</a> und die <a href="https://lebenplus-community.ch/datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span>
+      </label>
 
-            const handleSubmission = (e) => {
-                if (e) e.preventDefault();
-                if (!isReady || isSending) return;
-                
-                // EmailJS Konfiguration mit deinen Live-Daten
-                const SERVICE_ID = "service_9f6wp97"; 
-                const TEMPLATE_ID = "template_h6x24pn";
-                const PUBLIC_KEY = "6Ra4TSz45CcgUI88j";
+      <div id="msg" class="msg" hidden role="alert"></div>
+      <button class="btn" id="send" type="submit">Unterlagen senden</button>
+      <p class="fine">Verschlüsselt übertragen. Die App speichert deine Dateien nicht — sie gehen direkt per Mail an unser Team.<br>Fragen? <a id="inbox-link" href="mailto:lebenschweizconsulting@gmail.com">lebenschweizconsulting@gmail.com</a></p>
+    </form>
+  </section>
 
-                // Sende-Vorgang starten
-                setIsSending(true);
-
-                // sendForm greift automatisch alle Felder (inkl. Dateien) aus dem formRef ab
-                emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, formRef.current, PUBLIC_KEY)
-                    .then((response) => {
-                        console.log('SUCCESS!', response.status, response.text);
-                        alert("Ihre Anfrage samt Lebenslauf wurde erfolgreich gesendet!");
-                        setIsSending(false);
-                    }, (err) => {
-                        console.log('FAILED...', err);
-                        alert("Es gab einen Fehler beim Senden (Hinweis: Im Free-Plan von EmailJS darf die Datei max. 500 KB groß sein). Bitte versuchen Sie es später erneut.");
-                        setIsSending(false);
-                    });
-            };
-
-            return (
-                <div className="flex-1 flex flex-col items-center justify-center p-4 md:p-8 relative overflow-hidden">
-                    
-                    {/* Background Aura */}
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-[#D52B1E]/5 blur-[120px] rounded-full pointer-events-none"></div>
-
-                    <div className="w-full max-w-2xl animate-fade z-10">
-                        
-                        {/* Header */}
-                        <div className="text-center mb-10">
-                            <div className="inline-flex items-center gap-2 mb-4 px-4 py-1.5 rounded-full bg-white/5 border border-white/5 text-[10px] uppercase tracking-widest text-slate-400">
-                                <Icon i={ShieldCheck} size={12} className="text-[#D52B1E]" /> Secure Submission Gateway
-                            </div>
-                            <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase italic mb-2">
-                                Leben<span className="text-[#D52B1E]">.</span>Plus
-                            </h1>
-                            <p className="text-slate-500 font-bold uppercase tracking-[0.2em] text-xs">Dossier Express Upload</p>
-                        </div>
-
-                        {/* Main Card */}
-                        <div className="glass-panel rounded-[2rem] p-8 md:p-10 shadow-2xl relative">
-                            <div className="flex items-center gap-4 mb-8 pb-8 border-b border-white/5">
-                                <div className="w-12 h-12 rounded-2xl bg-[#D52B1E] flex items-center justify-center text-white shadow-lg shadow-red-900/20">
-                                    <Icon i={FileText} size={24} />
-                                </div>
-                                <div>
-                                    <h2 className="text-xl font-black text-white uppercase italic tracking-tighter">Prüfung Starten</h2>
-                                    <p className="text-xs text-slate-400 font-medium">Bitte füllen Sie Ihre Daten aus und laden Sie Ihren Lebenslauf hoch.</p>
-                                </div>
-                            </div>
-
-                            {/* Formular-Wrapper für EmailJS sendForm (mit ref und name-Attributen) */}
-                            <form ref={formRef} className="space-y-4 mb-8">
-                                {/* Verstecktes Feld für den Titel im Template */}
-                                <input type="hidden" name="title" value="Dossier-Check Anfrage Express" />
-                                
-                                <div>
-                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Name *</label>
-                                    <input 
-                                        type="text" 
-                                        name="name"
-                                        value={formData.name}
-                                        onChange={(e) => setFormData({...formData, name: e.target.value})}
-                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#D52B1E] focus:ring-1 focus:ring-[#D52B1E] transition-all"
-                                        placeholder="Max Mustermann"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">E-Mail Adresse *</label>
-                                    <input 
-                                        type="email" 
-                                        name="email"
-                                        value={formData.email}
-                                        onChange={(e) => setFormData({...formData, email: e.target.value})}
-                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#D52B1E] focus:ring-1 focus:ring-[#D52B1E] transition-all"
-                                        placeholder="max@beispiel.ch"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Lebenslauf (PDF/DOC) *</label>
-                                    <div className="relative w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-400 hover:border-[#D52B1E] transition-all cursor-pointer flex items-center justify-between group">
-                                        <span className={`truncate pr-4 ${file ? 'text-white font-medium' : ''}`}>
-                                            {file ? file.name : "Datei auswählen..."}
-                                        </span>
-                                        <Icon i={Upload} size={16} className={`flex-shrink-0 transition-colors ${file ? 'text-[#D52B1E]' : 'text-slate-500 group-hover:text-[#D52B1E]'}`} />
-                                        <input 
-                                            type="file" 
-                                            name="resume"
-                                            accept=".pdf,.doc,.docx"
-                                            onChange={(e) => setFile(e.target.files[0])}
-                                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                                        />
-                                    </div>
-                                    <p className="text-[9px] text-slate-500 mt-2 uppercase tracking-widest">Max. 500 KB (EmailJS Free-Plan Limit)</p>
-                                </div>
-                                <div>
-                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Nachricht (Optional)</label>
-                                    <textarea 
-                                        name="message"
-                                        value={formData.message}
-                                        onChange={(e) => setFormData({...formData, message: e.target.value})}
-                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-[#D52B1E] focus:ring-1 focus:ring-[#D52B1E] transition-all min-h-[100px] custom-scrollbar resize-y"
-                                        placeholder="Möchten Sie uns noch etwas mitteilen?"
-                                    ></textarea>
-                                </div>
-                            </form>
-
-                            <div className="space-y-6">
-                                {/* Checkbox 1: AGB & Datenschutz */}
-                                <label className="flex gap-4 cursor-pointer group p-4 rounded-xl hover:bg-white/5 transition-colors border border-transparent hover:border-white/5">
-                                    <input 
-                                        type="checkbox" 
-                                        className="custom-checkbox" 
-                                        checked={consents.agb}
-                                        onChange={(e) => setConsents({...consents, agb: e.target.checked})}
-                                    />
-                                    <span className="text-[11px] leading-relaxed text-slate-300 font-medium select-none">
-                                        Ja, ich habe die <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); setShowModal('agb'); }} className="text-[#D52B1E] hover:underline font-bold">AGB</button> und die <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); setShowModal('privacy'); }} className="text-[#D52B1E] hover:underline font-bold">Datenschutzerklärung</button> gelesen und erkläre mich mit diesen einverstanden.
-                                    </span>
-                                </label>
-
-                                {/* Checkbox 2: Partner & Kontakt */}
-                                <label className="flex gap-4 cursor-pointer group p-4 rounded-xl hover:bg-white/5 transition-colors border border-transparent hover:border-white/5">
-                                    <input 
-                                        type="checkbox" 
-                                        className="custom-checkbox" 
-                                        checked={consents.partner}
-                                        onChange={(e) => setConsents({...consents, partner: e.target.checked})}
-                                    />
-                                    <span className="text-[11px] leading-relaxed text-slate-300 font-medium select-none">
-                                        Ja, ich bin damit einverstanden, dass meine persönlichen Angaben zum Zweck der Beratung und Information, auch per E-Mail, von LebenPlus Consulting sowie unseren angeschlossenen Partnern gespeichert und verarbeitet werden. Einer Kontaktaufnahme per E-Mail und Telefon stimme ich ausdrücklich zu.
-                                    </span>
-                                </label>
-
-                                {/* Checkbox 3: AI Consent */}
-                                <label className="flex gap-4 cursor-pointer group p-4 rounded-xl hover:bg-white/5 transition-colors border border-transparent hover:border-white/5">
-                                    <input 
-                                        type="checkbox" 
-                                        className="custom-checkbox" 
-                                        checked={consents.ai}
-                                        onChange={(e) => setConsents({...consents, ai: e.target.checked})}
-                                    />
-                                    <span className="text-[11px] leading-relaxed text-slate-300 font-medium select-none">
-                                        Ja, ich stimme zu, dass mein hochgeladener Lebenslauf von LebenPlus Consulting verarbeitet wird, dies kann auch teilweise automatisiert und mit Hilfe von künstlicher Intelligenz erfolgen. Ich bin darüber informiert, dass mein Lebenslauf ohne meine weitere bzw. erneute Zustimmung <strong>nicht</strong> an Unternehmen oder Vermittler weitergegeben wird.
-                                    </span>
-                                </label>
-                            </div>
-
-                            <div className="mt-10 pt-6 border-t border-white/5">
-                                <button 
-                                    onClick={handleSubmission}
-                                    disabled={!isReady || isSending}
-                                    className={`w-full py-5 rounded-xl font-black text-xs uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-3 shadow-xl ${isReady ? 'bg-white text-black hover:bg-[#D52B1E] hover:text-white cursor-pointer hover:scale-[1.02]' : 'bg-white/5 text-slate-500 border border-white/5 cursor-not-allowed'}`}
-                                >
-                                    {isSending ? (
-                                        <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
-                                    ) : (
-                                        isReady ? <Icon i={Mail} size={16}/> : <Icon i={Lock} size={16}/>
-                                    )}
-                                    {isSending ? "Wird gesendet..." : (isReady ? "Anfrage Senden" : "Bitte alles ausfüllen")}
-                                </button>
-                                <p className="text-[9px] text-center mt-4 text-slate-500 uppercase tracking-widest">
-                                    Ihre Daten werden sicher verschlüsselt übertragen.
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Footer Links */}
-                        <div className="mt-12 flex justify-center gap-8 text-[10px] font-bold text-slate-600 uppercase tracking-widest">
-                            <button onClick={() => setShowModal('agb')} className="hover:text-[#D52B1E] transition-colors">AGB</button>
-                            <button onClick={() => setShowModal('privacy')} className="hover:text-[#D52B1E] transition-colors">Datenschutz</button>
-                            <span>&copy; 2026 LebenPlus</span>
-                        </div>
-                    </div>
-
-                    {/* Modals */}
-                    {showModal && (
-                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm animate-fade">
-                            <div className="bg-[#0F0F11] border border-white/10 rounded-2xl w-full max-w-lg max-h-[80vh] flex flex-col shadow-2xl">
-                                <div className="p-6 border-b border-white/5 flex justify-between items-center bg-[#161618] rounded-t-2xl">
-                                    <h3 className="text-xl font-black uppercase italic tracking-tighter text-white">
-                                        {showModal === 'agb' ? 'AGB' : 'Datenschutz'}
-                                    </h3>
-                                    <button onClick={() => setShowModal(null)} className="p-2 hover:bg-white/5 rounded-full text-white transition-colors">
-                                        <Icon i={X} size={20}/>
-                                    </button>
-                                </div>
-                                <div className="p-6 overflow-y-auto custom-scrollbar text-slate-300 text-xs leading-relaxed space-y-4 bg-[#0A0A0B]">
-                                    {showModal === 'agb' ? (
-                                        <>
-                                            <p><strong className="text-white">1. Geltungsbereich:</strong> Diese AGB gelten für alle Dienstleistungen von LebenPlus Consulting im Rahmen des Dokumenten-Checks.</p>
-                                            <p><strong className="text-white">2. Leistungsumfang:</strong> Wir prüfen Ihre Unterlagen auf Konformität mit Schweizer Standards. Es wird keine Garantie für eine Stellenvermittlung übernommen.</p>
-                                            <p><strong className="text-white">3. Haftung:</strong> Die Nutzung erfolgt auf eigenes Risiko. Wir haften nicht für entgangene Chancen.</p>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <p><strong className="text-white">Datenerhebung:</strong> Wir speichern Ihre Daten (Name, E-Mail, CV) nur zum Zweck der angeforderten Dienstleistung.</p>
-                                            <p><strong className="text-white">Weitergabe:</strong> Eine Weitergabe an Dritte erfolgt nur mit Ihrer expliziten Zustimmung (Checkbox 2 und 3).</p>
-                                            <p><strong className="text-white">KI-Nutzung:</strong> Zur Analyse können LLM-basierte Tools (KI) eingesetzt werden. Diese Daten werden nicht zum Training der KI verwendet.</p>
-                                            <p><strong className="text-white">Löschung:</strong> Sie können jederzeit die Löschung Ihrer Daten per E-Mail beantragen.</p>
-                                        </>
-                                    )}
-                                </div>
-                                <div className="p-4 border-t border-white/5 bg-[#161618] text-center rounded-b-2xl">
-                                    <button onClick={() => setShowModal(null)} className="px-6 py-2 bg-white text-black rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-[#D52B1E] hover:text-white transition-all">
-                                        Verstanden
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-            );
-        };
-
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<App />);
-    </script>
+  <section id="view-done" class="card done" hidden>
+    <div class="ok">✓</div>
+    <h2>Danke, ist angekommen!</h2>
+    <p id="done-text">Wir haben deine Unterlagen erhalten.</p>
+    <p>Du bekommst gleich eine Bestätigung per Mail. Unser Team meldet sich mit dem Feedback bei dir — in der Regel innerhalb weniger Werktage.</p>
+    <div class="actions">
+      <a class="btn" href="/">Zurück zum Chat</a>
+      <button class="btn ghost" id="again" type="button">Weitere Unterlagen senden</button>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
 </body>
 </html>
