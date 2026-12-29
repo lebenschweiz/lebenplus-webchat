@@ -290,3 +290,47 @@ body {
 :root[data-style="community"] .lp-klassisch-only { display: none; }
 /* Gold auf Creme ist zu hell: im hellen Modus den Schriftzug abdunkeln. */
 :root[data-theme="light"] .lp-wordmark { filter: brightness(0.72) saturate(1.3); }
+
+/* ---------------------------------------------------------------------------
+   Schweiz-Hintergrundbilder (dieselben Fotos wie auf der Website).
+   Ein Schleier in der Hintergrundfarbe liegt darüber, damit Text lesbar
+   bleibt. Quer: Breitbild, Hochkant (Handy): Hochformat-Foto.
+   Verwendung: class="lp-photo lp-photo-see" (bzw. -berge, -alp).
+   --------------------------------------------------------------------------- */
+.lp-photo {
+  isolation: isolate;
+  --lp-veil-top: color-mix(in srgb, var(--bg) 70%, transparent);
+  --lp-veil-bottom: color-mix(in srgb, var(--bg) 88%, transparent);
+}
+.lp-photo::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: linear-gradient(180deg, var(--lp-veil-top), var(--lp-veil-bottom)), var(--lp-photo-wide);
+  background-size: cover;
+  background-position: center;
+}
+@media (orientation: portrait) {
+  .lp-photo::before {
+    background-image: linear-gradient(180deg, var(--lp-veil-top), var(--lp-veil-bottom)), var(--lp-photo-tall);
+  }
+}
+/* Im dunklen Modus darf das Foto etwas mehr durchscheinen, wie auf der Website. */
+:root[data-theme="dark"] .lp-photo {
+  --lp-veil-top: color-mix(in srgb, var(--bg) 62%, transparent);
+  --lp-veil-bottom: color-mix(in srgb, var(--bg) 86%, transparent);
+}
+.lp-photo-see {
+  --lp-photo-wide: url("/bilder/schweiz/vierwaldstaettersee.webp");
+  --lp-photo-tall: url("/bilder/schweiz/brienzersee.webp");
+}
+.lp-photo-berge {
+  --lp-photo-wide: url("/bilder/schweiz/stanserhorn.webp");
+  --lp-photo-tall: url("/bilder/schweiz/engadin.webp");
+}
+.lp-photo-alp {
+  --lp-photo-wide: url("/bilder/schweiz/stanserhorn.webp");
+  --lp-photo-tall: url("/bilder/schweiz/alpweide.webp");
+}
