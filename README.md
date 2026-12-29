@@ -217,10 +217,9 @@ aus ManyChat ergänzt werden. Beide sind im generierten Code als
   AGB-Gate, „Ich akzeptiere" setzt `AGB_ACCEPTED` und führt ins Hauptmenü
   (bleibt auch nach „Neu starten“ gültig), „1:1-Beratung buchen" ohne Abo
   zeigt die Paywall.
-- **Inline-Link-Buttons** (`<<inline-button-anchor:…>>`) fehlen im Export. Der
-  Platzhalter wird ausgeblendet, die Links selbst (Bewerbungstraining,
-  Kautionsversicherung, Kontakt Marcel, Groundzero-Kanal, Netzwerk-Event,
-  Podcast-Bewerbung) lassen sich im Prozessboard als Link-Button nachtragen.
+- **Inline-Link-Buttons** (`<<inline-button-anchor:…>>`) fehlen im Export. Ihre
+  Ziele sind in `INLINE_LINKS` (`flows.ts`) nachgetragen (Stand 2026-12-29,
+  aus dem ManyChat-Builder) und erscheinen als Link-Buttons.
 - Jede Nachricht ohne Buttons am Ende eines Zweigs bekommt „Zum Hauptmenü".
 
 Außerdem:

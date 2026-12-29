@@ -126,6 +126,38 @@ const TO_MAIN_MENU: Button = { label: "Zum Hauptmenü", goto: MAIN_MENU };
  * (<<inline-button-anchor:…>>), ManyChat-Formatierung als <mc-bold>.
  * Beides darf nicht roh im Chat erscheinen.
  */
+/**
+ * Ziele der Inline-Buttons, 2026-12-29 aus dem ManyChat-Builder ausgelesen
+ * (Button-ID = ID im Platzhalter). Sie werden als Link-Buttons angehängt.
+ */
+const INLINE_LINKS: Record<string, Button> = {
+  // Online-Bewerbungstraining (Google Form)
+  "57ee46cb-caba-4f1c-9e73-c529fbb5cf8a": { label: "Zur Anmeldung", url: "https://forms.gle/oGZaJncGzM3psxZH9" },
+  "eef665d2-b41e-463f-a20b-2469426b5a25": { label: "Zur Anmeldung", url: "https://forms.gle/oGZaJncGzM3psxZH9" },
+  // Netzwerk-Event (Google Form)
+  "747fa4e0-5cd8-4af8-88fb-d4c3f4f9a751": { label: "Jetzt anmelden", url: "https://forms.gle/PKMmcuzEXsHfc9Fu7" },
+  "e5d1aa3b-8e95-482d-9147-69ee1138e849": { label: "Jetzt anmelden", url: "https://forms.gle/PKMmcuzEXsHfc9Fu7" },
+  "e4d81488-54dc-4add-9210-5a0f8e256c71": { label: "Jetzt anmelden", url: "https://forms.gle/PKMmcuzEXsHfc9Fu7" },
+  // Podcast-Gast (Google Form)
+  "b92e34d5-8b45-474e-af32-e9eb611d60d6": { label: "Zum Bewerbungsformular", url: "https://forms.gle/DMHVaFDtm8NXgqy4A" },
+  "5486e209-66d5-4ff1-ab21-106d922ca272": { label: "Zum Bewerbungsformular", url: "https://forms.gle/DMHVaFDtm8NXgqy4A" },
+  // Kautionsversicherung
+  "a52ab446-2284-41a5-8854-c007410da549": { label: "SwissCaution", url: "https://www.swisscaution.ch/de/" },
+  "1353326c-4d89-47b8-a92b-77cb9e2e7f96": { label: "Anbieter vergleichen", url: "https://www.mietkautionschweiz.ch/privatkunden/vergleich" },
+  "3f0167a6-8ac2-4472-ac59-243a4d365d9d": { label: "goCaution", url: "https://www.gocaution.ch/de" },
+  // Telegram-Kanal und Direktkontakt (gibt es nur in Telegram)
+  "9075111f-36d2-4033-8ec2-8875a245fe59": { label: "Groundzero-Official", url: "https://t.me/+dddtIfHI6oMzMzE0" },
+  "5efb25a6-43c5-4965-9e5a-4e1676919f8d": {
+    label: "Marcel schreiben",
+    url: "https://t.me/Marcelkandlen?text=Hallo%20Marcel%2C%20ich%20komme%20%C3%BCber%20Leben%2B%20und%20habe%20eine%20Frage%20zu%20meiner%20Versicherung.%20Es%20geht%20konkret%20um%3A%20_____",
+  },
+};
+const ANCHOR = /<<inline-button-anchor:([^>]+)>>/g;
+
+function inlineButtons(text: string): Button[] {
+  return [...text.matchAll(ANCHOR)].map((m) => INLINE_LINKS[m[1]]).filter((b): b is Button => Boolean(b));
+}
+
 function cleanText(text: string): string {
   return text
     .replace(/[ \t]*<<inline-button-anchor:[^>]*>>/g, "")
@@ -152,14 +184,19 @@ function patchNode(flowId: string, node: Node): Node {
   node = fixNode(flowId, node);
   // Endet der Chat an einer Nachricht ohne Buttons, bleibt der Nutzer ohne
   // Ausweg stehen. Im Web führt dann immer ein Button zurück ins Hauptmenü.
-  if (node.type === "message" && !node.buttons?.length && !node.next) {
-    return { ...node, buttons: [TO_MAIN_MENU] };
+  if (node.type === "message" && !node.next && !node.buttons?.some((b) => b.goto)) {
+    return { ...node, buttons: [...(node.buttons ?? []), TO_MAIN_MENU] };
   }
   return node;
 }
 
 function fixNode(flowId: string, node: Node): Node {
-  if (node.type === "message" || node.type === "ask") node = { ...node, text: cleanText(node.text) };
+  if (node.type === "message") {
+    const extra = inlineButtons(node.text);
+    node = { ...node, text: cleanText(node.text), buttons: extra.length ? [...extra, ...(node.buttons ?? [])] : node.buttons };
+  } else if (node.type === "ask") {
+    node = { ...node, text: cleanText(node.text) };
+  }
 
   if (node.id === CONSULTING_CONDITION && node.type === "condition") {
     return { ...node, else: { node: PAYWALL_NODE } };
@@ -179,6 +216,15 @@ function fixNode(flowId: string, node: Node): Node {
     // Freitext, den kein Keyword trifft: im Export fehlt das Ziel, der Chat
     // blieb stumm und die Buttons verschwanden. Jetzt kommt ein Hinweis.
     return { ...node, then: { node: DEFAULT_FALLBACK_NODE }, else: { node: DEFAULT_FALLBACK_NODE } };
+  }
+  if (node.type === "message" && node.text.includes("Kautionsversicherung jetzt prüfen")) {
+    // Die Links stehen im Web als Buttons unter der Nachricht.
+    node = {
+      ...node,
+      text: node.text
+        .replace(/hier ist der Link:\n🔗 Kautionsversicherung jetzt prüfen/, "klick unten 👇")
+        .replace(/\n\noder hier:/, ""),
+    };
   }
   if (node.type === "message" && node.text === "Hier sehr ihr die Jobmarktanalyse") {
     node = { ...node, text: "Hier seht ihr die Jobmarktanalyse." };
