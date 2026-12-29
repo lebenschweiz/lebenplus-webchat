@@ -154,6 +154,31 @@ const INLINE_LINKS: Record<string, Button> = {
 };
 const ANCHOR = /<<inline-button-anchor:([^>]+)>>/g;
 
+/**
+ * Bewerbungstraining (tools/bewerbungstraining): Im Export fehlen die
+ * Unterlagen der "Leitfäden"-Nachrichten je Phase. Sie hängen hier als
+ * Buttons zu den Modulen zum Ausfüllen.
+ */
+const TRAINING = "/tools/bewerbungstraining/index.html";
+const TRAINING_PHASES: Record<string, [string, string][]> = {
+  "1": [["Selbstmanagement", "selbstmanagement"], ["Wertehierarchie", "wertehierarchie"], ["Aktions- und Massnahmenplan", "aktionsplan"], ["Bewerbungs-Canvas", "bewerbungs-canvas"]],
+  "2": [["Standortbestimmung & Strategie", "standortbestimmung"], ["Storyboard", "storyboard"], ["Netzwerkstrategie", "netzwerkstrategie"], ["Online-Profil", "online-profil"]],
+  "3": [["Checkliste Lebenslauf", "checkliste-lebenslauf"], ["Bewerbungsbrief & AIDA", "bewerbungsbrief"], ["Zeugnisse & Referenzen", "zeugnisse-referenzen"], ["Dossier-Feedback", "dossier-feedback"]],
+  "4": [["Risikoabklärung", "risikoabklaerung"], ["Erfolgskriterien Interviews", "erfolgskriterien-interviews"], ["Workbook Bewerbungsgespräche", "workbook-bewerbungsgespraeche"], ["Fragenkatalog", "fragenkatalog"]],
+  "5": [["Checkliste Bewerbungsgespräche", "checkliste-bewerbungsgespraeche"], ["Checkliste Telefonieren", "checkliste-telefonieren"], ["Bewerbung 4.0 & Video", "bewerbung-4-0"], ["Feedback Bewerbungsvideo", "feedback-bewerbungsvideo"]],
+};
+// "Leitfäden"-Nachrichten: "Arbeite folgende …", "exklusiv für Mitglieder" oder (Phase 2) nur Titel und Lead.
+const TRAINING_TEXT = /^Phase ([1-5]):[^\n]*\n(?:\n?Arbeite folgende|[\s\S]*exklusiv für Mitglieder|Jetzt entwickelst du den Inhalt: Was erzählst du über dich\?$)/;
+
+function trainingButtons(text: string): Button[] {
+  const phase = TRAINING_TEXT.exec(text)?.[1];
+  if (!phase) return [];
+  return [
+    ...TRAINING_PHASES[phase].map(([label, slug]): Button => ({ label, url: `${TRAINING}?d=${slug}` })),
+    { label: "Alle Module im Überblick", url: `${TRAINING}#phase-${phase}` },
+  ];
+}
+
 function inlineButtons(text: string): Button[] {
   return [...text.matchAll(ANCHOR)].map((m) => INLINE_LINKS[m[1]]).filter((b): b is Button => Boolean(b));
 }
@@ -192,7 +217,7 @@ function patchNode(flowId: string, node: Node): Node {
 
 function fixNode(flowId: string, node: Node): Node {
   if (node.type === "message") {
-    const extra = inlineButtons(node.text);
+    const extra = [...inlineButtons(node.text), ...trainingButtons(node.text)];
     node = { ...node, text: cleanText(node.text), buttons: extra.length ? [...extra, ...(node.buttons ?? [])] : node.buttons };
   } else if (node.type === "ask") {
     node = { ...node, text: cleanText(node.text) };

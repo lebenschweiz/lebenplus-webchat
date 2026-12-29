@@ -11,16 +11,17 @@ export const dynamic = "force-dynamic";
  * Jede Datei, auch CSS, Skripte und Bilder, geht durch diese Prüfung:
  * ohne Login geht es zur Anmeldung, ohne Abo zur Kontoseite.
  */
-export async function GET(_request: Request, ctx: RouteContext<"/tools/[tool]/[[...path]]">) {
+export async function GET(request: Request, ctx: RouteContext<"/tools/[tool]/[[...path]]">) {
   const { tool, path = [] } = await ctx.params;
   if (!TOOLS[tool]) return new Response("Dieses Tool gibt es nicht.", { status: 404 });
 
   // Seiten immer mit Dateinamen aufrufen: dann stimmen relative Pfade
   // (assets/…) und Sprunglinks (#…) bleiben auf der Seite.
-  if (path.length === 0) return redirect(`/tools/${tool}/index.html`);
+  if (path.length === 0) return redirect(`/tools/${tool}/index.html${new URL(request.url).search}`);
 
   const user = await currentUser();
-  const page = `/tools/${tool}/${path.join("/")}`;
+  // Mit Suchteil, damit z. B. ?d=… (Modul im Bewerbungstraining) nach dem Login erhalten bleibt.
+  const page = `/tools/${tool}/${path.join("/")}${new URL(request.url).search}`;
   if (!user) return redirect(`/login?next=${encodeURIComponent(page)}`);
   if (!(await isPremium(user))) return redirect("/konto?tool=1");
 
