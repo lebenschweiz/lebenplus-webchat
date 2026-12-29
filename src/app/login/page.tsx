@@ -10,6 +10,7 @@ const ERRORS: Record<string, string> = {
   email: "Bitte gib eine gültige E-Mail-Adresse ein.",
   zuoft: "Wir haben dir gerade schon Links geschickt. Schau in dein Postfach oder versuch es in ein paar Minuten nochmal.",
   versand: "Die Mail konnte nicht verschickt werden. Bitte versuch es später nochmal.",
+  code: "Der Code stimmt nicht oder ist abgelaufen. Prüf die Ziffern oder fordere einen neuen Code an.",
   link: "Dieser Login-Link ist abgelaufen oder wurde schon benutzt. Fordere einfach einen neuen an.",
   google: "Die Anmeldung mit Google hat nicht geklappt. Bitte versuch es nochmal oder nutze deine E-Mail-Adresse.",
 };
@@ -32,12 +33,38 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       {error && <Notice tone="error">{error}</Notice>}
       {sent && (
         <Notice tone="success">
-          Wir haben dir einen Login-Link an <strong>{sent}</strong> geschickt. Er gilt 30 Minuten. Schau notfalls auch im
-          Spam-Ordner nach.
+          Wir haben dir eine Mail an <strong>{sent}</strong> geschickt. Gib den 6-stelligen Code hier ein, dann bleibst
+          du genau hier angemeldet. Schau notfalls auch im Spam-Ordner nach.
         </Notice>
       )}
 
-      {googleEnabled() && (
+      {sent && (
+        <form action="/api/auth/code" method="post" className="mb-6 space-y-3">
+          <input type="hidden" name="next" value={next} />
+          <input type="hidden" name="email" value={sent} />
+          <label htmlFor="code" className="block text-sm font-medium text-ink">
+            Code aus der Mail
+          </label>
+          <input
+            id="code"
+            name="code"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9 ]{6,7}"
+            maxLength={7}
+            required
+            autoFocus
+            autoComplete="one-time-code"
+            placeholder="123456"
+            className="w-full rounded-xl border border-line-strong bg-surface-2 px-3.5 py-2.5 text-center text-xl tracking-[0.4em] text-ink outline-none placeholder:text-faint focus:border-accent"
+          />
+          <button type="submit" className={primaryButton}>
+            Anmelden
+          </button>
+        </form>
+      )}
+
+      {!sent && googleEnabled() && (
         <>
           <GoogleLoginLink next={next} className={secondaryButton}>
             <GoogleIcon />
@@ -67,8 +94,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           defaultValue={sent ?? ""}
           className="w-full rounded-xl border border-line-strong bg-surface-2 px-3.5 py-2.5 text-[15px] text-ink outline-none placeholder:text-faint focus:border-accent"
         />
-        <button type="submit" className={primaryButton}>
-          {sent ? "Link erneut schicken" : "Login-Link schicken"}
+        <button type="submit" className={sent ? secondaryButton : primaryButton}>
+          {sent ? "Neuen Code schicken" : "Login-Code schicken"}
         </button>
       </form>
 

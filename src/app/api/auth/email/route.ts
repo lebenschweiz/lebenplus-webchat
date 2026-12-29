@@ -1,4 +1,4 @@
-import { createLoginToken, isAppChallenge, isValidEmail, normaliseEmail, recentLoginTokens } from "@/lib/auth/accounts";
+import { createLoginCode, createLoginToken, isAppChallenge, isValidEmail, normaliseEmail, recentLoginTokens } from "@/lib/auth/accounts";
 import { sendLoginMail } from "@/lib/auth/mail";
 import { seeOther, withQuery } from "@/lib/auth/redirect";
 import { appUrl, safeNext } from "@/lib/auth/session";
@@ -25,7 +25,8 @@ export async function POST(request: Request) {
     const fromApp = isAppChallenge(appChallenge);
     const token = createLoginToken(email, fromApp ? appChallenge : null);
     const link = withQuery(`${appUrl(request)}/login/bestaetigen`, { token, next, ...(fromApp ? { app: "1" } : {}) });
-    await sendLoginMail(email, link);
+    const code = createLoginCode(email);
+    await sendLoginMail(email, link, code);
   } catch (error) {
     console.error("Login-Mail fehlgeschlagen:", error);
     return seeOther(withQuery("/login", { fehler: "versand", next }));

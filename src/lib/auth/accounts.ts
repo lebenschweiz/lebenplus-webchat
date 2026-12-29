@@ -1,5 +1,6 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { db } from "../db";
+import { AUTH_COOKIE_MAX_AGE_S } from "./cookie";
 
 /**
  * Nutzerkonten, Login-Links und Anmelde-Sessions.
@@ -22,8 +23,15 @@ export interface User {
 
 /** Wie lange ein Login-Link aus der Mail gilt. */
 const LOGIN_TOKEN_TTL_MS = 30 * 60 * 1000;
-/** Wie lange man angemeldet bleibt. */
-export const SESSION_TTL_S = 60 * 60 * 24 * 60; // 60 Tage
+/** Wie lange man angemeldet bleibt, ohne die App zu benutzen. */
+export const SESSION_TTL_S = AUTH_COOKIE_MAX_AGE_S; // 180 Tage
+/**
+ * Wer die App benutzt, bleibt angemeldet: Ist seit der letzten Verlaengerung
+ * mindestens so viel Zeit vergangen, beginnt die Laufzeit von vorn.
+ */
+export const SESSION_RENEW_AFTER_S = 60 * 60 * 24; // 1 Tag
+/** Falsche Eingaben pro Login-Code, danach ist er verbraucht. */
+const MAX_CODE_ATTEMPTS = 5;
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
@@ -47,6 +55,12 @@ db.exec(`
     expires_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS idx_auth_sessions_user ON auth_sessions(user_id);
+  CREATE TABLE IF NOT EXISTS login_codes (
+    email      TEXT PRIMARY KEY,
+    code_hash  TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    attempts   INTEGER NOT NULL DEFAULT 0
+  );
 `);
 
 interface UserRow {
@@ -189,6 +203,48 @@ export function consumeLoginToken(token: string, appSecret?: string | null): str
   return row.expires_at >= Date.now() ? row.email : null;
 }
 
+// --- Login per Code aus der Mail --------------------------------------------
+
+/**
+ * Sechsstelliger Code, der zusaetzlich zum Link in der Mail steht.
+ *
+ * Wichtig auf dem iPhone: Der Link aus der Mail oeffnet sich in Safari oder im
+ * Browser der Mail-App. Die zum Home-Bildschirm hinzugefuegte Webapp und die
+ * native App haben aber eigene Cookies und bleiben dann abgemeldet. Den Code
+ * tippt man genau dort ein, wo man sich anmelden will.
+ *
+ * Pro Adresse gilt nur der neueste Code; nach MAX_CODE_ATTEMPTS falschen
+ * Versuchen ist er verbraucht (1 zu 200 000 Chance beim Raten).
+ */
+export function createLoginCode(email: string): string {
+  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+  const normalised = normaliseEmail(email);
+  db.prepare("DELETE FROM login_codes WHERE expires_at < ?").run(Date.now());
+  db.prepare(
+    `INSERT INTO login_codes (email, code_hash, expires_at, attempts) VALUES (?, ?, ?, 0)
+     ON CONFLICT(email) DO UPDATE SET code_hash = excluded.code_hash, expires_at = excluded.expires_at, attempts = 0`,
+  ).run(normalised, hash(`${normalised}:${code}`), Date.now() + LOGIN_TOKEN_TTL_MS);
+  return code;
+}
+
+/** Prueft den Code; bei Erfolg ist er verbraucht und die E-Mail kommt zurueck. */
+export function consumeLoginCode(email: string, code: string): string | null {
+  const normalised = normaliseEmail(email);
+  const cleaned = code.replace(/\D/g, "");
+  const row = db
+    .prepare("SELECT code_hash, expires_at, attempts FROM login_codes WHERE email = ?")
+    .get(normalised) as { code_hash: string; expires_at: number; attempts: number } | undefined;
+  if (!row || row.expires_at < Date.now() || row.attempts >= MAX_CODE_ATTEMPTS) return null;
+
+  const given = Buffer.from(hash(`${normalised}:${cleaned}`));
+  if (cleaned.length === 6 && timingSafeEqual(given, Buffer.from(row.code_hash))) {
+    db.prepare("DELETE FROM login_codes WHERE email = ?").run(normalised);
+    return normalised;
+  }
+  db.prepare("UPDATE login_codes SET attempts = attempts + 1 WHERE email = ?").run(normalised);
+  return null;
+}
+
 /** Bremst das Zuschicken von Mails an dieselbe Adresse. */
 export function recentLoginTokens(email: string, withinMs: number): number {
   const row = db
@@ -211,10 +267,17 @@ export function createAuthSession(userId: string): string {
 }
 
 export function userForSessionToken(token: string): User | null {
+  const key = hash(token);
   const row = db
     .prepare("SELECT user_id, expires_at FROM auth_sessions WHERE token_hash = ?")
-    .get(hash(token)) as { user_id: string; expires_at: number } | undefined;
-  if (!row || row.expires_at < Date.now()) return null;
+    .get(key) as { user_id: string; expires_at: number } | undefined;
+  const now = Date.now();
+  if (!row || row.expires_at < now) return null;
+  // Gleitende Laufzeit: wer die App nutzt, wird nicht nach Ablauf abgemeldet.
+  // Das Cookie verlaengert proxy.ts im selben Takt.
+  if (row.expires_at - now < (SESSION_TTL_S - SESSION_RENEW_AFTER_S) * 1000) {
+    db.prepare("UPDATE auth_sessions SET expires_at = ? WHERE token_hash = ?").run(now + SESSION_TTL_S * 1000, key);
+  }
   return getUser(row.user_id);
 }
 

@@ -1,5 +1,8 @@
 import { cookies } from "next/headers";
-import { createAuthSession, deleteAuthSession, SESSION_TTL_S, userForSessionToken, type User } from "./accounts";
+import { createAuthSession, deleteAuthSession, userForSessionToken, type User } from "./accounts";
+import { AUTH_COOKIE, authCookieOptions, secureCookies } from "./cookie";
+
+export { AUTH_COOKIE, secureCookies };
 
 /**
  * Anmelde-Cookie lesen und schreiben.
@@ -7,8 +10,6 @@ import { createAuthSession, deleteAuthSession, SESSION_TTL_S, userForSessionToke
  * Getrennt vom Chat-Cookie: der Chat funktioniert auch ohne Konto, das Konto
  * entscheidet nur, ob die Premiumzweige freigeschaltet sind.
  */
-export const AUTH_COOKIE = "lp_auth";
-
 /**
  * Oeffentliche Basis-Adresse der App, fuer Links in Mails und die
  * OAuth-Rueckleitung.
@@ -29,12 +30,6 @@ export function appUrl(request?: Request): string {
   return host ? `http://${host}` : new URL(request.url).origin;
 }
 
-/** Secure-Cookies, sobald die App unter https laeuft. */
-export function secureCookies(): boolean {
-  if (process.env.APP_URL) return process.env.APP_URL.startsWith("https://");
-  return Boolean(process.env.RAILWAY_PUBLIC_DOMAIN) || process.env.NODE_ENV === "production";
-}
-
 /** Angemeldeter Nutzer der aktuellen Anfrage (Server Components, Route Handler). */
 export async function currentUser(): Promise<User | null> {
   const token = (await cookies()).get(AUTH_COOKIE)?.value;
@@ -43,13 +38,7 @@ export async function currentUser(): Promise<User | null> {
 
 export async function signIn(userId: string): Promise<void> {
   const token = createAuthSession(userId);
-  (await cookies()).set(AUTH_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: secureCookies(),
-    maxAge: SESSION_TTL_S,
-    path: "/",
-  });
+  (await cookies()).set(AUTH_COOKIE, token, authCookieOptions());
 }
 
 export async function signOut(): Promise<void> {
