@@ -2,34 +2,45 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 /**
+ * Wer ein Tool nutzen darf:
+ * - "free": alle angemeldeten Mitglieder (Login genügt)
+ * - "premium": nur Mitglieder mit Abo; ohne Abo kommt „Premium freischalten“
+ */
+export type ToolAccess = "free" | "premium";
+
+/**
  * Geschützte Tools: die früheren Telegram-Mini-Apps von @gehalt_bot als
  * statische Webseiten unter tools/<name>/. Ausgeliefert werden sie nur über
- * /tools/<name>/…, und nur an angemeldete Mitglieder mit Abo.
+ * /tools/<name>/…, immer nur an angemeldete Mitglieder. Mit `access` legt
+ * man je Tool fest, ob es gratis ist oder das Abo braucht.
+ *
+ * Aufteilung von Johannes am 29.12.2026 festgelegt: Bewerbung, Recruiter,
+ * Selbständigkeit, Immobilien und Wohnortwahl Premium, alles andere gratis.
  */
-export const TOOLS: Record<string, { title: string }> = {
-  einwanderungscheckliste: { title: "Einwanderungs-Checkliste" },
-  bewerbungstraining: { title: "Bewerbungstraining" },
-  "autoguideswiss": { title: "SwissDrive Guide" },
-  "bewerbungsenden": { title: "Unterlagen prüfen lassen" },
-  "bewilligungsberatung": { title: "LebenPlus Consulting - Umzug & Steuern Schweiz" },
-  "bruttonettorechner": { title: "Brutto-Netto Rechner Schweiz 2026 | Premium" },
-  "budget-rechner": { title: "LebenPlus: Interaktiver Budget-Simulator" },
-  "drei-saeulen-prinzip": { title: "VorsorgeCH – Steuerersparnis 2026" },
-  "gehaltsrechner": { title: "Interaktiver Lohnvergleich Schweiz" },
-  "immobilieninvestmentguide": { title: "Strategischer Immobilien-Guide Schweiz 2026" },
-  "immobilienkaufpreismonitor": { title: "Immobilien-Monitor Schweiz 2025 | Premium Dashboard" },
-  "job-ampel-schweiz": { title: "Job-Ampel Schweiz 2.0" },
-  "jobmarktanalyse": { title: "Schweizer Arbeitsmarkt-Analyse 2026" },
-  "jobportaleswiss": { title: "Job-Kompass Schweiz" },
-  "kitakostenrechner": { title: "Kita Kostenrechner Schweiz" },
-  "lagerraumguide": { title: "Lagerraum Guide - Dein Experten-Begleiter" },
-  "mietpreisrechner": { title: "Mietpreis-Monitor Schweiz | Modern Edition" },
-  "recruiteranfrage": { title: "LebenPlus | Recruiter Match Express" },
-  "selbststaendigkeitsguide": { title: "LebenPlus StartUp Guide 2026" },
-  "umzugsratgeber": { title: "LebenPlus Umzugs-Ratgeber & Logistik" },
-  "versicherungsguide": { title: "leben+ versicherungsguide" },
-  "wohnortwahlanalyse": { title: "SwissLife Compass | Ihr Wegweiser" },
-  "wohnungsfinder": { title: "LebenPlus Wohnungsfinder - Ihr Weg zum neuen Zuhause" },
+export const TOOLS: Record<string, { title: string; access: ToolAccess }> = {
+  einwanderungscheckliste: { title: "Einwanderungs-Checkliste", access: "free" },
+  bewerbungstraining: { title: "Bewerbungstraining", access: "premium" },
+  "autoguideswiss": { title: "SwissDrive Guide", access: "free" },
+  "bewerbungsenden": { title: "Unterlagen prüfen lassen", access: "premium" },
+  "bewilligungsberatung": { title: "LebenPlus Consulting - Umzug & Steuern Schweiz", access: "free" },
+  "bruttonettorechner": { title: "Brutto-Netto Rechner Schweiz 2026 | Premium", access: "free" },
+  "budget-rechner": { title: "LebenPlus: Interaktiver Budget-Simulator", access: "free" },
+  "drei-saeulen-prinzip": { title: "VorsorgeCH – Steuerersparnis 2026", access: "free" },
+  "gehaltsrechner": { title: "Medianlohn-Rechner Schweiz", access: "free" },
+  "immobilieninvestmentguide": { title: "Strategischer Immobilien-Guide Schweiz 2026", access: "premium" },
+  "immobilienkaufpreismonitor": { title: "Immobilien-Monitor Schweiz 2025 | Premium Dashboard", access: "premium" },
+  "job-ampel-schweiz": { title: "Job-Ampel Schweiz", access: "free" },
+  "jobmarktanalyse": { title: "Arbeitsmarkt Schweiz – aktuelle Lage", access: "free" },
+  "jobportaleswiss": { title: "Job-Kompass Schweiz", access: "free" },
+  "kitakostenrechner": { title: "Kita Kostenrechner Schweiz", access: "free" },
+  "lagerraumguide": { title: "Lagerraum Guide - Dein Experten-Begleiter", access: "free" },
+  "mietpreisrechner": { title: "Mietpreis-Monitor Schweiz | Modern Edition", access: "free" },
+  "recruiteranfrage": { title: "LebenPlus | Recruiter Match Express", access: "premium" },
+  "selbststaendigkeitsguide": { title: "LebenPlus StartUp Guide 2026", access: "premium" },
+  "umzugsratgeber": { title: "LebenPlus Umzugs-Ratgeber & Logistik", access: "free" },
+  "versicherungsguide": { title: "leben+ versicherungsguide", access: "free" },
+  "wohnortwahlanalyse": { title: "SwissLife Compass | Ihr Wegweiser", access: "premium" },
+  "wohnungsfinder": { title: "LebenPlus Wohnungsfinder - Ihr Weg zum neuen Zuhause", access: "free" },
 };
 
 /** Liegt neben server.js im Container bzw. im Projektordner lokal. */
@@ -74,4 +85,9 @@ export function addToolChrome(html: string): string {
   const tag = `<script src="/lp/tool-theme.js"></script>`;
   if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, (m) => `${m}${tag}`);
   return tag + html;
+}
+
+/** Gratis-Tools brauchen nur das Login, alle anderen das Abo. */
+export function toolNeedsPremium(tool: string): boolean {
+  return TOOLS[tool]?.access !== "free";
 }

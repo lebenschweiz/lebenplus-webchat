@@ -1,5 +1,6 @@
 import { currentUser } from "@/lib/auth/session";
 import { isPremium } from "@/lib/billing";
+import { toolNeedsPremium } from "@/lib/tools";
 import { escapeHtml, mailEnabled, sendMail, type MailAttachment } from "@/lib/mail/send";
 
 export const runtime = "nodejs";
@@ -43,7 +44,8 @@ export async function GET() {
 export async function POST(request: Request) {
   const user = await currentUser();
   if (!user) return fail(401, "Bitte melde dich zuerst an.");
-  if (!(await isPremium(user))) return fail(403, "Dieser Service ist für Lebenplus-Mitglieder.");
+  // Gleiche Regel wie das Tool „Unterlagen prüfen lassen“ (access in src/lib/tools.ts).
+  if (toolNeedsPremium("bewerbungsenden") && !(await isPremium(user))) return fail(403, "Dieser Service ist für Lebenplus-Mitglieder mit Abo.");
   if (!mailEnabled()) {
     return fail(503, `Der Versand ist gerade nicht eingerichtet. Schick deine Unterlagen bitte per Mail an ${TEAM_INBOX}.`);
   }

@@ -171,7 +171,7 @@
     <main class="mn">
 
         <section class="hero anim">
-            <div class="badge">Update 2026</div>
+            <div class="badge" id="yBadge">Update 2026</div>
             <h1>Maximiere deine<br><span class="grad">Steuerersparnis.</span></h1>
         </section>
 
@@ -272,8 +272,8 @@
                     <h3><span class="dot" style="background:var(--blue)"></span>Säule 3a / 3b – Private Vorsorge</h3>
                     <p>Dein grösster Hebel für Steueroptimierung. Einzahlungen in die Säule 3a sind bis zum Maximalbetrag vollständig vom steuerbaren Einkommen abziehbar.</p>
                     <div class="facts">
-                        <div class="fact"><div class="fact-v bl">7'258</div><div class="fact-l">Max. 3a (Angest.)</div></div>
-                        <div class="fact"><div class="fact-v bl">36'288</div><div class="fact-l">Max. 3a (Selbst.)</div></div>
+                        <div class="fact"><div class="fact-v bl" id="fA">7'258</div><div class="fact-l">Max. 3a (Angest.)</div></div>
+                        <div class="fact"><div class="fact-v bl" id="fS">36'288</div><div class="fact-l">Max. 3a (Selbst.)</div></div>
                         <div class="fact"><div class="fact-v bl">~18–32%</div><div class="fact-l">Steuerersparnis</div></div>
                         <div class="fact"><div class="fact-v bl">5+</div><div class="fact-l">Konten empfohlen</div></div>
                     </div>
@@ -328,6 +328,10 @@
     (function(){
         var income=85000,amount=7258,MAX=7258,c3b=null;
         var $=function(s){return document.querySelector(s)};
+        // Höchstbeträge Säule 3a (Bundesrat, Medienmitteilung 02.10.2026): ab 1.1.2027 CHF 7'373 bzw. 36'864
+        var YEAR=new Date()>=new Date(2027,0,1)?2027:2026, LIM={2026:[7258,36288],2027:[7373,36864]}[YEAR];
+        MAX=amount=LIM[0];
+        (function(){var f=function(v){return new Intl.NumberFormat('de-CH').format(v)};$('#sl').max=MAX;$('#sl').value=MAX;$('#slV').textContent=f(MAX);$('#mxB').textContent='MAX: '+f(MAX)+'.-';$('#fA').textContent=f(LIM[0]);$('#fS').textContent=f(LIM[1]);$('#yBadge').textContent='Update '+YEAR;document.title='VorsorgeCH – Steuerersparnis '+YEAR})();
 
         function fmt(v){return new Intl.NumberFormat('de-CH').format(v)}
         function calc(){var r=.18;if(income>100000)r=.25;if(income>150000)r=.32;return Math.round(Math.min(amount,MAX)*r)}
@@ -363,8 +367,8 @@
 
         // TELEGRAM
         function tg(){
-            var txt="Hallo Lebenplus Team, ich würde gerne meine Vorsorge 2026 optimieren.";
-            try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt)}else{var ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0;left:-9999px';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta)}$('#toast').classList.add('show');setTimeout(function(){$('#toast').classList.remove('show')},2500)}catch(e){}
+            var txt="Hallo Lebenplus Team, ich würde gerne meine Vorsorge "+YEAR+" optimieren.";
+            try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).catch(function(){})}else{var ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0;left:-9999px';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta)}$('#toast').classList.add('show');setTimeout(function(){$('#toast').classList.remove('show')},2500)}catch(e){}
             setTimeout(function(){window.open('https://t.me/joehartLebenPlus','_blank')},600);
         }
         $('#hTg').addEventListener('click',tg);
