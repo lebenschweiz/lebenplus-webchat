@@ -1,0 +1,149 @@
+/* Lebenplus – Unterlagen prüfen lassen. Farben folgen der App-Darstellung
+   (data-lp-style / data-lp-theme setzt /lp/tool-theme.js). */
+:root {
+  --bg: #0c0b09; --surface: #1b1813; --surface2: #232019; --field: #120f0c;
+  --text: #f6efe0; --text2: #ddd3bf; --muted: #b5ab97; --faint: #8a8170;
+  --line: rgba(236, 214, 160, 0.14); --line2: rgba(236, 214, 160, 0.26);
+  --accent: #cba65c; --accent-text: #dcbc72; --soft: rgba(203, 166, 92, 0.14);
+  --on-accent: #1a1305; --grad: linear-gradient(135deg, #f0dca0, #cba65c 48%, #a97c34);
+  --hero: radial-gradient(120% 140% at 0% 0%, rgba(203, 166, 92, 0.22), transparent 60%), #15130f;
+  --display: "LP Bricolage", "LP Inter", ui-sans-serif, system-ui, sans-serif;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+html[data-lp-style="community"][data-lp-theme="light"] {
+  --bg: #f7efdf; --surface: #fffaf0; --surface2: #f1e6cf; --field: #fffdf8;
+  --text: #1a160f; --text2: #3a3326; --muted: #5f5646; --faint: #8a806e;
+  --line: rgba(138, 99, 38, 0.2); --line2: rgba(138, 99, 38, 0.34);
+  --accent: #b88d43; --accent-text: #8a6326; --soft: rgba(203, 166, 92, 0.18);
+  --hero: radial-gradient(120% 140% at 0% 0%, rgba(203, 166, 92, 0.3), transparent 60%), #fffaf0;
+  --shadow: 0 8px 24px rgba(90, 60, 10, 0.1);
+  color-scheme: light;
+}
+html[data-lp-style="klassisch"] {
+  --bg: #f8fafc; --surface: #ffffff; --surface2: #f1f5f9; --field: #ffffff;
+  --text: #0f172a; --text2: #1e293b; --muted: #475569; --faint: #94a3b8;
+  --line: #e2e8f0; --line2: #cbd5e1;
+  --accent: #2563eb; --accent-text: #1d4ed8; --soft: rgba(37, 99, 235, 0.1);
+  --on-accent: #ffffff; --grad: linear-gradient(135deg, #3b82f6, #2563eb);
+  --hero: linear-gradient(135deg, #eff6ff, #ffffff);
+  --display: "LP Inter", ui-sans-serif, system-ui, sans-serif;
+  --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  color-scheme: light;
+}
+html[data-lp-style="klassisch"][data-lp-theme="dark"] {
+  --bg: #070b14; --surface: #0f1626; --surface2: #162036; --field: #0b1220;
+  --text: #e7ecf5; --text2: #cdd5e3; --muted: #9aa6bb; --faint: #76829a;
+  --line: rgba(148, 163, 184, 0.2); --line2: rgba(148, 163, 184, 0.34);
+  --accent: #60a5fa; --accent-text: #93c5fd; --soft: rgba(96, 165, 250, 0.14);
+  --on-accent: #06101f; --grad: linear-gradient(135deg, #60a5fa, #3b82f6);
+  --hero: radial-gradient(120% 140% at 0% 0%, rgba(96, 165, 250, 0.18), transparent 60%), #0b1220;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 "LP Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { font-family: var(--display); letter-spacing: -0.01em; line-height: 1.2; margin: 0; }
+a { color: var(--accent-text); }
+.wrap { max-width: 680px; margin: 0 auto; padding: 28px 18px 96px; }
+
+.hero {
+  background: var(--hero); border: 1px solid var(--line); border-radius: 24px;
+  padding: 28px 24px; margin-bottom: 20px; box-shadow: var(--shadow);
+}
+.kicker { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); }
+.hero h1 { font-size: clamp(28px, 6vw, 38px); }
+.lead { color: var(--text2); margin: 12px 0 0; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+.step { background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; font-size: 13.5px; color: var(--text2); }
+.step b { display: block; color: var(--accent-text); font-family: var(--display); font-size: 15px; margin-bottom: 2px; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+  padding: 20px 20px 18px; box-shadow: var(--shadow);
+}
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field { margin: 0 0 14px; }
+.field label, .label { display: block; font-size: 14px; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+.field small { display: block; margin-top: 5px; color: var(--faint); font-size: 12.5px; }
+input[type="text"], input[type="email"], input[type="tel"], textarea {
+  width: 100%; font: inherit; font-size: 15px; color: var(--text); background: var(--field);
+  border: 1px solid var(--line2); border-radius: 12px; padding: 11px 12px;
+}
+textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--soft); }
+::placeholder { color: var(--faint); opacity: 1; }
+
+.drop {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 130px; padding: 18px; text-align: center; cursor: pointer;
+  border: 1.5px dashed var(--line2); border-radius: 16px; background: var(--field); color: var(--muted);
+  transition: border-color 0.15s, background 0.15s;
+}
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--soft); }
+.drop strong { color: var(--text); font-size: 15px; }
+.drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.files { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.files li {
+  display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 12px;
+  background: var(--surface2); border: 1px solid var(--line); border-radius: 12px; font-size: 14px;
+}
+.files .fname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.files .fsize { color: var(--faint); font-size: 12.5px; }
+.files button {
+  all: unset; cursor: pointer; width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center;
+  color: var(--muted); font-size: 18px; line-height: 1;
+}
+.files button:hover { background: var(--soft); color: var(--text); }
+.files button:focus-visible { outline: 2px solid var(--accent); }
+
+.check { display: flex; gap: 12px; align-items: flex-start; padding: 10px 2px; cursor: pointer; color: var(--text2); font-size: 14px; line-height: 1.5; }
+.check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tick {
+  flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 7px;
+  border: 1.5px solid var(--line2); background: var(--field); display: grid; place-items: center;
+}
+.check input:checked + .tick { background: var(--grad); border-color: transparent; }
+.check input:checked + .tick::after {
+  content: ""; width: 6px; height: 11px; border: solid var(--on-accent); border-width: 0 2.5px 2.5px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.check input:focus-visible + .tick { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn {
+  text-decoration: none;
+  width: 100%; margin-top: 10px; font: 700 15px/1 "LP Inter", system-ui, sans-serif; border: 0; cursor: pointer;
+  padding: 15px 18px; border-radius: 999px; background: var(--grad); color: var(--on-accent);
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+}
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn.ghost { width: auto; background: transparent; color: var(--text2); border: 1px solid var(--line2); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.spin { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.msg { margin: 12px 0 0; padding: 11px 14px; border-radius: 12px; font-size: 14.5px; }
+.msg.error { background: rgba(220, 38, 38, 0.12); border: 1px solid rgba(220, 38, 38, 0.35); color: var(--text); }
+.msg.info { background: var(--soft); border: 1px solid var(--line); color: var(--text2); }
+.fine { margin: 14px 0 0; font-size: 12.5px; color: var(--faint); text-align: center; }
+
+.done { text-align: center; padding: 34px 22px; }
+.done .ok {
+  width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--grad); color: var(--on-accent); font-size: 30px; font-weight: 800;
+}
+.done h2 { font-size: 26px; margin-bottom: 8px; }
+.done p { color: var(--text2); margin: 0 0 8px; }
+.done .actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+.done .actions .btn { width: auto; margin: 0; }
+
+@media (max-width: 560px) {
+  .row, .steps { grid-template-columns: 1fr; }
+}

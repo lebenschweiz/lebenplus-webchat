@@ -20,7 +20,7 @@ export const TOOLS: Record<string, { title: string; access: ToolAccess }> = {
   einwanderungscheckliste: { title: "Einwanderungs-Checkliste", access: "premium" },
   bewerbungstraining: { title: "Bewerbungstraining", access: "premium" },
   "autoguideswiss": { title: "SwissDrive Guide", access: "premium" },
-  "bewerbungsenden": { title: "LebenPlus | Dossier Upload Express", access: "premium" },
+  "bewerbungsenden": { title: "Unterlagen prüfen lassen", access: "premium" },
   "bewilligungsberatung": { title: "LebenPlus Consulting - Umzug & Steuern Schweiz", access: "premium" },
   "bruttonettorechner": { title: "Brutto-Netto Rechner Schweiz 2026 | Premium", access: "premium" },
   "budget-rechner": { title: "LebenPlus: Interaktiver Budget-Simulator", access: "premium" },

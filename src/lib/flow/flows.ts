@@ -119,6 +119,9 @@ const DEFAULT_FALLBACK_NODE = "web-default-fallback";
 const CONSULTING_CONDITION = "4c706fdd-2b30-4609-9bf6-34434f912834";
 const PAYWALL_NODE = "b57fc36b-301c-45c6-bc4c-709ce7c67bf7";
 
+/** "Unterlagen prüfen": Hinweis aufs Hochladen statt nur Mailadresse. */
+const DOSSIER_CHECK_NODE = "7ee66d37-e65a-450a-8958-115ca32eaa6e";
+
 const TO_MAIN_MENU: Button = { label: "Zum Hauptmenü", goto: MAIN_MENU };
 
 /**
@@ -249,6 +252,18 @@ function fixNode(flowId: string, node: Node): Node {
       text: node.text
         .replace(/hier ist der Link:\n🔗 Kautionsversicherung jetzt prüfen/, "klick unten 👇")
         .replace(/\n\noder hier:/, ""),
+    };
+  }
+  if (node.id === DOSSIER_CHECK_NODE && node.type === "message") {
+    // Statt nur der Mailadresse: Lebenslauf direkt in der App hochladen und senden.
+    node = {
+      ...node,
+      text: node.text.replace(
+        /\n\nFalls du Fragen hast,[\s\S]*$/,
+        "\n\nÜber „Lebenslauf senden“ lädst du deine Unterlagen direkt hier hoch, sie gehen per Mail an unser Team. " +
+          "Falls du Fragen hast, schreib an lebenschweizconsulting@gmail.com.",
+      ),
+      buttons: node.buttons?.map((b) => (b.label === "Unterlagen senden" ? { ...b, label: "Lebenslauf senden" } : b)),
     };
   }
   if (node.type === "message" && node.text === "Hier sehr ihr die Jobmarktanalyse") {
