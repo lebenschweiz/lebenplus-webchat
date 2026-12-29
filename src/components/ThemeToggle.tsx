@@ -2,7 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Palette } from "./icons";
-import { DEFAULT_STYLE, DEFAULT_THEME, STYLE_KEY, THEME_KEY, type StyleChoice, type ThemeChoice } from "@/lib/theme";
+import {
+  BG_KEY,
+  DEFAULT_BG,
+  DEFAULT_STYLE,
+  DEFAULT_THEME,
+  STYLE_KEY,
+  THEME_KEY,
+  type BgChoice,
+  type StyleChoice,
+  type ThemeChoice,
+} from "@/lib/theme";
 
 const STYLES: { value: StyleChoice; label: string }[] = [
   { value: "community", label: "Community" },
@@ -12,6 +22,10 @@ const MODES: { value: ThemeChoice; label: string }[] = [
   { value: "light", label: "Hell" },
   { value: "dark", label: "Dunkel" },
   { value: "auto", label: "Automatisch" },
+];
+const BACKGROUNDS: { value: BgChoice; label: string }[] = [
+  { value: "foto", label: "Foto" },
+  { value: "ohne", label: "Ohne Bild" },
 ];
 
 declare global {
@@ -29,11 +43,12 @@ function store(key: string, value: string | null) {
   }
 }
 
-/** Knopf "Darstellung": Design (Community/Klassisch) und Modus (Hell/Dunkel/Automatisch). */
+/** Knopf "Darstellung": Design (Community/Klassisch), Modus (Hell/Dunkel/Automatisch) und Hintergrund (Foto/ohne). */
 export default function ThemeToggle({ className = "relative" }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const [style, setStyle] = useState<StyleChoice>(DEFAULT_STYLE);
   const [mode, setMode] = useState<ThemeChoice>(DEFAULT_THEME[DEFAULT_STYLE]);
+  const [bg, setBg] = useState<BgChoice>(DEFAULT_BG);
   const ref = useRef<HTMLDivElement>(null);
 
   // Erst nach dem Laden bekannt (localStorage); das Skript im <head> hat es schon ans <html> geschrieben.
@@ -42,6 +57,7 @@ export default function ThemeToggle({ className = "relative" }: { className?: st
     /* eslint-disable react-hooks/set-state-in-effect -- einmaliges Übernehmen aus dem DOM */
     if (d.style === "community" || d.style === "klassisch") setStyle(d.style);
     if (d.themeChoice === "auto" || d.themeChoice === "light" || d.themeChoice === "dark") setMode(d.themeChoice);
+    if (d.bg === "foto" || d.bg === "ohne") setBg(d.bg);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
@@ -75,6 +91,12 @@ export default function ThemeToggle({ className = "relative" }: { className?: st
     window.__lpApplyTheme?.();
   }
 
+  function chooseBg(next: BgChoice) {
+    store(BG_KEY, next === DEFAULT_BG ? null : next);
+    setBg(next);
+    window.__lpApplyTheme?.();
+  }
+
   return (
     <div ref={ref} className={className}>
       <button
@@ -95,6 +117,7 @@ export default function ThemeToggle({ className = "relative" }: { className?: st
         >
           <Group label="Design" options={STYLES} value={style} onChange={chooseStyle} />
           <Group label="Modus" options={MODES} value={mode} onChange={chooseMode} />
+          <Group label="Hintergrund" options={BACKGROUNDS} value={bg} onChange={chooseBg} />
         </div>
       )}
     </div>

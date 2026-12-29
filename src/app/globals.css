@@ -322,6 +322,10 @@ body {
   --lp-veil-top: color-mix(in srgb, var(--bg) 62%, transparent);
   --lp-veil-bottom: color-mix(in srgb, var(--bg) 86%, transparent);
 }
+/* Darstellung "Ohne Bild": schlichter Hintergrund wie vorher. */
+:root[data-bg="ohne"] .lp-photo::before {
+  display: none;
+}
 .lp-photo-see {
   --lp-photo-wide: url("/bilder/schweiz/vierwaldstaettersee.webp");
   --lp-photo-tall: url("/bilder/schweiz/brienzersee.webp");
