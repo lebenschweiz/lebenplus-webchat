@@ -8,6 +8,7 @@ import path from "node:path";
  */
 export const TOOLS: Record<string, { title: string }> = {
   einwanderungscheckliste: { title: "Einwanderungs-Checkliste" },
+  bewerbungstraining: { title: "Bewerbungstraining" },
   "autoguideswiss": { title: "SwissDrive Guide" },
   "bewerbungsenden": { title: "LebenPlus | Dossier Upload Express" },
   "bewilligungsberatung": { title: "LebenPlus Consulting - Umzug & Steuern Schweiz" },

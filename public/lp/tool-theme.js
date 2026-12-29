@@ -37,7 +37,10 @@
 
   var community = style === "community";
   var dark = theme === "dark";
-  var active = community || dark; // Klassisch + Hell = Original
+  // Seiten mit <html data-lp-native> bringen ihr Lebenplus-Design selbst mit
+  // (CSS über data-lp-style/data-lp-theme): dann nur Leiste und Logo, kein Umfärben.
+  var native = d.hasAttribute("data-lp-native");
+  var active = !native && (community || dark); // Klassisch + Hell = Original
   d.setAttribute("data-lp-style", style);
   d.setAttribute("data-lp-theme", theme);
 
