@@ -71,7 +71,7 @@ Umgebungsvariablen (alle optional, unter **Variables** setzen, nie ins Repo):
 | Variable | Wann |
 |---|---|
 | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` | erst wenn Stripe scharfgeschaltet wird. Ohne ist Premium online nur für `PREMIUM_EMAILS` frei (der `@test.*`-Simulationsmodus gilt nur lokal) |
-| `APP_URL` | öffentliche Adresse, z. B. `https://lebenplus.up.railway.app`. Auf Railway optional (dann gilt die erzeugte Domain), bei eigener Domain setzen |
+| `APP_URL` | öffentliche Adresse, live `https://app.lebenplus-community.ch` (eigene Domain, DNS bei Hostpoint). Auf Railway sonst optional (dann gilt die erzeugte Domain). Bei Google-Login muss `<APP_URL>/api/auth/google/callback` als Weiterleitungs-URI eingetragen sein |
 | `RESEND_API_KEY`, `MAIL_FROM` | nur als Ersatz, falls Brevo wegfällt: Versand über [Resend](https://resend.com), Absender-Domain dort bestätigen |
 | `BREVO_API_KEY` | für alle Mails: Login-Links und „Unterlagen prüfen lassen“ (Lebenslauf per Mail mit Anhang ans Team, `/tools/bewerbungsenden`). Versand über die HTTP-API von [Brevo](https://www.brevo.com), Absender `team@lebenplus-community.ch` (Domain dort authentifiziert). SMTP geht auf Railway Hobby nicht |
 | `UNTERLAGEN_TO`, `MAIL_SENDER` | optional: Empfänger der Unterlagen (Standard `lebenschweizconsulting@gmail.com`) und Absender (`Name <adresse>`) |
@@ -259,7 +259,7 @@ für iOS ein Mac mit Xcode.
 
 ```bash
 # Adresse der online gestellten Webapp in die App eintragen und Projekte aktualisieren
-LEBENPLUS_URL=https://deine-domain.ch npm run app:sync
+npm run app:sync   # lädt https://app.lebenplus-community.ch
 
 npm run app:android   # öffnet Android Studio -> Run
 npm run app:ios       # öffnet Xcode -> Run (nur auf dem Mac)

@@ -5,13 +5,12 @@ import type { CapacitorConfig } from "@capacitor/cli";
  *
  * Die App laedt die online gestellte Webapp (Chat, Gruppen, Login, Premium
  * laufen weiter auf dem Server). Deshalb muss beim Synchronisieren die
- * oeffentliche Adresse gesetzt sein:
+ * oeffentliche Adresse stimmen. Standard ist https://app.lebenplus-community.ch,
+ * fuer Tests laesst sie sich ueberschreiben:
  *
- *   LEBENPLUS_URL=https://lebenplus.example.ch npm run app:sync
- *
- * Ohne Adresse zeigt die App nur die Offline-Seite aus mobile/www.
+ *   LEBENPLUS_URL=http://192.168.178.35:3000 npm run app:sync
  */
-const serverUrl = process.env.LEBENPLUS_URL?.replace(/\/+$/, "");
+const serverUrl = (process.env.LEBENPLUS_URL || "https://app.lebenplus-community.ch").replace(/\/+$/, "");
 
 const config: CapacitorConfig = {
   appId: "ch.lebenplus.app",
