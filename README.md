@@ -73,6 +73,8 @@ Umgebungsvariablen (alle optional, unter **Variables** setzen, nie ins Repo):
 | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` | erst wenn Stripe scharfgeschaltet wird. Ohne ist Premium online nur für `PREMIUM_EMAILS` frei (der `@test.*`-Simulationsmodus gilt nur lokal) |
 | `APP_URL` | öffentliche Adresse, z. B. `https://lebenplus.up.railway.app`. Auf Railway optional (dann gilt die erzeugte Domain), bei eigener Domain setzen |
 | `RESEND_API_KEY`, `MAIL_FROM` | für den Versand der Login-Mails über [Resend](https://resend.com); Absender-Domain dort bestätigen |
+| `BREVO_API_KEY` | für „Unterlagen prüfen lassen“ (Lebenslauf per Mail mit Anhang ans Team, `/tools/bewerbungsenden`). Versand über die HTTP-API von [Brevo](https://www.brevo.com), Absender `team@lebenplus-community.ch` (Domain dort authentifiziert). SMTP geht auf Railway Hobby nicht |
+| `UNTERLAGEN_TO`, `MAIL_SENDER` | optional: Empfänger der Unterlagen (Standard `lebenschweizconsulting@gmail.com`) und Absender (`Name <adresse>`) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | für „Mit Google anmelden“, ohne fehlt der Button |
 | `PREMIUM_EMAILS` | kommagetrennte Adressen, die ohne Abo freigeschaltet sind (Team, Sonderfälle) |
 | `ADMIN_EMAILS` | kommagetrennte Adressen, die in den Chatgruppen fremde Nachrichten löschen dürfen |
