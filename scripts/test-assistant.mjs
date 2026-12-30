@@ -105,4 +105,20 @@ test("Reservation, settlement, cooldown, daily and monthly limits, and global bu
   assert.ok("id" in reserve("member", 2000, new Date("2027-01-01T10:00:00Z")));
 });
 
+test("Canonical and Railway origins work; cross-origin browser requests are blocked", async () => {
+  const { validAssistantOrigin } = await import("../src/lib/assistant/origin.ts");
+  const canonical = "https://app.example.ch";
+  const endpoint = "http://internal:3000/api/assistent";
+  const request = (origin, site, host) => new Request(endpoint, {headers:{origin, ...(site ? {"sec-fetch-site":site}:{}), ...(host?{host}:{})}});
+  process.env.RAILWAY_PUBLIC_DOMAIN = "project.up.railway.app";
+  assert.ok(validAssistantOrigin(request(canonical, "same-origin"), canonical));
+  assert.ok(validAssistantOrigin(request("https://project.up.railway.app", null), canonical));
+  assert.ok(validAssistantOrigin(request("https://other.example.ch", "same-origin"), canonical));
+  assert.ok(validAssistantOrigin(request("https://other.example.ch", null, "other.example.ch"), canonical));
+  assert.equal(validAssistantOrigin(request("https://evil.example", "cross-site"), canonical), false);
+  assert.equal(validAssistantOrigin(request("https://sibling.example.ch", "same-site"), canonical), false);
+  assert.equal(validAssistantOrigin(request("https://evil.example", null), canonical), false);
+  delete process.env.RAILWAY_PUBLIC_DOMAIN;
+});
+
 test.after(() => {db.close(); rmSync(dir, {recursive:true, force:true});});
