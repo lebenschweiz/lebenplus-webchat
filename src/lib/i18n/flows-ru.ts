@@ -1,6 +1,10 @@
 // Russische Übersetzung der Chat-Texte (Flows), Schlüssel = deutscher Originaltext.
 // Fehlt ein Text (z. B. nach einer Änderung im Prozessboard), bleibt er deutsch.
+import { DOSSIER_UPLOAD_LABEL, DOSSIER_UPLOAD_TEXT } from "../flow/dossier";
+
 export const FLOW_TEXTS_RU: Record<string, string> = {
+  [DOSSIER_UPLOAD_LABEL]: "Загрузить и отправить документы",
+  [DOSSIER_UPLOAD_TEXT]: "Когда твои документы для трудоустройства готовы, команда LebenPlus может проверить их для тебя.\n\n📎 Нажми «Загрузить и отправить документы», выбери резюме и дополнительные документы (PDF, DOC или DOCX) и подтверди отправку прямо в приложении. Писать отдельное письмо не нужно.\n\nМы проверяем документы с соблюдением GDPR и удаляем их после проверки. Ты получишь обратную связь по электронной почте.",
   "Dein Abo ist aktiv ✅ Du hast Zugriff auf alle Inhalte.": "Твоя подписка активна ✅ У тебя есть доступ ко всем материалам.",
   "Zum Hauptmenü": "В главное меню",
   "Dieser Bereich ist für Lebenplus-Mitglieder.\nMelde dich an und schließ dein Abo ab — oder verlängere es, falls es ausgelaufen ist.\nDanach kannst du hier direkt nochmal prüfen.": "Этот раздел для участников Lebenplus.\nВойди и оформи подписку — или продли её, если она закончилась.\nПосле этого можешь сразу проверить ещё раз здесь.",

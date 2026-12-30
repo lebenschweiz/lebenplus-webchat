@@ -1,5 +1,6 @@
 import type { Button, Flow, Node } from "./types";
 import { generatedFlows } from "./flows.generated";
+import { DOSSIER_UPLOAD_LABEL, DOSSIER_UPLOAD_TEXT, DOSSIER_UPLOAD_URL, isDossierUploadUrl } from "./dossier";
 
 /**
  * Die Flows stammen 1:1 aus der ManyChat-Automation und werden von
@@ -119,8 +120,11 @@ const DEFAULT_FALLBACK_NODE = "web-default-fallback";
 const CONSULTING_CONDITION = "4c706fdd-2b30-4609-9bf6-34434f912834";
 const PAYWALL_NODE = "b57fc36b-301c-45c6-bc4c-709ce7c67bf7";
 
-/** "Unterlagen prüfen": Hinweis aufs Hochladen statt nur Mailadresse. */
-const DOSSIER_CHECK_NODE = "7ee66d37-e65a-450a-8958-115ca32eaa6e";
+/** Beide „Unterlagen prüfen“-Schritte führen zum geschützten Datei-Upload. */
+const DOSSIER_CHECK_NODES = new Set([
+  "a46afb4c-2995-4956-ae9c-f2b54d1add66",
+  "7ee66d37-e65a-450a-8958-115ca32eaa6e",
+]);
 
 /**
  * "Anleitung" im Hauptmenü: Das Telegram-Anleitungsvideo gibt es nicht mehr.
@@ -303,16 +307,14 @@ function fixNode(flowId: string, node: Node): Node {
       buttons: i < 0 ? buttons : [...buttons.slice(0, i + 1), ...INSURANCE_WA, ...buttons.slice(i + 1)],
     };
   }
-  if (node.id === DOSSIER_CHECK_NODE && node.type === "message") {
-    // Statt nur der Mailadresse: Lebenslauf direkt in der App hochladen und senden.
+  if (DOSSIER_CHECK_NODES.has(node.id) && node.type === "message") {
+    // Klare Aktion zum vorhandenen PDF/Word-Upload in der App, kein manuelles Mailen.
     node = {
       ...node,
-      text: node.text.replace(
-        /\n\nFalls du Fragen hast,[\s\S]*$/,
-        "\n\nÜber „Lebenslauf senden“ lädst du deine Unterlagen direkt hier hoch, sie gehen per Mail an unser Team. " +
-          "Falls du Fragen hast, schreib an lebenschweizconsulting@gmail.com.",
-      ),
-      buttons: node.buttons?.map((b) => (b.label === "Unterlagen senden" ? { ...b, label: "Lebenslauf senden" } : b)),
+      text: DOSSIER_UPLOAD_TEXT,
+      buttons: node.buttons?.map((b) => isDossierUploadUrl(b.url) || b.label === "Unterlagen senden"
+        ? { ...b, label: DOSSIER_UPLOAD_LABEL, url: DOSSIER_UPLOAD_URL }
+        : b),
     };
   }
   if (node.id === GUIDE_NODE && node.type === "message") {

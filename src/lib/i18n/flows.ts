@@ -1,4 +1,5 @@
 import type { Button, Flow, Node, OutMessage } from "../flow/types";
+import { DOSSIER_UPLOAD_LABEL, DOSSIER_UPLOAD_TEXT, DOSSIER_UPLOAD_URL, isDossierUploadUrl, isLegacyDossierText } from "../flow/dossier";
 import type { Lang } from "./lang";
 import { FLOW_TEXTS_EN } from "./flows-en";
 import { FLOW_TEXTS_RU } from "./flows-ru";
@@ -69,7 +70,16 @@ export function translateMessages(messages: OutMessage[], lang: Lang): OutMessag
   return messages.map((m) => {
     if (m.role === "system") return m;
     if (m.kind === "choices") {
-      return { ...m, text: tr(m.text), buttons: m.buttons.map((b) => ({ ...b, label: tr(b.label) })) };
+      // Bestehende Dossier-Nachrichten (z. B. nach einem Deployment oder Sprachwechsel)
+      // zeigen die neue Upload-Aktion ebenfalls; Reihenfolge und andere Buttons bleiben gleich.
+      const legacyDossier = m.buttons.some((b) => isDossierUploadUrl(b.url)) && isLegacyDossierText(backToGerman(m.text));
+      return {
+        ...m,
+        text: legacyDossier ? flowText(lang, DOSSIER_UPLOAD_TEXT) : tr(m.text),
+        buttons: m.buttons.map((b) => legacyDossier && isDossierUploadUrl(b.url)
+          ? { ...b, label: flowText(lang, DOSSIER_UPLOAD_LABEL), url: DOSSIER_UPLOAD_URL }
+          : { ...b, label: tr(b.label) }),
+      };
     }
     return { ...m, text: tr(m.text) };
   });

@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { OutMessage } from "@/lib/flow/types";
+import { DOSSIER_UPLOAD_URL, isDossierUploadUrl } from "@/lib/flow/dossier";
 import RichText from "./RichText";
-import { ArrowDown, ArrowLeft, Close, ExternalLink, Home, Refresh, Send, Trash, User, Users } from "./icons";
+import { ArrowDown, ArrowLeft, Close, ExternalLink, Home, Paperclip, Refresh, Send, Trash, User, Users } from "./icons";
 import { BrandMark, Wordmark } from "./Brand";
 import ThemeToggle from "./ThemeToggle";
 import { useT } from "./LangProvider";
@@ -401,6 +402,7 @@ function Bubble({
   const isUser = message.role === "user";
   const text = "text" in message ? message.text : "";
   const image = "image" in message ? message.image : undefined;
+  const upload = message.kind === "choices" ? message.buttons.find((button) => isDossierUploadUrl(button.url)) : undefined;
 
   return (
     <div
@@ -436,6 +438,15 @@ function Bubble({
           </button>
         )}
         {text && <RichText text={text} inverted={isUser} />}
+        {upload && (
+          <a
+            href={DOSSIER_UPLOAD_URL}
+            className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent px-3 py-3 text-center text-sm font-semibold text-accent-fg transition hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <Paperclip />
+            {upload.label}
+          </a>
+        )}
       </div>
     </div>
   );
@@ -528,6 +539,9 @@ function Composer({
         {choices && (
           <div className="flex flex-wrap gap-2 pt-3">
             {choices.buttons.map((button, index) => {
+              // Die Datei-Aktion steht direkt unter der zugehörigen Chat-Nachricht.
+              // Andere Buttons behalten ihren ursprünglichen Index für die Engine.
+              if (isDossierUploadUrl(button.url)) return null;
               const shared = [
                 "animate-pop inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13.5px] font-medium transition",
                 busy ? "pointer-events-none opacity-50" : "",

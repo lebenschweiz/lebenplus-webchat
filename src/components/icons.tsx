@@ -71,6 +71,14 @@ export function Send() {
   );
 }
 
+export function Paperclip() {
+  return (
+    <svg {...base} width={18} height={18}>
+      <path d="m21 11-8.7 8.7a5 5 0 0 1-7.1-7.1l9.4-9.4a3.5 3.5 0 0 1 4.9 4.9l-9.1 9.1a2 2 0 0 1-2.8-2.8l8.4-8.4" />
+    </svg>
+  );
+}
+
 export function ExternalLink() {
   return (
     <svg {...base} width={13} height={13} strokeWidth={2}>

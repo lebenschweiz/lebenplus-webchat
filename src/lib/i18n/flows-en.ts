@@ -1,6 +1,10 @@
 // Englische Übersetzung der Chat-Texte (Flows), Schlüssel = deutscher Originaltext.
 // Fehlt ein Text (z. B. nach einer Änderung im Prozessboard), bleibt er deutsch.
+import { DOSSIER_UPLOAD_LABEL, DOSSIER_UPLOAD_TEXT } from "../flow/dossier";
+
 export const FLOW_TEXTS_EN: Record<string, string> = {
+  [DOSSIER_UPLOAD_LABEL]: "Upload & send documents",
+  [DOSSIER_UPLOAD_TEXT]: "Once your application documents are ready, the LebenPlus team can review them for you.\n\n📎 Tap “Upload & send documents”, select your CV and additional documents (PDF, DOC or DOCX), then confirm the submission directly in the app. You don’t have to write an email yourself.\n\nWe review your documents in accordance with GDPR and delete them after the review. You’ll receive feedback by email.",
   "Dein Abo ist aktiv ✅ Du hast Zugriff auf alle Inhalte.": "Your subscription is active ✅ You have access to all content.",
   "Zum Hauptmenü": "To main menu",
   "Dieser Bereich ist für Lebenplus-Mitglieder.\nMelde dich an und schließ dein Abo ab — oder verlängere es, falls es ausgelaufen ist.\nDanach kannst du hier direkt nochmal prüfen.": "This area is for Lebenplus members.\nLog in and take out a subscription — or renew it if it has expired.\nThen you can check again right here.",
