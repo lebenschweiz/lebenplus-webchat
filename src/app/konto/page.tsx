@@ -99,9 +99,10 @@ export default async function AccountPage({ searchParams }: PageProps<"/konto">)
       )}
 
       {isModerator(user) && (
-        <Link href="/admin/flows" className={`${secondaryButton} mt-3`}>
-          Prozessboard (Chat-Flows bearbeiten)
-        </Link>
+        <>
+          <Link href="/admin/analytics" className={`${secondaryButton} mt-3`}>Analytics · Leads &amp; Lebensläufe</Link>
+          <Link href="/admin/flows" className={`${secondaryButton} mt-3`}>Prozessboard (Chat-Flows bearbeiten)</Link>
+        </>
       )}
 
       <form action="/api/auth/logout" method="post" className="mt-8 border-t border-line pt-5 text-center">

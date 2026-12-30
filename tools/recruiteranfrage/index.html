@@ -8,7 +8,6 @@
     <link rel="stylesheet" href="/lp/lp-tool.css">
     <link rel="stylesheet" href="recruiter.css">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
     <script src="https://unpkg.com/@babel/standalone@8.1.9/babel.min.js"></script>
@@ -34,28 +33,6 @@
         };
         const Icon = ({ name, className = '', size = 20 }) => <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[name]}</svg>;
 
-        const EMAILJS_CONFIG = {
-            SERVICE_ID: "service_9f6wp97",
-            TEMPLATE_ID: "template_u5grmqf",
-            PUBLIC_KEY: "6Ra4TSz45CcgUI88j"
-        };
-
-        // ============================================================
-        // FIX: EmailJS Free-Tier erlaubt Anhänge nur bis 50KB.
-        // Lösung: Wir senden die Datei als Base64-String im "message"-Feld
-        // falls sie zu gross für den nativen Attachment-Weg ist.
-        // Alternativ: Upgrade auf EmailJS Paid Plan für echte Anhänge bis 5MB.
-        // ============================================================
-
-        const fileToBase64 = (file) => {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
-        };
-
         const App = () => {
             const form = useRef();
             const [name, setName] = useState("");
@@ -71,7 +48,6 @@
             const [showModal, setShowModal] = useState(null);
             const [showSuccess, setShowSuccess] = useState(false);
             const [isSending, setIsSending] = useState(false);
-            const [sendMethod, setSendMethod] = useState("direct");
             const [debugLogs, setDebugLogs] = useState([]);
             const [showDebug, setShowDebug] = useState(false);
 
@@ -85,12 +61,6 @@
                     window.Telegram.WebApp.ready();
                     window.Telegram.WebApp.expand();
                 }
-                if (EMAILJS_CONFIG.PUBLIC_KEY && window.emailjs) {
-                    window.emailjs.init(EMAILJS_CONFIG.PUBLIC_KEY);
-                    addLog("EmailJS initialisiert.");
-                } else {
-                    addLog("WARNUNG: EmailJS nicht geladen oder Public Key fehlt.");
-                }
             }, []);
 
             const isContactGiven = emailAddr.trim().length > 0 || phone.trim().length > 0;
@@ -99,7 +69,7 @@
             const handleFileChange = (e) => {
                 if (e.target.files && e.target.files[0]) {
                     const selectedFile = e.target.files[0];
-                    addLog(`Datei ausgewählt: ${selectedFile.name} (${(selectedFile.size / 1024).toFixed(1)} KB, Typ: ${selectedFile.type})`);
+                    addLog("Datei ausgewählt.");
 
                     if (selectedFile.size > 5 * 1024 * 1024) {
                         alert("Die Datei ist zu groß (Max. 5MB).");
@@ -121,53 +91,26 @@
 
             const handleMatchRequest = async (e) => {
                 e.preventDefault();
-                if (!isReady || isSending) return;
+                if (!isReady || isSending || showSuccess) return;
 
                 setIsSending(true);
                 addLog("Sende Anfrage...");
 
-                const subjectFallback = `Recruiter Match: ${profession} (${name})`;
-                const bodyTextFallback = `Hallo LebenPlus Team,\n\nich (${name}) suche Unterstützung durch einen spezialisierten Recruiter.\n\nMein Profil:\n- Name: ${name}\n- Berufsfeld: ${profession}\n- Erfahrung: ${experience}\n- Abschluss: ${degree}\n\nKontakt:\n- E-Mail: ${emailAddr || 'Nicht angegeben'}\n- Telefon: ${phone || 'Nicht angegeben'}\n\n${file ? '[Lebenslauf war angehängt – siehe unten oder Anhang]' : '[Kein Lebenslauf]'}`;
-
-                if (!EMAILJS_CONFIG.SERVICE_ID || !EMAILJS_CONFIG.TEMPLATE_ID || !EMAILJS_CONFIG.PUBLIC_KEY || !window.emailjs) {
-                    addLog("EmailJS nicht konfiguriert – Fallback auf mailto.");
-                    window.location.href = `mailto:lebenschweizconsulting@gmail.com?subject=${encodeURIComponent(subjectFallback)}&body=${encodeURIComponent(bodyTextFallback)}`;
-                    setSendMethod("mailto");
-                    setShowSuccess(true);
-                    setIsSending(false);
-                    return;
-                }
-
                 try {
-                    // Immer sendForm() verwenden, damit der Anhang (name="lebenslauf") nativ mitgesendet wird
-                    addLog(`Sende via sendForm()${file ? ` mit Anhang (${(file.size/1024).toFixed(1)} KB)` : ' ohne Anhang'}...`);
-
-                    const result = await window.emailjs.sendForm(
-                        EMAILJS_CONFIG.SERVICE_ID,
-                        EMAILJS_CONFIG.TEMPLATE_ID,
-                        form.current,
-                        EMAILJS_CONFIG.PUBLIC_KEY
-                    );
-                    addLog(`sendForm() Erfolg: Status ${result.status}, Text: ${result.text}`);
-
-                    setSendMethod("direct");
-                    alert("Ihre Anfrage wurde erfolgreich gesendet! Wir melden uns zeitnah.");
-                } catch (error) {
-                    addLog(`FEHLER: ${JSON.stringify(error)}`);
-                    console.error("EmailJS Fehler:", error);
-                    alert("Es gab einen Fehler beim Senden (Hinweis: Im Free-Plan von EmailJS darf die Datei max. 500 KB groß sein). Bitte versuchen Sie es später erneut.");
+                    const payload = new FormData();
+                    payload.set("name",name); payload.set("email",emailAddr); payload.set("phone",phone);
+                    payload.set("profession",profession); payload.set("experience",experience); payload.set("degree",degree);
+                    if(consents.agb) payload.set("agb","on");
+                    if(consents.partner) payload.set("partner","on");
+                    if(file) payload.set("lebenslauf",file);
+                    const response=await fetch("/api/recruiteranfrage",{method:"POST",body:payload});
+                    const result=await response.json().catch(()=>({}));
+                    if(!response.ok||result.ok!==true) throw new Error(result.error||"Versand fehlgeschlagen.");
+                    setShowSuccess(true);
+                } catch(error) {
+                    alert(error.message||"Die Anfrage konnte nicht versendet werden. Bitte versuchen Sie es später erneut.");
                 } finally {
                     setIsSending(false);
-                }
-            };
-
-            const handleCloseApp = () => {
-                if (window.Telegram && window.Telegram.WebApp) {
-                    window.Telegram.WebApp.close();
-                } else {
-                    document.open();
-                    document.write('<html><body style="background:#0A0A0B;color:white;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center"><div><h2>✅ Anfrage gesendet</h2><p style="color:#888;margin-top:8px">Sie können diesen Tab jetzt schließen.</p></div></body></html>');
-                    document.close();
                 }
             };
 
@@ -207,7 +150,7 @@
                             <section className="card recruiter-card">
                                 <header className="section-head"><span className="section-icon"><Icon name="file"/></span><div><p className="kicker">03 · Dokumente</p><h2>Lebenslauf / CV <span className="optional">Optional</span></h2></div></header>
                                 <p className="sub">Mit Ihrem Lebenslauf können Recruiter Ihr Profil besser einschätzen.</p>
-                                {/* File input remains mounted for EmailJS sendForm(). */}
+                                {/* File input remains mounted for direct upload. */}
                                 <input type="file" name="lebenslauf" id="cv_upload" accept=".pdf,.doc,.docx" onChange={handleFileChange} className="visually-hidden file-input" />
                                 {!file ? (
                                     <button type="button" className="file-dropzone" onClick={() => document.getElementById('cv_upload').click()}>
@@ -227,11 +170,11 @@
                                     <input type="checkbox" checked={consents.partner} onChange={(e) => setConsents({...consents, partner: e.target.checked})} />
                                     <span>Ich stimme ausdrücklich zu, dass meine Anfrage, mein Profil <strong>und mein hochgeladener Lebenslauf</strong> an geeignete Personalvermittler (Partner von LebenPlus) weitergeleitet werden dürfen.</span>
                                 </label>
-                                <button type="submit" disabled={!isReady || isSending} className="btn send-btn">
+                                <button type="submit" disabled={!isReady || isSending || showSuccess} className="btn send-btn">
                                     <Icon name={isSending ? 'spinner' : isReady ? 'mail' : 'lock'} className={isSending ? 'spinner' : ''} size={19}/>
-                                    {isSending ? 'Sende Anfrage...' : isReady ? 'Kostenlos Anfrage senden' : 'Bitte alle Felder ausfüllen'}
+                                    {showSuccess ? 'Anfrage gesendet' : isSending ? 'Sende Anfrage...' : isReady ? 'Kostenlos Anfrage senden' : 'Bitte alle Felder ausfüllen'}
                                 </button>
-                                <p className="helper send-hint">Anfrage wird direkt und sicher gesendet.</p>
+                                {showSuccess ? <p role="status" className="note aside-note">Ihre Anfrage wurde erfolgreich übermittelt. Das LebenPlus-Team meldet sich bei Ihnen.</p> : <p className="helper send-hint">Anfrage wird direkt und sicher gesendet.</p>}
                             </section>
                         </form>
                         <aside className="recruiter-aside" aria-label="Informationen zur Anfrage">

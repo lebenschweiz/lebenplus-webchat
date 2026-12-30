@@ -1,3 +1,4 @@
+import { recordCv, trackingStarted } from "@/lib/analytics/store";
 import { currentUser } from "@/lib/auth/session";
 import { isPremium } from "@/lib/billing";
 import { toolNeedsPremium } from "@/lib/tools";
@@ -42,6 +43,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  try { trackingStarted(); } catch { console.warn("Analytics: tracking start unavailable"); }
   const user = await currentUser();
   if (!user) return fail(401, "Bitte melde dich zuerst an.");
   // Gleiche Regel wie das Tool „Unterlagen prüfen lassen“ (access in src/lib/tools.ts).
@@ -127,6 +129,8 @@ export async function POST(request: Request) {
     console.error("Unterlagen-Versand fehlgeschlagen:", error);
     return fail(502, `Der Versand hat leider nicht geklappt. Bitte versuch es nochmal oder schick die Unterlagen an ${TEAM_INBOX}.`);
   }
+
+  recordCv("app");
 
   // Bestätigung ans Konto (ohne Anhang, nie an eine frei eingetippte Adresse).
   // Scheitert sie, ist die Sendung trotzdem angekommen.

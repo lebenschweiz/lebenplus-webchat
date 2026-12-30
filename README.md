@@ -317,3 +317,36 @@ Tag, 60 pro Monat, acht Sekunden Abstand pro Mitglied. Nur Nutzungszähler,
 keine Nachrichten in der Tabelle `assistant_usage`. Separate OpenAI-Projekt-
 Budgetwarnungen einrichten. Das appseitige Limit ist kein hartes Limit für
 andere API-Nutzung, geänderte Anbieterpreise, Steuern oder Wechselkurse.
+
+## Internes Analytics-Dashboard
+
+Unter `/admin/analytics` (Konto → Analytics) erhalten ausschliesslich
+`ADMIN_EMAILS` Zugriff auf ein separates Dashboard; auch die API prüft
+die Moderator-Berechtigung. Es werden nur aggregierte Daten angezeigt:
+
+- Brevo live (read-only): Listen 3 – Fahrplan und 7 – Webinar, via
+  `ANALYTICS_BREVO_LIST_IDS` anpassbar. Dedupliziert anhand Brevo-ID und
+  gruppiert nach Kontakt-Erstellungsdatum in Europe/Zurich (kein erneuter
+  Lead, wenn ein vorhandener Kontakt später einer Liste hinzugefügt wird).
+  Test-/Team- und offenkundige Musterdaten werden technisch gekennzeichnet;
+  zusätzliche interne Adressen über `ANALYTICS_EXCLUDE_EMAILS`. Die bisher
+  manuell bereinigte Lead-Tabelle kann deshalb abweichen. Brevo-Fehler
+  werden angezeigt; keine stillschweigende Null. Kein PII-Cache.
+- CV-Eingänge (je erfolgreiche Formularsendung, nicht je Dokument):
+  `/api/unterlagen`, `/api/jobs-bewerbung` (nur mit CV) und der
+  geschützte `/api/recruiteranfrage` (Recruiter Match mit CV, jetzt ebenfalls
+  über vorhandenen Brevo-Versand). Persistiert sind nur Tageszähler und
+  Formularquelle; keine Kontaktangaben, Dokumente oder Dateien.
+  Historisch werden, sofern aus Brevo abrufbar, in der letzten 30-Tage-Periode
+  frühere App-„Unterlagen-Check“-Sendungen vor Beginn der Zählung aus
+  Mail-Metadaten bestimmt; ältere/externe/unklare CVs müssen als zusätzliche
+  Tageswerte manuell ergänzt werden (nicht doppelt zählen).
+- Videos werden mit Datum, Kanal, Titel und optionalem HTTPS-Link erfasst
+  und erhalten einen eindeutigen Tracking-Link zur LebenPlus-Startseite
+  (`utm_content=lpv-…`). Die Startseite erfasst dieses Attribut in Brevo.
+  Direkte Zuordnung nach gespeicherter Video-ID, Tageswerte und 3-Tages-
+  Fenster gegenüber dem 7-Tages-Durchschnitt werden getrennt angezeigt.
+  Datums-Korrelation ist kein Kausalnachweis; weitere Formulare müssen die
+  Video-ID ebenfalls übergeben, damit sie direkt zuordenbar sind.
+- Filter, Tagesdetails, CSV-Export aggregierter Tageswerte; keine zusätzlichen
+  API-Abos. Der Server ruft Brevo beim Öffnen/Refresh ab, Cache zwei Minuten.
