@@ -10,7 +10,6 @@
     <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone@8.1.9/babel.min.js"></script>
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
@@ -114,7 +113,7 @@
     <div id="root"></div>
 
     <script type="text/babel">
-        const { useState, useMemo, useEffect } = React;
+        const { useState, useMemo } = React;
 
         const Icons = {
             SwissFlag: () => (
@@ -146,14 +145,6 @@
                 hasGermanHome: true
             });
 
-            useEffect(() => {
-                try {
-                    emailjs.init("6Ra4TSz45CcgUI88j");
-                } catch (e) {
-                    console.error("EmailJS konnte nicht initialisiert werden:", e);
-                }
-            }, []);
-
             const analysisResult = useMemo(() => {
                 const isUnzumutbar = formData.distance > 100;
                 const losesGrenzgänger = formData.nonReturnDays > 60;
@@ -184,40 +175,31 @@
 
             const handleSubmit = async (e) => {
                 e.preventDefault();
+                if (status === 'sending' || status === 'success') return;
                 setStatus('sending');
                 setErrorDetails('');
 
-                const templateParams = {
-                    name: formData.name,
-                    email: formData.email,
-                    phone: formData.phone || 'Keine Angabe',
-                    title: `Analyse-Anfrage von ${formData.name}`,
-                    message: `
-                        Analyse-Ergebnis: ${analysisResult.label}
-                        Distanz: ${formData.distance} km
-                        Nichtrückkehrtage: ${formData.nonReturnDays}
-                        Nachricht: ${formData.message || 'Keine Nachricht hinterlassen.'}
-                    `
-                };
-
                 try {
-                    const res = await emailjs.send("service_9f6wp97", "templ_anfrage_steueropti", templateParams);
-                    
-                    if (res.status === 200) {
-                        setStatus('success');
-                        setTimeout(() => setStatus('idle'), 5000);
-                    } else {
-                        throw new Error(`EmailJS Fehler: Status ${res.status}`);
+                    const res = await fetch('/api/bewilligungsberatung', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            name: formData.name,
+                            email: formData.email,
+                            phone: formData.phone,
+                            message: formData.message,
+                            distance: formData.distance,
+                            nonReturnDays: formData.nonReturnDays
+                        })
+                    });
+                    const result = await res.json().catch(() => ({}));
+                    if (!res.ok || result.ok !== true) {
+                        throw new Error(result.error || 'Der Versand hat leider nicht geklappt. Bitte versuchen Sie es erneut.');
                     }
+                    setStatus('success');
                 } catch (err) {
-                    console.error("Versandfehler:", err);
                     setStatus('error');
-                    
-                    if (err.text && err.text.includes('Invalid grant')) {
-                        setErrorDetails("Verbindung zu Gmail abgelaufen. Bitte im EmailJS Dashboard unter 'Email Services' den Gmail-Account neu verbinden (Reconnect).");
-                    } else {
-                        setErrorDetails(err.text || err.message || 'Unbekannter Fehler beim Versand.');
-                    }
+                    setErrorDetails(err.message || 'Unbekannter Fehler beim Versand.');
                 }
             };
 
@@ -376,7 +358,7 @@
                                         <h2 className="text-4xl font-black mb-4 text-slate-900">Beratung buchen</h2>
                                         <p className="text-slate-500 mb-10 text-lg">Senden Sie uns Ihre Daten für eine unverbindliche Ersteinschätzung Ihrer Situation.</p>
                                         
-                                        <form onSubmit={handleSubmit} className="space-y-5">
+                                        <form onSubmit={handleSubmit} onChange={() => { if (status === 'success' || status === 'error') setStatus('idle'); }} className="space-y-5">
                                             <div className="space-y-1">
                                                 <label className="text-xs font-bold text-slate-400 uppercase ml-4">Vollständiger Name</label>
                                                 <input required placeholder="z.B. Max Mustermann" 
@@ -407,10 +389,10 @@
                                             </div>
 
                                             <button 
-                                                disabled={status === 'sending'} 
+                                                disabled={status === 'sending' || status === 'success'}
                                                 className="w-full bg-red-600 text-white py-5 rounded-[1.5rem] font-black text-xl shadow-xl shadow-red-200 flex items-center justify-center gap-4 active:scale-95 transition-all disabled:bg-slate-300 disabled:shadow-none mt-4 hover:bg-red-700"
                                             >
-                                                {status === 'sending' ? <Icons.Loader /> : 'Jetzt Anfrage senden'}
+                                                {status === 'sending' ? <Icons.Loader /> : status === 'success' ? 'Anfrage gesendet' : 'Jetzt Anfrage senden'}
                                             </button>
                                         </form>
 
@@ -428,7 +410,6 @@
                                                 <p className="text-sm opacity-90 leading-relaxed bg-white/50 p-3 rounded-xl border border-red-50">
                                                     {errorDetails}
                                                 </p>
-                                                <p className="text-[10px] mt-3 italic opacity-60">Hinweis für den Website-Besitzer: Prüfe dein EmailJS Dashboard auf abgelaufene Gmail-Berechtigungen.</p>
                                             </div>
                                         )}
                                     </div>
