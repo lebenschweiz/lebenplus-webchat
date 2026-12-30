@@ -2,7 +2,7 @@ import { currentAdmin } from "@/lib/auth/admin";
 import { appUrl } from "@/lib/auth/session";
 import { validAssistantOrigin } from "@/lib/assistant/origin";
 import { getLeads, historicalCv } from "@/lib/analytics/brevo";
-import { cvRows,listVideos,trackingStarted,saveVideo,deleteVideo,setManualCv,reviewedBaseline,setReviewedBaseline } from "@/lib/analytics/store";
+import { cvRows,listVideos,trackingStarted,saveVideo,deleteVideo,setManualCv,reviewedBaseline,setReviewedBaseline,importLeadSnapshot,leadSnapshot } from "@/lib/analytics/store";
 import { localDay,validDay,shift,span,summarize,type Analytics } from "@/lib/analytics/model";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -14,7 +14,8 @@ export async function GET(request:Request){
   const started=trackingStarted(),force=q.get("refresh")==="1",includeFlagged=q.get("includeFlagged")==="1";
   const reviewed=reviewedBaseline();
   const [leads,archive]=await Promise.all([getLeads(force,reviewed),historicalCv(started,today,force)]);
-  const result:Analytics={from,to,today,includeFlagged,leadsUpdated:leads.updated,leadsError:leads.error,cvSince:localDay(started),cvArchiveFrom:archive.from,cvArchiveError:archive.error,lists:leads.lists,reviewedThrough:reviewed?.through??null,reviewedCount:reviewed?.ids.length??0,...summarize(leads.rows,[...cvRows(),...archive.rows],listVideos(),from,to,today,includeFlagged)};
+  const snapshot=leads.updated?null:leadSnapshot();
+  const result:Analytics={from,to,today,includeFlagged,leadsUpdated:leads.updated??snapshot?.updated??null,leadsSource:leads.updated?"brevo":snapshot?"sheet":"none",leadsError:leads.error,cvSince:localDay(started),cvArchiveFrom:archive.from,cvArchiveError:archive.error,lists:leads.lists,reviewedThrough:reviewed?.through??null,reviewedCount:reviewed?.ids.length??0,...summarize(snapshot?.rows??leads.rows,[...cvRows(),...archive.rows],listVideos(),from,to,today,includeFlagged)};
   return response(result);
 }
 export async function POST(request:Request){
@@ -27,6 +28,7 @@ export async function POST(request:Request){
     else if(body.action==="deleteVideo")deleteVideo(body.id);
     else if(body.action==="setManualCv")setManualCv(body.day,body.count);
     else if(body.action==="reviewedBaseline")setReviewedBaseline(body.through,body.ids);
+    else if(body.action==="importLeadSnapshot")importLeadSnapshot(body.rows);
     else return response({error:"Unbekannte Aktion."},400);
     return response({ok:true});
   }catch{return response({error:"Die Angaben konnten nicht gespeichert werden. Bitte prüfe Datum, Titel und HTTPS-Link."},400);}

@@ -350,3 +350,12 @@ die Moderator-Berechtigung. Es werden nur aggregierte Daten angezeigt:
   Video-ID ebenfalls übergeben, damit sie direkt zuordenbar sind.
 - Filter, Tagesdetails, CSV-Export aggregierter Tageswerte; keine zusätzlichen
   API-Abos. Der Server ruft Brevo beim Öffnen/Refresh ab, Cache zwei Minuten.
+
+- Falls ein eingeschränkter Brevo-Mail-Key den Kontaktabruf verweigert,
+  kann ein separater Restricted API-Key mit Contacts: Read über
+  `ANALYTICS_BREVO_API_KEY` gesetzt werden. E-Mail-Versand und Mail-Archiv
+  verwenden unverändert den bisherigen `BREVO_API_KEY`. Als klar
+  gekennzeichnete Rückfallebene kann ein geprüfter Lead-Sheet-Stand
+  (Brevo-ID, Datum, kanal-normalisiert; keine Kontaktdaten) übernommen werden.
+  Bei erfolgreichem Brevo-Abruf wird automatisch wieder live angezeigt.
+  Historische geprüfte IDs gelten bis einschliesslich gestern beim Import.

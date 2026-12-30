@@ -15,7 +15,7 @@ registerHooks({resolve(specifier,context,next){
 const dir=mkdtempSync(path.join(tmpdir(),"lp-analytics-test-"));process.env.CHAT_DB_PATH=path.join(dir,"test.db");
 const {localDay,shift,validDay,summarize,trackingLink}=await import("../src/lib/analytics/model.ts");
 const {normalizeContacts,configuredLists}=await import("../src/lib/analytics/brevo.ts");
-const {saveVideo,listVideos,deleteVideo,setManualCv,recordCv,cvRows,reviewedBaseline,setReviewedBaseline}=await import("../src/lib/analytics/store.ts");
+const {saveVideo,listVideos,deleteVideo,setManualCv,recordCv,cvRows,reviewedBaseline,setReviewedBaseline,importLeadSnapshot,leadSnapshot}=await import("../src/lib/analytics/store.ts");
 const {db}=await import("../src/lib/db.ts");
 test("Zurich dates and time shifts",()=>{
  assert.equal(localDay("2027-01-06T23:05:00Z"),"2027-01-07");
@@ -57,5 +57,16 @@ test("Videos, future planning, admin-reviewed historic lead IDs and manual/autom
  assert.equal(cvRows().reduce((s,r)=>s+r.count,0),7);
  setReviewedBaseline(shift(today,-1),"1\n2,2;3");assert.equal(reviewedBaseline().ids.length,3);
  assert.throws(()=>setReviewedBaseline(today,"1"));
+});
+test("A reviewed Sheet snapshot is validated, replaces old rows and stores only dates and canonical channels",()=>{
+ const d=shift(localDay(),-2),today=localDay();
+ importLeadSnapshot(`1;${d};Instagram\n2;${d};TikTok\n3;${today};Unbekannt`);
+ assert.equal(leadSnapshot().rows.length,3);
+ assert.equal(reviewedBaseline().ids.length,2);
+ assert.throws(()=>importLeadSnapshot(`1;${d};Instagram\ninvalid;${d};TikTok`));
+ assert.equal(leadSnapshot().rows.length,3);
+ importLeadSnapshot(`4;${d};Website`);
+ assert.deepEqual(leadSnapshot().rows,[{day:d,channel:"Website",video:null,excluded:false}]);
+ assert.deepEqual(reviewedBaseline().ids,[4]);
 });
 test.after(()=>{db.close();rmSync(dir,{recursive:true,force:true})});
