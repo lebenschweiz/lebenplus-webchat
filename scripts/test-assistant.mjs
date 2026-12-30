@@ -166,10 +166,10 @@ test("Reservation, settlement, cooldown, daily and monthly limits, and global bu
   assert.equal(db.prepare("SELECT micros FROM assistant_usage WHERE id=?").get(first.id).micros, 400);
   assert.deepEqual(reserve("member", 2000, start), {error:"rate"});
   for (let day = 0; day < 6; day++) {
-    for (let i = day === 0 ? 1 : 0; i < 10; i++) {
+    for (let i = day === 0 ? 1 : 0; i < 20; i++) {
       assert.ok("id" in reserve("member", 2000, new Date(+start + day * 86400000 + i * 9000)));
     }
-    assert.deepEqual(reserve("member", 2000, new Date(+start + day * 86400000 + 100000)), {error:"rate"});
+    assert.deepEqual(reserve("member", 2000, new Date(+start + day * 86400000 + 190000)), {error:"rate"});
   }
   assert.deepEqual(reserve("member", 2000, new Date("2026-12-10T10:00:00Z")), {error:"rate"});
   process.env.LP_AI_MONTHLY_USD = "0";
