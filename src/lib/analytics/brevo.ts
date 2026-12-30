@@ -26,7 +26,7 @@ export function normalizeContacts(contacts:Contact[],excludedEmails:string[]=[],
   });
 }
 async function get<T>(pathname:string,params:Record<string,string>):Promise<T>{
-  const key=process.env.BREVO_API_KEY?.trim();if(!key)throw Error("Brevo-API-Schlüssel fehlt.");
+  const key=(pathname.startsWith("contacts/")?process.env.ANALYTICS_BREVO_API_KEY?.trim()||process.env.BREVO_API_KEY?.trim():process.env.BREVO_API_KEY?.trim());if(!key)throw Error("Brevo-API-Schlüssel fehlt.");
   const url=new URL("https://api.brevo.com/v3/"+pathname);url.search=new URLSearchParams(params).toString();
   const res=await fetch(url,{headers:{"api-key":key,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(12000)});
   if(!res.ok)throw Error("Brevo HTTP "+res.status);

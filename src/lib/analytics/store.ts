@@ -1,11 +1,12 @@
 import { db } from "@/lib/db";
 import { randomBytes } from "node:crypto";
-import { localDay, validDay, shift, PLATFORMS, type Video, type CvRow, type CvSource } from "./model";
+import { localDay, validDay, shift, PLATFORMS, CHANNELS, channel, type Lead, type Channel, type Video, type CvRow, type CvSource } from "./model";
 db.exec(`
 CREATE TABLE IF NOT EXISTS analytics_video (id TEXT PRIMARY KEY, day TEXT NOT NULL, platform TEXT NOT NULL, title TEXT NOT NULL, url TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS analytics_cv_daily (day TEXT NOT NULL, source TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY(day, source));
 CREATE TABLE IF NOT EXISTS analytics_state (name TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS analytics_reviewed_lead (id INTEGER PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS analytics_lead_snapshot (id INTEGER PRIMARY KEY, day TEXT NOT NULL, channel TEXT NOT NULL);
 `);
 function setStarted() {
   db.prepare("INSERT OR IGNORE INTO analytics_state(name,value) VALUES ('cv_started',?)").run(new Date().toISOString());
@@ -59,4 +60,35 @@ export function setReviewedBaseline(through:unknown,ids:unknown) {
     db.prepare("INSERT INTO analytics_state(name,value) VALUES('lead_review_through',?) ON CONFLICT(name) DO UPDATE SET value=excluded.value").run(through);
     db.exec("COMMIT");
   } catch(e){db.exec("ROLLBACK");throw e;}
+}
+
+/** Only the reviewed Brevo-ID, day and canonical channel from the existing
+ * internal lead table. No contact information or arbitrary source strings. */
+export function importLeadSnapshot(text:unknown) {
+  if(typeof text!=="string"||!text.trim()||text.length>30000)throw new Error("Ungültiger Import.");
+  const rows=new Map<number,{day:string;channel:Channel}>();
+  for(const line of text.trim().split(/\r?\n/)){
+    const [rawId,day,rawChannel,...rest]=line.split(";").map(v=>v.trim());
+    const id=Number(rawId);
+    if(!/^[1-9]\d*$/.test(rawId)||!Number.isSafeInteger(id)||!validDay(day)||day>localDay()||rawChannel===undefined||rest.length||rawChannel.length>60)throw new Error("Erwartet: Brevo-ID;JJJJ-MM-TT;Kanal");
+    rows.set(id,{day,channel:(CHANNELS as readonly string[]).includes(rawChannel)?rawChannel as Channel:channel(rawChannel)});
+  }
+  if(rows.size>5000)throw new Error("Import zu gross.");
+  const through=shift(localDay(),-1);
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    db.exec("DELETE FROM analytics_lead_snapshot; DELETE FROM analytics_reviewed_lead;");
+    const insert=db.prepare("INSERT INTO analytics_lead_snapshot(id,day,channel) VALUES(?,?,?)");
+    const approved=db.prepare("INSERT INTO analytics_reviewed_lead(id) VALUES(?)");
+    for(const [id,row] of rows) {insert.run(id,row.day,row.channel);if(row.day<=through)approved.run(id);}
+    const state=db.prepare("INSERT INTO analytics_state(name,value) VALUES(?,?) ON CONFLICT(name) DO UPDATE SET value=excluded.value");
+    state.run("lead_review_through",through);state.run("lead_snapshot_updated",new Date().toISOString());
+    db.exec("COMMIT");
+  }catch(e){db.exec("ROLLBACK");throw e;}
+}
+export function leadSnapshot():{rows:Lead[];updated:string}|null {
+  const record=db.prepare("SELECT value FROM analytics_state WHERE name='lead_snapshot_updated'").get() as {value:string}|undefined;
+  if(!record)return null;
+  const rows=(db.prepare("SELECT day,channel FROM analytics_lead_snapshot ORDER BY day").all() as {day:string;channel:Channel}[]).map(row=>({...row,video:null,excluded:false}));
+  return {rows,updated:record.value};
 }
