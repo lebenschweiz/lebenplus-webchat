@@ -12,7 +12,6 @@
   var msg = $("msg"), send = $("send");
   var files = [];
   var configured = true;
-  var inbox = "lebenschweizconsulting@gmail.com";
 
   // Name und E-Mail aus dem Konto vorbelegen.
   fetch("/api/unterlagen", { credentials: "same-origin" })
@@ -21,14 +20,9 @@
       if (!me) return;
       if (me.email && !$("email").value) $("email").value = me.email;
       if (me.name && !$("name").value) $("name").value = me.name;
-      if (me.inbox) {
-        inbox = me.inbox;
-        $("inbox-link").textContent = inbox;
-        $("inbox-link").href = "mailto:" + inbox;
-      }
       if (me.enabled === false) {
         configured = false;
-        show("info", "Der direkte Versand wird gerade eingerichtet. Bis dahin schick deine Unterlagen bitte per Mail an " + inbox + ".");
+        show("info", "Der direkte Versand ist gerade nicht verfügbar. Bitte versuch es später erneut.");
       }
     })
     .catch(function () {});
@@ -103,7 +97,7 @@
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     if (!configured) {
-      show("info", "Der direkte Versand wird gerade eingerichtet. Bitte schick deine Unterlagen per Mail an " + inbox + ".");
+      show("info", "Der direkte Versand ist gerade nicht verfügbar. Bitte versuch es später erneut.");
       return;
     }
     var name = $("name").value.trim(), email = $("email").value.trim();
@@ -128,6 +122,9 @@
           if (res.status === 401) {
             location.href = "/login?next=" + encodeURIComponent(location.pathname);
             return;
+          }
+          if (res.status === 502 || res.status === 503) {
+            throw new Error("Der Versand hat leider nicht geklappt. Deine Auswahl bleibt erhalten. Bitte versuch es später erneut.");
           }
           throw new Error(res.body.error || "Der Versand hat leider nicht geklappt.");
         }
