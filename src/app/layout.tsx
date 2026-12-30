@@ -22,7 +22,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       lang === "ru"
         ? "Твой помощник в поиске работы, жилья и переезде в Швейцарию."
-        : "Dein Begleiter für Job, Wohnen und Umzug in die Schweiz.",
+        : lang === "en"
+          ? "Your companion for jobs, housing and moving to Switzerland."
+          : "Dein Begleiter für Job, Wohnen und Umzug in die Schweiz.",
     applicationName: "Lebenplus",
     appleWebApp: { capable: true, title: "Lebenplus", statusBarStyle: "default" },
     icons: { apple: "/apple-touch-icon.png" },

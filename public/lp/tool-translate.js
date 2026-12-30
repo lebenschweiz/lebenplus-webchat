@@ -1,15 +1,16 @@
 /*
- * Automatische Übersetzung der Tools ins Russische (wenn die App auf
- * Russisch steht, Cookie lp_lang=ru). Wird von src/lib/tools.ts nur dann in
+ * Automatische Übersetzung der Tools ins Englische bzw. Russische (wenn die
+ * App so eingestellt ist, Cookie lp_lang=en/ru; Zielsprache in data-lang). Wird von src/lib/tools.ts nur dann in
  * die Tool-Seite eingebunden.
  *
  * Die Tools sind statische deutsche Seiten; statt jede Seite von Hand zu
  * übersetzen, übersetzt Google Translate (Website-Übersetzer) sie im Browser.
- * Der Cookie googtrans=/de/ru startet die Übersetzung sofort, ohne Auswahl.
+ * Der Cookie googtrans=/de/<sprache> startet die Übersetzung sofort, ohne Auswahl.
  * Googles eigene Leiste oben wird ausgeblendet.
  */
 (function () {
-  var target = "ru";
+  var script = document.currentScript;
+  var target = (script && script.getAttribute("data-lang")) || "ru";
   var value = "/de/" + target;
   // Für diese Seite und die ganze Domain setzen, sonst greift er nicht überall.
   document.cookie = "googtrans=" + value + "; path=/";
