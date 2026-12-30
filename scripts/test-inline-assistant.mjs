@@ -145,6 +145,8 @@ test("assistant endpoint requires consent, blocks ineligible members and returns
   assert.equal(providerRequests.length,1);
   assert.equal(providerRequests[0].store,false);
   assert.match(providerRequests[0].instructions,/Hilf zuerst fachlich und konkret, ohne Werbesprache/);
+  assert.match(providerRequests[0].instructions,/35–80 Wörter/);
+  assert.match(providerRequests[0].instructions,/Bei aktiver Jobsuche oder Schwierigkeiten/);
   assert.equal(providerRequests[0].input.length,1);
 });
 test("only bounded recent KI turns are sent as context", () => {

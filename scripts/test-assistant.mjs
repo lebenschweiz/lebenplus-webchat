@@ -94,11 +94,36 @@ test("LebenPlus network and appropriate tools come first for housing and jobs, n
   assert.ok(jobs.sources.some(s=>s.url === "/tools/jobportaleswiss/index.html"));
   assert.ok(jobs.sources.some(s=>s.url === "/gruppen/jobs"));
   assert.match(jobs.facts, /Community-Netzwerk/);
-  assert.ok(!jobs.sources.some(s=>s.type === "service" || s.type === "official"));
+  assert.ok(jobs.sources.some(s=>s.type === "service"));
+  assert.ok(!jobs.sources.some(s=>s.type === "official"));
   const recruit = retrieve("Könnt ihr mich mit einem Recruiter bei der Jobsuche unterstützen?", true);
   assert.ok(recruit.sources.some(s=>s.url === "/tools/recruiteranfrage/index.html"));
   const cv = retrieve("Könnt ihr meinen Lebenslauf prüfen?", true);
   assert.ok(cv.sources.some(s=>s.url === "/tools/bewerbungsenden/index.html"));
+});
+
+test("career coaching offers relevant next steps without advertising on factual questions", () => {
+  for (const q of ["Wie finde ich einen Job in der Schweiz?", "Ich suche eine Stelle in der Schweiz", "How do I find a job?", "Как искать вакансии?"]) {
+    const result = retrieve(q,true);
+    assert.ok(result.sources.some(s=>s.url==="/tools/jobportaleswiss/index.html"),q);
+    assert.ok(result.sources.some(s=>s.url==="/gruppen/jobs"),q);
+    assert.ok(result.sources.some(s=>s.type==="service"),q);
+    assert.ok(!result.sources.some(s=>s.type==="official"),q);
+  }
+  const setback=retrieve("Ich erhalte nur Absagen auf meine Bewerbungen",true);
+  assert.ok(retrieve("Warum klappt es mit meinen Bewerbungen nicht?",true).sources.some(s=>s.type==="service"));
+  assert.ok(setback.sources.some(s=>s.url==="/tools/bewerbungsenden/index.html"));
+  assert.ok(setback.sources.some(s=>s.type==="service"));
+  assert.match(setback.facts,/LebenPlus-Team/);
+  const after=retrieve("Ich bekomme keine Rückmeldungen",true,["Wie finde ich einen Job?"]);
+  assert.ok(after.sources.some(s=>s.url==="/tools/bewerbungsenden/index.html"));
+  assert.ok(!after.sources.some(s=>s.type==="service"));
+  const factual=retrieve("Muss ich mein Diplom anerkennen lassen?",true);
+  assert.ok(factual.sources.some(s=>s.type==="official"));
+  assert.ok(!factual.sources.some(s=>s.type==="service"));
+  const free=retrieve("Ich erhalte nur Absagen auf meine Bewerbungen",false);
+  assert.ok(free.sources.some(s=>s.url==="/gruppen/jobs"));
+  assert.ok(!free.sources.some(s=>/bewerbungstraining|bewerbungsenden/.test(s.url)));
 });
 
 test("only one independent official link on factual questions; consultation when relevant or explicitly requested", () => {

@@ -59,8 +59,8 @@ const TOPICS: Topic[] = [
   {
     id: "jobs",
     group: "jobs",
-    keywords: "job arbeit beruf netzwerk recruiter bewerb lebenslauf stellen diplom anerkenn qualifikation pflege arzt employment job work recognition cv resume degree qualification работа ваканс диплом признан професси резюме",
-    facts: "Für die Stellensuche sind gezielte Bewerbungen mit passendem Lebenslauf und relevanten Zeugnissen sinnvoll. Ob ausländische Berufsqualifikationen anerkannt werden müssen, hängt vom Beruf und Einsatzort ab; bei reglementierten Berufen zuständige Stelle über anerkennung.swiss ermitteln. LebenPlus unterstützt bei der Jobsuche mit Job-Kompass, Community-Netzwerk, Erfahrungswissen, Bewerbungshilfe und passenden Recruiter-Angeboten. Keine konkreten offenen Stellen, Arbeitgeberkontakte, erfolgreichen Vermittlungen oder Jobs garantieren.",
+    keywords: "job arbeit beruf karriere netzwerk recruiter bewerb lebenslauf stelle stellen stellensuche diplom anerkenn qualifikation pflege arzt vorstellungsgespr employment job career work recognition cv resume degree qualification работа ваканс диплом признан професси резюме собеседован",
+    facts: "Für die Stellensuche sind gezielte Bewerbungen mit passendem Lebenslauf und relevanten Zeugnissen sinnvoll. Ob ausländische Berufsqualifikationen anerkannt werden müssen, hängt vom Beruf und Einsatzort ab; bei reglementierten Berufen zuständige Stelle über anerkennung.swiss ermitteln. LebenPlus unterstützt bei der Jobsuche mit Job-Kompass, Jobs-Community und Community-Netzwerk, Erfahrungswissen, Bewerbungstraining, persönlicher Prüfung eingereichter Bewerbungsunterlagen durch das LebenPlus-Team sowie passenden Recruiter-Angeboten. Bei Absagen oder fehlenden Rückmeldungen können wir gemeinsam mit dem Mitglied die bisherigen Schritte und mögliche Verbesserungen besprechen. Keine konkreten offenen Stellen, Arbeitgeberkontakte, erfolgreichen Vermittlungen oder Jobs garantieren.",
     sources: [official("anerkennung.swiss – Berufsqualifikationen", "https://www.recognition.swiss/"), official("SEM – Arbeiten in der Schweiz", "https://www.sem.admin.ch/de/in-der-schweiz-arbeiten")],
     tools: ["jobportaleswiss", "job-ampel-schweiz", "jobmarktanalyse", "bewerbungstraining", "bewerbungsenden", "recruiteranfrage"],
   },
@@ -99,11 +99,13 @@ const MAX_OWN_LINKS = 3;
 const normalizedText = (s: string) => s.toLowerCase().normalize("NFKC");
 const bookingIntent = /perspektivgespr|beratungsgespr|beratungstermin|persönliche beratung|kostenlose beratung|(?:termin|beratung)\s+(?:buchen|vereinbaren|anfragen)|(?:persönlich|persoenlich)\s+(?:sprechen|beraten)|perspective (?:call|meeting)|book (?:a )?(?:consultation|call|appointment)|консультаци|записаться на (?:встречу|разговор)/iu;
 const supportIntent = /(?:brauch\w*|benötig\w*|suche|möchte|wünsche)\s+(?:eure |persönliche |konkrete )?(?:hilfe|unterstützung)|könnt ihr (?:mir |uns )?(?:helfen|unterstützen)|(?:kann|könnt) (?:lebenplus|ihr|euer team) (?:mir |uns )?.{0,50}(?:helfen|unterstützen)|(?:ich|wir)\s+(?:möchte\w*|will|wollen|plan\w*)\b.{0,65}\b(?:auswander\w*|in die schweiz (?:zie\w*|umzie\w*))|(?:ich finde|finde)\s+kein\w*|komm\w* nicht weiter|(?:wo|wie) (?:fang\w*|start\w*|beginn\w*)|fahrplan|auswandern.*(?:plan|anfang|start)|(?:need|want) (?:your |personal )?help|where (?:do i |to )?start|помогите|нужна помощь|с чего начать/iu;
+// Active search and setbacks warrant an optional next step, even without a literal "Hilfe".
+const careerSupportIntent = /(?:find\w*|such\w*|suchen|bewerb\w*|wechsel\w*|start\w*|einsteig\w*)\b.{0,60}\b(?:job\w*|stell\w*|arbeit\w*|beruf\w*|karriere)|(?:job\w*|stellensuche|arbeitssuche|berufseinstieg|karriere)\b.{0,60}\b(?:find\w*|such\w*|start\w*|wechsel\w*|klapp\w*|hilfe|unterstütz\w*)|bewerb\w*\b.{0,50}\b(?:nicht|erfolglos|keine?\s+erfolg\w*)|(?:keine?\s+(?:rückmeldung\w*|antwort\w*|einladung\w*|job\w*|stell\w*)|nur\s+absagen|immer\s+(?:eine\s+)?absage\w*|ständig\s+absagen|nicht\s+weiterkomm\w*|erfolglos)|(?:find|look for|search for|get)\s+(?:a |my |new )?(?:job|work|employment)|(?:job search|applications?)\b.{0,60}(?:help|rejection|no response)|(?:no replies|no responses|keep getting rejected)|(?:найти|искать|поиск)\w*\s+(?:работ\w*|ваканс\w*)|(?:не отвечают|отказы|не получается найти)/iu;
 const practicalIntent = /find\w*|such\w*|bewerb\w*|netzwerk|community|gruppe|austausch|helfen|unterstütz\w*|(?:look|search) for|network|find|apply|community|искать|найти|поиск|сообществ|помощ/iu;
 const officialIntent = /amtlich|offiziell|gesetz|rechtlich|pflicht|frist|rechtsgrundlage|behörde|official|legal|deadline|law|regulation|обязатель|официальн|закон|срок/iu;
 
 function rank(text: string) {
-  const exact = new Set(["eu", "cv", "car", "kvg", "ahv", "bvg"]);
+  const exact = new Set(["eu", "cv", "car", "kvg", "ahv", "bvg", "stelle", "stellen"]);
   const matches = (word: string) => exact.has(word)
     ? new RegExp("(?:^|[^\\p{L}\\p{N}])" + word + "(?=$|[^\\p{L}\\p{N}])", "u").test(text)
     : text.includes(word);
@@ -131,7 +133,8 @@ function groupRef(topic: Topic, premium: boolean): Reference | undefined {
 function orderedTools(topic: Topic, focus: string, premium: boolean): Reference[] {
   let preferred: string[] = [];
   if (topic.id === "jobs") {
-    if (/recruiter|vermittlung|personalvermittl|recruitment|рекрутер/iu.test(focus)) preferred = ["recruiteranfrage", "jobportaleswiss"];
+    if (/absag|rückmeldung|keine antwort|no repl|no response|reject|отказ|не отвечают/iu.test(focus)) preferred = ["bewerbungsenden", "bewerbungstraining", "jobportaleswiss"];
+    else if (/recruiter|vermittlung|personalvermittl|recruitment|рекрутер/iu.test(focus)) preferred = ["recruiteranfrage", "jobportaleswiss"];
     else if (/lebenslauf|unterlagen|\bcv\b|résumé|resume|резюме/iu.test(focus)) {
       preferred = /schreib|erstell|write|create|написать|составить/iu.test(focus)
         ? ["bewerbungstraining", "bewerbungsenden", "jobportaleswiss"]
@@ -185,12 +188,13 @@ export function retrieve(question: string, premium: boolean, previousQuestions: 
   const explicitBooking = bookingIntent.test(focus);
   const contextualFocus = normalizedText(previousQuestions.slice(-2).join(" "));
   const contextualQuestion = /^(und |was |wie |welch\w* |wo |wann |warum |kann |muss |soll |and |what |how |where |when |which |а |как |что |где |когда )|dafür|dabei|dazu|damit|that|those|это|этого/iu.test(focus);
-  const ranked = currentRanked.length || explicitBooking ? currentRanked : contextualQuestion ? rank(contextualFocus) : [];
+  const ranked = currentRanked.length || explicitBooking ? currentRanked : contextualQuestion || careerSupportIntent.test(focus) ? rank(contextualFocus) : [];
   const effectiveFocus = currentRanked.length ? focus : focus + " " + contextualFocus;
   const primary = ranked[0]?.topic;
-  const wantsSupport = !!primary && supportIntent.test(focus);
+  const careerSupport = primary?.id === "jobs" && careerSupportIntent.test(focus);
+  const wantsSupport = !!primary && (supportIntent.test(focus) || careerSupport);
   // Don't keep advertising the same call in follow-ups; an explicit fresh request always wins.
-  const offeredBefore = previousQuestions.slice(-2).some((q) => bookingIntent.test(q) || (supportIntent.test(q) && rank(normalizedText(q)).length > 0));
+  const offeredBefore = previousQuestions.slice(-2).some((q) => bookingIntent.test(q) || (supportIntent.test(q) && rank(normalizedText(q)).length > 0) || (careerSupportIntent.test(q) && rank(normalizedText(q))[0]?.topic.id === "jobs"));
   const wantsBooking = explicitBooking || (wantsSupport && !offeredBefore);
   const followUp = !currentRanked.length && !!primary && !explicitBooking;
 
