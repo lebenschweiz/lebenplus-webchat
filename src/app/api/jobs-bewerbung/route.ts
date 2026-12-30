@@ -1,3 +1,4 @@
+import { recordCv, trackingStarted } from "@/lib/analytics/store";
 import { escapeHtml, mailEnabled, sendMail, type MailAttachment } from "@/lib/mail/send";
 
 export const runtime = "nodejs";
@@ -57,6 +58,7 @@ export function OPTIONS(request: Request) {
 }
 
 export async function POST(request: Request) {
+  try { trackingStarted(); } catch { console.warn("Analytics: tracking start unavailable"); }
   const headers = cors(request);
   const fail = (status: number, error: string) => Response.json({ error }, { status, headers });
 
@@ -148,6 +150,7 @@ export async function POST(request: Request) {
     return fail(502, `Das Senden hat leider nicht geklappt. Bitte versuch es nochmal oder schreib an ${TEAM_INBOX}.`);
   }
 
+  if (attachments.length) recordCv("jobs");
   return Response.json({ ok: true }, { headers });
 }
 
