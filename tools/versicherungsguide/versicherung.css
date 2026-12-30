@@ -1,0 +1,139 @@
+/* Versicherungsguide: native LebenPlus tokens from /lp/lp-tool.css. */
+.insurance-wrap { max-width: 1120px; padding: 25px 24px 105px; }
+.icon-library { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+.icon { display: inline-block; width: 20px; height: 20px; vertical-align: middle; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.insurance-hero { padding: 0; display: grid; grid-template-columns: 1.12fr .88fr; overflow: hidden; min-height: 275px; margin-bottom: 18px; }
+.hero-copy { padding: clamp(24px, 4vw, 44px); align-self: center; }
+.hero-copy h1 { max-width: 19ch; font-size: clamp(29px, 4.6vw, 48px); line-height: 1.08; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.hero-copy h1 span { color: var(--accent-text); }
+.hero-copy .lead { max-width: 47ch; }
+.hero-photo { min-height: 210px; position: relative; background: linear-gradient(0deg,rgba(10,9,7,.67),transparent 60%), url('/bilder/schweiz/engadin.webp') center center / cover; }
+.hero-photo span { position: absolute; inset: auto 19px 16px; color: #fff9e9; font-size: 13px; font-weight: 600; text-align: right; text-shadow: 0 1px 8px #000; }
+.pill .icon { width: 15px; height: 15px; margin-right: 3px; }
+.insurance-nav { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 6px; padding: 7px; border: 1px solid var(--line); background: var(--surface); border-radius: 18px; margin-bottom: 27px; scroll-margin-top: 12px; }
+.nav-tab { display: flex; align-items: center; gap: 8px; border: 1px solid transparent; color: var(--muted); background: transparent; border-radius: 12px; padding: 12px 9px; text-align: left; min-height: 64px; cursor: pointer; font: 700 13px/1.25 'LP Inter',system-ui,sans-serif; }
+.nav-tab > span { min-width: 0; }
+.nav-tab > .icon { width: 30px; height: 30px; flex: 0 0 30px; padding: 6px; border: 1px solid var(--line); background: var(--field); color: var(--accent-text); border-radius: 9px; }
+.nav-tab small { display: block; color: var(--muted); font-size: 10px; letter-spacing: .08em; margin-bottom: 3px; }
+.nav-tab:hover { background: var(--surface2); color: var(--text); }
+.nav-tab[aria-pressed="true"] { background: var(--soft); border-color: var(--line2); color: var(--accent-text); }
+.nav-tab[aria-pressed="true"] > .icon { background: var(--grad); color: var(--on-accent); border: none; }
+button:focus-visible, .comparison-table:focus-visible, input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.guide-panel[hidden] { display: none !important; }
+.section-heading { margin-bottom: 17px; }
+.section-heading h2 { font-size: clamp(23px,3.4vw,32px); letter-spacing: -.025em; }
+.section-heading h2:focus { outline: none; }
+.section-heading .sub { margin: 6px 0 0; }
+.section-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; }
+.section-row h3 { font-size: clamp(19px,2.4vw,23px); }
+.guide-grid { display: grid; gap: 14px; }
+.guide-grid.two { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.guide-grid.three { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.guide-grid .card { margin: 0; }
+.metric-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 12px; border: 1px solid var(--line2); background: var(--soft); color: var(--accent-text); }
+.metric-icon .icon { width: 23px; height: 23px; }
+.overview-card { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(0,.85fr); gap: 25px; padding: 25px; }
+.overview-card h3 { font-size: clamp(21px,3.2vw,27px); margin-bottom: 10px; }
+.overview-card p:not(.kicker), .feature-card p:not(.kicker), .type-card p:not(.kicker), .tip-card p:not(.kicker), .advice-banner p, .support-card p:not(.kicker) { font-size: 14px; color: var(--text2); margin: 0; }
+.check-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); list-style: none; padding: 0; margin: 20px 0 25px; gap: 10px 12px; }
+.check-list li { display: flex; gap: 8px; align-items: flex-start; color: var(--text2); font-weight: 600; font-size: 14px; line-height: 1.4; }
+.check-list .icon { color: var(--good); width: 18px; height: 18px; }
+.action-btn { min-height: 44px; display: inline-flex; gap: 9px; align-items: center; justify-content: center; padding: 12px 16px; border-radius: 12px; line-height: 1.3; }
+.action-btn .icon { width: 18px; height: 18px; }
+.action-btn:hover { filter: brightness(1.07); }
+.overview-highlight { position: relative; background: var(--hero); border: 1px solid var(--line); border-radius: 15px; display: grid; place-content: center; justify-items: center; padding: 25px 15px; color: var(--text2); text-align: center; min-height: 190px; }
+.highlight-emblem { width: 95px; height: 95px; display: grid; place-items: center; border: 1px solid var(--line2); background: var(--soft); color: var(--accent-text); border-radius: 30px; margin-bottom: 17px; }
+.highlight-emblem .icon { width: 61px; height: 61px; stroke-width: 1.2; }
+.overview-highlight strong { font: 700 22px/1.2 var(--display); color: var(--text); }
+.overview-highlight span { font-size: 14px; color: var(--muted); margin-top: 5px; }
+.feature-card, .type-card, .tip-card { min-width: 0; padding: 20px; }
+.feature-card .metric-icon { margin-bottom: 15px; }
+.feature-card h3, .type-card h3, .tip-card h3 { font-size: 19px; margin-bottom: 8px; }
+.accent-card { background: var(--hero); }
+.types-group + .types-group { margin-top: 28px; }
+.type-card { display: flex; flex-direction: column; }
+.type-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.type-card > p:not(.kicker) { margin-bottom: 16px; }
+.type-advice { margin-top: auto; background: var(--surface2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.type-advice p:not(.kicker) { font-size: 13px; }
+.type-advice .kicker { font-size: 10px; margin-bottom: 5px; }
+.franchise-grid { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(0,1fr); gap: 14px; align-items: start; }
+.franchise-grid .card { margin: 0; min-width: 0; padding: 23px; }
+.calculator-label { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 15px; margin-bottom: 22px; }
+.calculator-label .metric-icon { margin-bottom: 11px; }
+.calculator-label label { font-weight: 700; display: block; color: var(--text); }
+.calculator-label .big { font-size: clamp(29px,5vw,44px); font-variant-numeric: tabular-nums; margin: 0; white-space: nowrap; }
+.calculator-label .big span { font: 700 13px/1.2 'LP Inter',system-ui,sans-serif; color: var(--muted); }
+#annual-costs { display: block; width: 100%; height: 10px; border-radius: 999px; appearance: none; cursor: pointer; background: linear-gradient(90deg,var(--accent) var(--range-progress,20%),var(--surface2) var(--range-progress,20%)); margin: 14px 0; }
+#annual-costs::-webkit-slider-thumb { appearance: none; width: 23px; height: 23px; border-radius: 50%; background: var(--accent); border: 3px solid var(--field); box-shadow: 0 0 0 1px var(--accent); }
+#annual-costs::-moz-range-thumb { width: 19px; height: 19px; border-radius: 50%; background: var(--accent); border: 3px solid var(--field); box-shadow: 0 0 0 1px var(--accent); }
+.range-labels { display: flex; justify-content: space-between; gap: 15px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.range-labels span:last-child { text-align: right; }
+.calculator-note { display: flex; align-items: start; gap: 10px; margin: 26px 0 0; padding: 14px; }
+.calculator-note .icon { color: var(--accent-text); margin-top: 2px; }
+.calculator-note p { margin: 0; font-size: 13px; }
+.advice-card { background: var(--hero); }
+.advice-card[data-level="good"] { --advice: var(--good); }
+.advice-card[data-level="bad"] { --advice: var(--bad); }
+.advice-card[data-level="warn"] { --advice: var(--warn); }
+.advice-card .metric-icon { color: var(--advice); border-color: var(--advice); margin-bottom: 17px; }
+.advice-card h3 { font-size: 23px; color: var(--advice); margin-bottom: 12px; }
+.advice-card > p:not(.kicker) { font-size: 14px; margin: 0; }
+.tip-card { display: flex; align-items: flex-start; gap: 14px; }
+.advice-banner { background: var(--hero); margin: 16px 0 0; padding: 22px; display: flex; align-items: flex-start; gap: 15px; }
+.advice-banner h3 { font-size: 21px; margin-bottom: 9px; }
+.advice-banner .pills { margin-top: 12px; }
+.comparison-table { min-width: 0; }
+.comparison-table table { table-layout: fixed; width: 100%; min-width: 500px; }
+.comparison-table thead th { background: var(--surface2); padding: 13px 15px; font-size: 13px; white-space: normal; }
+.comparison-table thead th:first-child { width: 25%; }
+.comparison-table tbody th { background: var(--surface); color: var(--text); font-weight: 700; padding: 14px 15px; white-space: normal; border-bottom: 1px solid var(--line); }
+.comparison-table td { padding: 14px 15px; vertical-align: top; overflow-wrap: anywhere; font-size: 14px; }
+.comparison-table td:nth-child(2) { background: var(--soft); color: var(--text); }
+.comparison-table tbody tr:last-child th { border-bottom: 0; }
+.support-card { display: flex; gap: 14px; align-items: flex-start; margin: 26px 0 0; padding: 18px; }
+.support-card h3 { font-size: 17px; margin-bottom: 6px; }
+.support-card .kicker { font-size: 11px; margin-bottom: 4px; }
+@media (max-width: 900px) {
+    .insurance-nav { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .guide-grid.three { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+    .insurance-wrap { padding: 16px 16px 105px; }
+    .insurance-hero { grid-template-columns: 1fr; min-height: 0; }
+    .hero-photo { min-height: 132px; background-position: center 52%; }
+    .hero-copy { padding: 23px 21px; }
+    .hero-copy h1 { max-width: 100%; }
+    .hero-copy .lead { font-size: 14px; }
+    .insurance-nav { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .nav-tab { padding: 8px; min-height: 53px; font-size: 12px; }
+    .nav-tab:last-child { grid-column: 1 / -1; }
+    .nav-tab > .icon { width: 26px; height: 26px; flex-basis: 26px; }
+    .guide-grid.two, .guide-grid.three, .overview-card, .franchise-grid { grid-template-columns: 1fr; }
+    .overview-card { gap: 18px; padding: 20px; }
+    .overview-highlight { display: none; }
+    .check-list { grid-template-columns: 1fr; margin: 16px 0 20px; }
+    .feature-card, .type-card, .tip-card { padding: 18px; }
+    .franchise-grid .card { padding: 18px; }
+    .advice-banner { flex-direction: column; }
+    .tip-card { gap: 11px; }
+    .comparison-table table { min-width: 0; display: block; }
+    .comparison-table thead, .comparison-table tbody { display: block; }
+    .comparison-table tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .comparison-table thead th:first-child { display: none; }
+    .comparison-table tbody th { grid-column: 1 / -1; background: var(--surface2); }
+    .comparison-table thead th, .comparison-table tbody th, .comparison-table td { padding: 10px; font-size: 13px; overflow-wrap: break-word; }
+}
+@media (max-width: 380px) {
+    .insurance-wrap { padding-inline: 12px; }
+    .nav-tab { gap: 5px; padding-inline: 5px; font-size: 11px; }
+    .nav-tab > .icon { width: 22px; height: 22px; flex-basis: 22px; padding: 4px; }
+    .hero-copy h1 { font-size: 27px; }
+    .range-labels { font-size: 11px; }
+}
+@media print {
+    .insurance-nav, .action-btn, #annual-costs { display: none !important; }
+    .guide-panel[hidden] { display: block !important; margin-top: 20px; }
+    .hero-photo { display: none; }
+    .insurance-hero { grid-template-columns: 1fr; }
+}
