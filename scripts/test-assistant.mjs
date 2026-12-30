@@ -1,0 +1,108 @@
+/**
+ * Node 24: node --test scripts/test-assistant.mjs
+ * No API key, network, existing user database or paid calls required.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { registerHooks } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+registerHooks({
+  resolve(specifier, context, next) {
+    if (specifier.startsWith("@/")) return next(pathToFileURL(path.join(root, "src", specifier.slice(2) + ".ts")).href, context);
+    if (specifier.startsWith("./") && context.parentURL?.endsWith(".ts") && !path.extname(specifier)) return next(specifier + ".ts", context);
+    return next(specifier, context);
+  },
+});
+const dir = mkdtempSync(path.join(tmpdir(), "lp-assistant-test-"));
+process.env.CHAT_DB_PATH = path.join(dir, "test.db");
+process.env.LP_AI_MONTHLY_USD = "8";
+const { retrieve } = await import("../src/lib/assistant/knowledge.ts");
+const { reserve, settle } = await import("../src/lib/assistant/quota.ts");
+const { db } = await import("../src/lib/db.ts");
+
+const questions = [
+  ["Welche Aufenthaltsbewilligung brauche ich?", "einwanderungscheckliste"],
+  ["Wie funktioniert Anmeldung bei der Gemeinde?", "einwanderungscheckliste"],
+  ["Do I need a residence permit?", "einwanderungscheckliste"],
+  ["Как получить разрешение на работу?", "einwanderungscheckliste"],
+  ["Wann brauche ich eine Krankenkasse?", "versicherungsguide"],
+  ["Welche Franchise passt zu mir?", "versicherungsguide"],
+  ["How does health insurance work?", "versicherungsguide"],
+  ["Как выбрать медицинскую страховку?", "versicherungsguide"],
+  ["Wie finde ich eine Wohnung?", "wohnungsfinder"],
+  ["Wie hoch darf die Kaution sein?", "wohnungsfinder"],
+  ["How do I rent an apartment?", "wohnungsfinder"],
+  ["Как найти жильё?", "wohnungsfinder"],
+  ["Wie viel Netto bleibt vom Brutto?", "bruttonettorechner"],
+  ["Muss ich Quellensteuer bezahlen?", "bruttonettorechner"],
+  ["What salary do I need?", "bruttonettorechner"],
+  ["Как рассчитать налог на доход?", "bruttonettorechner"],
+  ["Wie funktioniert die Zollanmeldung beim Umzug?", "umzugsratgeber"],
+  ["Wie kann ich mein Auto importieren?", "autoguideswiss"],
+  ["Can I bring my car when relocating?", "autoguideswiss"],
+  ["Как ввезти автомобиль?", "autoguideswiss"],
+  ["Wie finde ich einen Job?", "jobportaleswiss"],
+  ["Muss ich mein Diplom anerkennen lassen?", "jobportaleswiss"],
+  ["How do I write a CV?", "jobportaleswiss"],
+  ["Как искать вакансии?", "jobportaleswiss"],
+  ["Was kostet die Kita?", "kitakostenrechner"],
+  ["Wann beginnt die Schule?", "kitakostenrechner"],
+  ["How much does childcare cost?", "kitakostenrechner"],
+  ["Сколько стоит детский садик?", "kitakostenrechner"],
+  ["Wie werde ich selbstständig?", "selbststaendigkeitsguide"],
+  ["Wie gründe ich eine Firma?", "selbststaendigkeitsguide"],
+  ["Can I start a business?", "selbststaendigkeitsguide"],
+  ["Как открыть бизнес?", "selbststaendigkeitsguide"],
+  ["Wie finanziere ich eine Immobilie?", "immobilieninvestmentguide"],
+  ["Wie viel Eigenkapital für eine Hypothek?", "immobilieninvestmentguide"],
+  ["Can I get a mortgage?", "immobilieninvestmentguide"],
+  ["Как получить ипотеку?", "immobilieninvestmentguide"],
+];
+
+test("36 representative German/English/Russian questions find relevant tools and official sources", () => {
+  for (const [text, tool] of questions) {
+    const { facts, sources } = retrieve(text, true);
+    assert.ok(facts, text);
+    assert.ok(sources.some((s) => s.url === "/tools/" + tool + "/index.html"), text);
+    assert.ok(sources.some((s) => s.type === "official"), text);
+  }
+});
+test("Free members never get premium tool links; unmatched topics fall back to official portal", () => {
+  for (const q of ["Immobilien und Hypothek", "Bewerbung und Recruiter", "Selbstständig Firma gründen", "Wohnort und Wohnung"]) {
+    const { sources } = retrieve(q, false);
+    for (const s of sources) assert.ok(!/immobilien|bewerbungstraining|bewerbungsenden|recruiteranfrage|selbststaendigkeitsguide|wohnortwahlanalyse/.test(s.url), s.url);
+  }
+  const fallback = retrieve("xyzzy", true);
+  assert.equal(fallback.facts, "");
+  assert.equal(fallback.sources[0].url, "https://www.ch.ch/de/");
+});
+
+test("Reservation, settlement, cooldown, daily and monthly limits, and global budget", () => {
+  const start = new Date("2026-12-01T10:00:00Z");
+  const first = reserve("member", 2000, start);
+  assert.ok("id" in first);
+  assert.ok(first.reserved > 400);
+  settle(first.id, {input_tokens:1000, output_tokens:200});
+  assert.equal(db.prepare("SELECT micros FROM assistant_usage WHERE id=?").get(first.id).micros, 400);
+  assert.deepEqual(reserve("member", 2000, start), {error:"rate"});
+  for (let day = 0; day < 6; day++) {
+    for (let i = day === 0 ? 1 : 0; i < 10; i++) {
+      assert.ok("id" in reserve("member", 2000, new Date(+start + day * 86400000 + i * 9000)));
+    }
+    assert.deepEqual(reserve("member", 2000, new Date(+start + day * 86400000 + 100000)), {error:"rate"});
+  }
+  assert.deepEqual(reserve("member", 2000, new Date("2026-12-10T10:00:00Z")), {error:"rate"});
+  process.env.LP_AI_MONTHLY_USD = "0";
+  assert.deepEqual(reserve("another", 2000, start), {error:"budget"});
+  process.env.LP_AI_MONTHLY_USD = "invalid";
+  assert.deepEqual(reserve("another", 2000, start), {error:"budget"});
+  process.env.LP_AI_MONTHLY_USD = "8";
+  assert.ok("id" in reserve("member", 2000, new Date("2027-01-01T10:00:00Z")));
+});
+
+test.after(() => {db.close(); rmSync(dir, {recursive:true, force:true});});

@@ -316,6 +316,14 @@ function Header({
         <ThemeToggle className="relative hidden sm:block" />
         <AccountLink account={account} />
       </div>
+      <div className="mx-auto max-w-2xl px-4 pb-2 sm:px-6">
+        <Link href="/assistent" className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-semibold text-ink transition hover:border-accent">
+          <span aria-hidden="true" className="text-accent">✦</span>
+          <span className="flex-1">{t("KI-Assistent")}</span>
+          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] text-muted">{t("KI · Beta")}</span>
+          <span aria-hidden="true" className="text-accent">→</span>
+        </Link>
+      </div>
     </header>
   );
 }
