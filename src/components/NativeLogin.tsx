@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Browser } from "@capacitor/browser";
 import { appLoginChallenge, appLoginSecret, APP_SCHEME, isNativeApp } from "@/lib/native";
+import { useT } from "./LangProvider";
 
 /**
  * "Mit Google anmelden". Google verbietet den Login in eingebetteten
@@ -60,6 +61,7 @@ export function ConfirmLogin({
   secondaryClass: string;
 }) {
   const form = useRef<HTMLFormElement>(null);
+  const t = useT();
   // null waehrend des Server-Renderings, danach true/false.
   const native = useSyncExternalStore(subscribeNever, isNativeApp, () => null);
   // Nur der Rueckweg aus Browser/Mail (auto=1) traegt einen an die App gebundenen Token.
@@ -79,11 +81,10 @@ export function ConfirmLogin({
     return (
       <>
         <a href={appLink} className={buttonClass}>
-          In der Lebenplus-App öffnen
+          {t("In der Lebenplus-App öffnen")}
         </a>
         <p className="mt-4 text-xs text-faint">
-          Du hast den Link in der App angefordert, deshalb funktioniert er nur dort. Öffne ihn auf dem Handy, auf dem
-          Lebenplus installiert ist.
+          {t("Du hast den Link in der App angefordert, deshalb funktioniert er nur dort. Öffne ihn auf dem Handy, auf dem Lebenplus installiert ist.")}
         </p>
       </>
     );
@@ -95,7 +96,7 @@ export function ConfirmLogin({
       <input type="hidden" name="next" value={next} />
       {secret && <input type="hidden" name="appSecret" value={secret} />}
       <button type="submit" className={native && auto ? secondaryClass : buttonClass} autoFocus>
-        {native && auto ? "Anmeldung läuft …" : "Jetzt anmelden"}
+        {native && auto ? t("Anmeldung läuft …") : t("Jetzt anmelden")}
       </button>
     </form>
   );
@@ -103,6 +104,7 @@ export function ConfirmLogin({
 
 /** Nach Google-Login im System-Browser: zurueck in die App springen. */
 export function ReturnToApp({ token, next, className }: { token: string; next: string; className: string }) {
+  const t = useT();
   const appLink = `${APP_SCHEME}://login?${new URLSearchParams({ token, next })}`;
   useEffect(() => {
     // Externes App-Schema, keine interne Seite.
@@ -111,7 +113,7 @@ export function ReturnToApp({ token, next, className }: { token: string; next: s
   }, [appLink]);
   return (
     <a href={appLink} className={className}>
-      Zurück zur App
+      {t("Zurück zur App")}
     </a>
   );
 }

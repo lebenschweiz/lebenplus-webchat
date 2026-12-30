@@ -1,4 +1,5 @@
 import { mailEnabled, sendMail } from "@/lib/mail/send";
+import type { Lang } from "@/lib/i18n/lang";
 
 /**
  * Versand der Login-Mail.
@@ -8,9 +9,36 @@ import { mailEnabled, sendMail } from "@/lib/mail/send";
  * wird der Link nur ins Server-Log geschrieben, damit sich der Ablauf lokal
  * ohne Mailkonto testen lässt.
  */
-export async function sendLoginMail(email: string, link: string, code: string): Promise<void> {
+export async function sendLoginMail(email: string, link: string, code: string, lang: Lang = "de"): Promise<void> {
   if (!mailEnabled()) {
     console.log(`[login] Kein Mailversand eingerichtet. Login fuer ${email}: Code ${code}, Link ${link}`);
+    return;
+  }
+
+  if (lang === "ru") {
+    await sendMail({
+      to: [{ email }],
+      subject: `${code} — твой код для входа в Lebenplus`,
+      text: [
+        "Здравствуй!",
+        "",
+        `Твой код для входа: ${code}`,
+        "Введи его на странице входа, где ты его запросил (например, в приложении).",
+        "",
+        "Или войди по этой ссылке:",
+        link,
+        "",
+        "Код и ссылка действуют 30 минут и работают только один раз.",
+        "Если ты ничего не запрашивал, просто проигнорируй это письмо.",
+      ].join("\n"),
+      html: `<p>Здравствуй!</p>
+<p>Твой код для входа в Lebenplus:</p>
+<p style="font-size:30px;font-weight:700;letter-spacing:6px;margin:8px 0 4px">${code}</p>
+<p style="color:#667085;font-size:13px;margin-top:0">Введи его на странице входа, где ты его запросил, например в приложении или веб-приложении на главном экране.</p>
+<p>Или войди сразу по этой ссылке:</p>
+<p><a href="${link}" style="display:inline-block;padding:10px 18px;border-radius:999px;background:#cba65c;color:#1a1305;text-decoration:none;font-weight:600">Войти сейчас</a></p>
+<p style="color:#667085;font-size:13px">Код и ссылка действуют 30 минут и работают только один раз. Если ты ничего не запрашивал, просто проигнорируй это письмо.</p>`,
+    });
     return;
   }
 

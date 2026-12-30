@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/Brand";
 import ThemeToggle from "@/components/ThemeToggle";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "So funktioniert Lebenplus — Anleitung" };
+export async function generateMetadata() {
+  const { t } = await getT();
+  return { title: `${t("So funktioniert Lebenplus")} — ${t("Anleitung")}` };
+}
 
 /**
  * Bild-Anleitung zur App. Ersetzt das frühere Telegram-Anleitungsvideo
@@ -68,25 +72,26 @@ const STEPS: { title: string; text: string; image: string; alt: string; wide?: b
   },
 ];
 
-export default function GuidePage() {
+export default async function GuidePage() {
+  const { t } = await getT();
   return (
     <div className="lp-photo lp-photo-see flex min-h-dvh flex-col bg-bg">
       <header className="border-b border-line bg-surface/85 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 sm:px-6">
-          <Link href="/" className="shrink-0" aria-label="Zurück zum Chat">
+          <Link href="/" className="shrink-0" aria-label={t("Zurück zum Chat")}>
             <BrandMark size={36} />
           </Link>
-          <h1 className="flex-1 truncate text-[15px] font-semibold tracking-tight text-ink">Anleitung</h1>
+          <h1 className="flex-1 truncate text-[15px] font-semibold tracking-tight text-ink">{t("Anleitung")}</h1>
           <ThemeToggle />
           <Link href="/" className="text-sm font-medium text-accent hover:text-accent-hover">
-            Zum Chat
+            {t("Zum Chat")}
           </Link>
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">So funktioniert Lebenplus</h2>
-        <p className="mt-2 text-[15px] text-muted">In {STEPS.length} Bildern. Rot markiert ist, worauf du tippst.</p>
+        <h2 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{t("So funktioniert Lebenplus")}</h2>
+        <p className="mt-2 text-[15px] text-muted">{t("In {n} Bildern. Rot markiert ist, worauf du tippst.").replace("{n}", String(STEPS.length))}</p>
 
         <ol className="mt-8 space-y-5">
           {STEPS.map((step, index) => (
@@ -101,14 +106,14 @@ export default function GuidePage() {
                   {index + 1}
                 </span>
                 <div>
-                  <h3 className="text-[17px] font-semibold tracking-tight text-ink">{step.title}</h3>
-                  <p className="mt-1 text-[15px] leading-relaxed text-muted">{step.text}</p>
+                  <h3 className="text-[17px] font-semibold tracking-tight text-ink">{t(step.title)}</h3>
+                  <p className="mt-1 text-[15px] leading-relaxed text-muted">{t(step.text)}</p>
                 </div>
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element -- fertige WebP-Screenshots, kein Resizing nötig */}
               <img
                 src={`/anleitung/${step.image}.webp`}
-                alt={step.alt}
+                alt={t(step.alt)}
                 loading={index < 2 ? "eager" : "lazy"}
                 width={780}
                 height={step.wide ? 150 : 1560}
@@ -122,11 +127,11 @@ export default function GuidePage() {
 
         <div className="mt-8 rounded-2xl bg-accent-soft p-5 text-[15px] text-ink">
           <p>
-            <strong>Tipp:</strong> Schreib <strong>„Menü“</strong> in den Chat, dann bist du sofort im Hauptmenü. Mit{" "}
-            <strong>„Hilfe“</strong> bekommst du Unterstützung.
+            <strong>{t("Tipp:")}</strong>{" "}
+            {t("Schreib „Menü“ in den Chat, dann bist du sofort im Hauptmenü. Mit „Hilfe“ bekommst du Unterstützung.")}
           </p>
           <p className="mt-2 text-muted">
-            Fragen? <a href="mailto:lebenschweizconsulting@gmail.com" className="font-medium text-accent">lebenschweizconsulting@gmail.com</a>
+            {t("Fragen?")} <a href="mailto:lebenschweizconsulting@gmail.com" className="font-medium text-accent">lebenschweizconsulting@gmail.com</a>
           </p>
         </div>
 
@@ -134,7 +139,7 @@ export default function GuidePage() {
           href="/"
           className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-accent px-4 py-3 text-[15px] font-semibold text-accent-fg transition hover:bg-accent-hover"
         >
-          Los geht&apos;s, zum Chat
+          {t("Los geht's, zum Chat")}
         </Link>
       </main>
     </div>

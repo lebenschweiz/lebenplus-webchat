@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Palette } from "./icons";
+import { useLang, useT } from "./LangProvider";
+import type { Lang } from "@/lib/i18n/lang";
 import {
   BG_KEY,
   DEFAULT_BG,
@@ -50,6 +52,9 @@ export default function ThemeToggle({ className = "relative" }: { className?: st
   const [mode, setMode] = useState<ThemeChoice>(DEFAULT_THEME[DEFAULT_STYLE]);
   const [bg, setBg] = useState<BgChoice>(DEFAULT_BG);
   const ref = useRef<HTMLDivElement>(null);
+  const t = useT();
+  const lang = useLang();
+  const tr = <T extends string>(options: { value: T; label: string }[]) => options.map((o) => ({ ...o, label: t(o.label) }));
 
   // Erst nach dem Laden bekannt (localStorage); das Skript im <head> hat es schon ans <html> geschrieben.
   useEffect(() => {
@@ -102,8 +107,8 @@ export default function ThemeToggle({ className = "relative" }: { className?: st
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        title="Darstellung"
-        aria-label="Darstellung"
+        title={t("Darstellung")}
+        aria-label={t("Darstellung")}
         aria-expanded={open}
         className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-ink"
       >
@@ -112,12 +117,13 @@ export default function ThemeToggle({ className = "relative" }: { className?: st
       {open && (
         <div
           role="dialog"
-          aria-label="Darstellung"
+          aria-label={t("Darstellung")}
           className="absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-line bg-surface p-3 text-ink shadow-[var(--shadow-lg)]"
         >
-          <Group label="Design" options={STYLES} value={style} onChange={chooseStyle} />
-          <Group label="Modus" options={MODES} value={mode} onChange={chooseMode} />
-          <Group label="Hintergrund" options={BACKGROUNDS} value={bg} onChange={chooseBg} />
+          <Group label={t("Design")} options={tr(STYLES)} value={style} onChange={chooseStyle} />
+          <Group label={t("Modus")} options={tr(MODES)} value={mode} onChange={chooseMode} />
+          <Group label={t("Hintergrund")} options={tr(BACKGROUNDS)} value={bg} onChange={chooseBg} />
+          <LanguageGroup label={t("Sprache")} value={lang} />
         </div>
       )}
     </div>
@@ -155,4 +161,35 @@ function Group<T extends string>({
       </div>
     </fieldset>
   );
+}
+
+/** Sprache wechseln: /de bzw. /ru merken die Wahl im Cookie und kehren auf diese Seite zurück. */
+function LanguageGroup({ label, value }: { label: string; value: Lang }) {
+  const options: { value: Lang; label: string }[] = [
+    { value: "de", label: "Deutsch" },
+    { value: "ru", label: "Русский" },
+  ];
+  return (
+    <fieldset className="mb-2 last:mb-0">
+      <legend className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wide text-faint">{label}</legend>
+      <div className="flex gap-1 rounded-xl bg-surface-2 p-1">
+        {options.map((option) => (
+          <a
+            key={option.value}
+            href={`/${option.value}?next=${encodeURIComponent(currentPath())}`}
+            aria-current={value === option.value ? "true" : undefined}
+            className={`flex-1 rounded-lg px-2 py-1.5 text-center text-[13px] font-medium transition ${
+              value === option.value ? "bg-surface text-ink shadow-[var(--shadow-sm)]" : "text-muted hover:text-ink"
+            }`}
+          >
+            {option.label}
+          </a>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function currentPath(): string {
+  return typeof window === "undefined" ? "/" : window.location.pathname + window.location.search;
 }
