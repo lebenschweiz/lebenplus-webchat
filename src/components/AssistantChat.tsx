@@ -121,7 +121,7 @@ export default function AssistantChat({ enabled }: { enabled: boolean }) {
                   <div className="mt-3 border-t border-line pt-3">
                     <p className="mb-2 text-xs font-semibold tracking-wide text-muted">{t("Passende Quellen und Tools zum Nachprüfen")}</p>
                     <div className="flex flex-wrap gap-1.5">{m.sources.map((ref) => (
-                      <a key={ref.url} href={ref.url} target={ref.type === "official" ? "_blank" : undefined} rel="noopener noreferrer" className="rounded-full border border-line px-2.5 py-1 text-xs font-medium text-accent hover:border-accent">{ref.title} ↗</a>
+                      <a key={ref.url} href={ref.url} target={ref.type === "official" || ref.type === "service" ? "_blank" : undefined} rel="noopener noreferrer" className="rounded-full border border-line px-2.5 py-1 text-xs font-medium text-accent hover:border-accent">{ref.title} ↗</a>
                     ))}</div>
                   </div>
                 )}

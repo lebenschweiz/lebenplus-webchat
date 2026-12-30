@@ -305,7 +305,13 @@ Es wird ausschließlich `gpt-6-luna` mit Responses API (`store: false`) verwende
 ohne Websuche, Tools oder Dateien als Modellfunktionen. Kuratierte Notizen und
 offizielle Links befinden sich in `src/lib/assistant/knowledge.ts` (Stand
 30.12.2026); redaktionell regelmässig erneuern. Empfehlungen zu registrierten
-App-Tools respektieren die bestehenden Zugriffsrechte. Rechts- und Steuerfragen
+App-Tools respektieren die bestehenden Zugriffsrechte. Pro Antwort erscheinen
+maximal drei passende eigene Mini-Apps, Community-Gruppen oder eigene Angebote
+(vorrangig) und maximal ein nützlicher externer amtlicher Quellenlink.
+Ein kostenloses Perspektivgespräch auf lebenplus-community.ch/gespraech/ wird
+bei persönlichem Unterstützungsbedarf oder ausdrücklicher Nachfrage
+zurückhaltend empfohlen, nicht bei jeder Sachfrage. Folgefragen zeigen weniger
+Links; Modell-URLs werden verworfen. Rechts- und Steuerfragen
 werden nicht verbindlich beantwortet. Das System überträgt die Frage und bis zu
 sechs zurückliegende Nachrichten, keine Konto-/Gruppendaten. Die App speichert
 den persönlichen KI-Chat nicht dauerhaft; OpenAI kann Anfragen zur

@@ -21,7 +21,7 @@ registerHooks({
 const dir = mkdtempSync(path.join(tmpdir(), "lp-assistant-test-"));
 process.env.CHAT_DB_PATH = path.join(dir, "test.db");
 process.env.LP_AI_MONTHLY_USD = "8";
-const { retrieve } = await import("../src/lib/assistant/knowledge.ts");
+const { retrieve, removeModelLinks } = await import("../src/lib/assistant/knowledge.ts");
 const { reserve, settle } = await import("../src/lib/assistant/quota.ts");
 const { db } = await import("../src/lib/db.ts");
 
@@ -48,7 +48,7 @@ const questions = [
   ["Как ввезти автомобиль?", "autoguideswiss"],
   ["Wie finde ich einen Job?", "jobportaleswiss"],
   ["Muss ich mein Diplom anerkennen lassen?", "jobportaleswiss"],
-  ["How do I write a CV?", "jobportaleswiss"],
+  ["How do I write a CV?", "bewerbungstraining"],
   ["Как искать вакансии?", "jobportaleswiss"],
   ["Was kostet die Kita?", "kitakostenrechner"],
   ["Wann beginnt die Schule?", "kitakostenrechner"],
@@ -64,22 +64,72 @@ const questions = [
   ["Как получить ипотеку?", "immobilieninvestmentguide"],
 ];
 
-test("36 representative German/English/Russian questions find relevant tools and official sources", () => {
+test("36 representative German/English/Russian questions find relevant tools and bounded sources", () => {
   for (const [text, tool] of questions) {
     const { facts, sources } = retrieve(text, true);
     assert.ok(facts, text);
     assert.ok(sources.some((s) => s.url === "/tools/" + tool + "/index.html"), text);
-    assert.ok(sources.some((s) => s.type === "official"), text);
+    assert.ok(sources.filter((s) => s.type === "official").length <= 1, text);
+    assert.ok(sources.filter((s) => s.type !== "official").length <= 3, text);
+    assert.notEqual(sources[0]?.type, "official", text);
   }
 });
-test("Free members never get premium tool links; unmatched topics fall back to official portal", () => {
+test("Free members never get premium tool or group links; unmatched topics have no irrelevant links", () => {
   for (const q of ["Immobilien und Hypothek", "Bewerbung und Recruiter", "Selbstständig Firma gründen", "Wohnort und Wohnung"]) {
     const { sources } = retrieve(q, false);
-    for (const s of sources) assert.ok(!/immobilien|bewerbungstraining|bewerbungsenden|recruiteranfrage|selbststaendigkeitsguide|wohnortwahlanalyse/.test(s.url), s.url);
+    for (const s of sources) assert.ok(!/immobilien|bewerbungstraining|bewerbungsenden|recruiteranfrage|selbststaendigkeitsguide|wohnortwahlanalyse|gruppen\/(wohnen|eltern|selbststaendige|lpg-core)/.test(s.url), s.url);
   }
   const fallback = retrieve("xyzzy", true);
   assert.equal(fallback.facts, "");
-  assert.equal(fallback.sources[0].url, "https://www.ch.ch/de/");
+  assert.deepEqual(fallback.sources, []);
+});
+
+test("LebenPlus network and appropriate tools come first for housing and jobs, no unsolicited sales", () => {
+  const housing = retrieve("Wie finde ich eine Wohnung in der Schweiz?", true);
+  assert.ok(housing.sources.some(s=>s.url === "/tools/wohnungsfinder/index.html"));
+  assert.ok(housing.sources.some(s=>s.url === "/gruppen/wohnen"));
+  assert.match(housing.facts, /Community-Netzwerk/);
+  assert.ok(!housing.sources.some(s=>s.type === "service" || s.type === "official"));
+  const jobs = retrieve("Wie finde ich einen Job in der Schweiz?", true);
+  assert.ok(jobs.sources.some(s=>s.url === "/tools/jobportaleswiss/index.html"));
+  assert.ok(jobs.sources.some(s=>s.url === "/gruppen/jobs"));
+  assert.match(jobs.facts, /Community-Netzwerk/);
+  assert.ok(!jobs.sources.some(s=>s.type === "service" || s.type === "official"));
+  const recruit = retrieve("Könnt ihr mich mit einem Recruiter bei der Jobsuche unterstützen?", true);
+  assert.ok(recruit.sources.some(s=>s.url === "/tools/recruiteranfrage/index.html"));
+  const cv = retrieve("Könnt ihr meinen Lebenslauf prüfen?", true);
+  assert.ok(cv.sources.some(s=>s.url === "/tools/bewerbungsenden/index.html"));
+});
+
+test("only one independent official link on factual questions; consultation when relevant or explicitly requested", () => {
+  const lease=retrieve("Wie hoch darf meine Kaution sein und wie prüfe ich den Mietvertrag?",true);
+  assert.equal(lease.sources.filter(s=>s.type==="official").length,1);
+  assert.match(lease.sources.at(-1).url,/mietvertrag/);
+  assert.ok(!lease.sources.some(s=>s.type==="service"));
+  const complex=retrieve("Ich möchte in die Schweiz auswandern. Wie fange ich an?",true);
+  assert.ok(complex.sources.some(s=>s.url==="https://lebenplus-community.ch/gespraech/"));
+  assert.ok(complex.sources.filter(s=>s.type==="official").length<=1);
+  const support=retrieve("Ich brauche Hilfe bei der Wohnungssuche",true);
+  assert.ok(support.sources.some(s=>s.url==="https://lebenplus-community.ch/gespraech/"));
+  assert.ok(support.sources.some(s=>s.url==="/tools/wohnungsfinder/index.html"));
+  const booking=retrieve("Wie buche ich ein Perspektivgespräch?",true);
+  assert.deepEqual(booking.sources.map(s=>s.url),["https://lebenplus-community.ch/gespraech/"]);
+  assert.match(booking.facts,/kostenlos und unverbindlich/);
+});
+test("current topic takes priority over unrelated earlier questions; short follow-ups retain context", () => {
+  const newer=retrieve("Wie finde ich eine Wohnung?",true,["Wie finde ich Jobs?","Was gilt beim Arzt-Diplom?"]);
+  assert.ok(newer.sources.some(s=>s.url==="/tools/wohnungsfinder/index.html"));
+  assert.ok(!newer.sources.some(s=>/jobportaleswiss|gruppen\/jobs/.test(s.url)));
+  const followup=retrieve("Und wie geht es weiter?",true,["Wie finde ich einen Job?"]);
+  assert.ok(followup.sources.some(s=>s.url==="/tools/jobportaleswiss/index.html"));
+  assert.equal(followup.sources.length,1);
+  assert.deepEqual(retrieve("Erzähl mir einen Witz",true,["Wie finde ich einen Job?"]).sources, []);
+  assert.ok(retrieve("Ich möchte in die Schweiz ziehen",true).sources.some(s=>s.type==="service"));
+  const repeated=retrieve("Ich brauche Hilfe bei der Wohnungssuche",true,["Ich brauche Hilfe bei der Wohnungssuche"]);
+  assert.ok(!repeated.sources.some(s=>s.type==="service"));
+  const explicit=retrieve("Ich möchte jetzt ein Perspektivgespräch buchen",true,["Ich brauche Hilfe bei der Wohnungssuche"]);
+  assert.ok(explicit.sources.some(s=>s.type==="service"));
+  assert.equal(removeModelLinks("Nutze [diese Seite](https://fremd.example). Und www.fremd.example"),"Nutze diese Seite. Und");
 });
 
 test("Reservation, settlement, cooldown, daily and monthly limits, and global budget", () => {

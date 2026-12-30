@@ -61,7 +61,7 @@ let providerRequests = [];
 globalThis.fetch = async (url, init) => {
   assert.equal(url, "https://api.openai.com/v1/responses");
   providerRequests.push(JSON.parse(init.body));
-  return Response.json({status:"completed",usage:{input_tokens:100,output_tokens:50},output:[{type:"message",role:"assistant",content:[{type:"output_text",text:"Suche auf Wohnungsportalen und bereite deine Unterlagen vor."}]}]});
+  return Response.json({status:"completed",usage:{input_tokens:100,output_tokens:50},output:[{type:"message",role:"assistant",content:[{type:"output_text",text:"Suche auf Wohnungsportalen und bereite deine Unterlagen vor. https://erfunden.example/wohnung"}]}]});
 };
 
 test("free question routes to AI without a provider call or changes to SQLite flow or choices", async () => {
@@ -137,9 +137,14 @@ test("assistant endpoint requires consent, blocks ineligible members and returns
   const res=await assistant(aiRequest({question:"Wie finde ich eine Wohnung?",history:[],consent:true}));
   assert.equal(res.status,200); const payload=await res.json();
   assert.match(payload.answer,/Wohnungsportalen/);
+  assert.doesNotMatch(payload.answer,/https?:\/\/|www\./);
+  assert.ok(payload.sources.filter(s=>s.type==="official").length<=1);
+  assert.ok(payload.sources.some(s=>s.url==="/gruppen/wohnen"));
+  assert.ok(!payload.sources.some(s=>s.type==="service"));
   assert.ok(payload.sources.some(s=>s.url==="/tools/wohnungsfinder/index.html"));
   assert.equal(providerRequests.length,1);
   assert.equal(providerRequests[0].store,false);
+  assert.match(providerRequests[0].instructions,/Hilf zuerst fachlich und konkret, ohne Werbesprache/);
   assert.equal(providerRequests[0].input.length,1);
 });
 test("only bounded recent KI turns are sent as context", () => {
