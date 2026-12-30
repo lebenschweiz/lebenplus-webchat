@@ -287,8 +287,14 @@ fremde App den Rücksprung nicht abfangen kann.
 ## LebenPlus KI-Assistent (Beta)
 
 `/assistent` ist über den Hauptchat, die Gruppenübersicht und das Premium-Konto
-erreichbar. Er ist ein separater persönlicher Chat, kein automatischer
-Gruppen-Kommentator. Zum Aktivieren in Railway einen **eigenen OpenAI-Projekt-API-Key**
+erreichbar. Zusätzlich werden nach akzeptierten AGB nicht zu einem Menü-Keyword
+oder einer erwarteten Formulareingabe passende freie Fragen direkt im Hauptchat
+beantwortet. Vor der ersten KI-Frage wird separat eingewilligt; der KI-Verlauf
+bleibt nur im Browser-Arbeitsspeicher. Menü-Buttons bleiben aktiv, und nur
+die vorherigen KI-Nachrichten werden an den Anbieter gesendet, keine
+Menü-/Formularantworten. Beide Oberflächen verwenden dieselbe autorisierte
+API und dieselben Kostenlimits; keine automatische Gruppen-Kommentierung.
+Zum Aktivieren in Railway einen **eigenen OpenAI-Projekt-API-Key**
 als `OPENAI_API_KEY` hinterlegen (nicht in Git, nicht im Browser). Die API wird
 separat von einem ChatGPT-Abo abgerechnet. `LP_AI_ENABLED=false` schaltet ihn sofort
 ab; Standard ist Premium-Zugang, `LP_AI_ACCESS=members` erlaubt alle eingeloggten
@@ -317,6 +323,10 @@ Tag, 60 pro Monat, acht Sekunden Abstand pro Mitglied. Nur Nutzungszähler,
 keine Nachrichten in der Tabelle `assistant_usage`. Separate OpenAI-Projekt-
 Budgetwarnungen einrichten. Das appseitige Limit ist kein hartes Limit für
 andere API-Nutzung, geänderte Anbieterpreise, Steuern oder Wechselkurse.
+
+Test: `node --experimental-transform-types --test scripts/test-inline-assistant.mjs scripts/test-assistant.mjs`
+prüft Routing, unveränderte Flow-Speicherung, Einwilligung, Berechtigung und Limits
+mit isolierter SQLite-Datenbank und simuliertem Anbieter.
 
 ## Internes Analytics-Dashboard
 

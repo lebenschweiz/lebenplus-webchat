@@ -3,6 +3,11 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { OutMessage } from "@/lib/flow/types";
+import type { ChatTurn, InlineAssistantAccess, AssistantError } from "@/lib/assistant/messages";
+import type { Reference } from "@/lib/assistant/knowledge";
+import { MAX_QUESTION_LENGTH } from "@/lib/assistant/config";
+import { assistantHistory } from "@/lib/assistant/history";
+import { assistantErrors } from "@/lib/assistant/errors";
 import { DOSSIER_UPLOAD_URL, isDossierUploadUrl } from "@/lib/flow/dossier";
 import RichText from "./RichText";
 import { ArrowDown, ArrowLeft, Close, ExternalLink, Home, Paperclip, Refresh, Send, Trash, User, Users } from "./icons";
@@ -12,6 +17,8 @@ import { useT } from "./LangProvider";
 
 type Awaiting = null | { kind: "buttons" | "text" };
 type Choices = Extract<OutMessage, { kind: "choices" }>;
+// KI turns exist only in this component's memory. They never enter flow storage.
+type DisplayMessage = OutMessage & { inlineAI?: boolean; aiSources?: Reference[]; aiIncomplete?: boolean };
 
 interface ChatResponse {
   sessionId: string;
@@ -20,6 +27,7 @@ interface ChatResponse {
   canGoBack?: boolean;
   /** true = kompletter Verlauf statt nur der Ergänzung. */
   full?: boolean;
+  inlineAssistant?: InlineAssistantAccess;
   error?: string;
 }
 
@@ -44,7 +52,7 @@ export interface ChatAccount {
 }
 
 export default function Chat({ account }: { account: ChatAccount | null }) {
-  const [messages, setMessages] = useState<OutMessage[]>([]);
+  const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [awaiting, setAwaiting] = useState<Awaiting>(null);
   const [canGoBack, setCanGoBack] = useState(false);
   const [typing, setTyping] = useState(false);
@@ -55,6 +63,10 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [atBottom, setAtBottom] = useState(true);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [aiConsent, setAiConsent] = useState(false);
+  const [pendingAi, setPendingAi] = useState<string | null>(null);
+  const aiHistory = useRef<ChatTurn[]>([]);
+  const requestLock = useRef(false);
   const t = useT();
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -85,10 +97,50 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
     }
   }, []);
 
+  const runInlineAssistant = useCallback(async (question: string) => {
+    if (question.length > MAX_QUESTION_LENGTH) {
+      setError(t(assistantErrors.invalid));
+      setDraft(question);
+      return;
+    }
+    const userMessage: DisplayMessage = { role: "user", kind: "text", text: question, inlineAI: true };
+    setBusy(true);
+    setTyping(true);
+    setError(null);
+    setMessages((prev) => [...prev, userMessage]);
+    try {
+      const response = await fetch("/api/assistent", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, history: assistantHistory(aiHistory.current), consent: true }),
+      });
+      const data = await response.json();
+      if (!response.ok || typeof data.answer !== "string") {
+        const key = data.error as AssistantError;
+        throw new Error(Object.hasOwn(assistantErrors, key) ? assistantErrors[key] : assistantErrors.provider);
+      }
+      const answer: DisplayMessage = { role: "bot", kind: "text", text: data.answer, inlineAI: true,
+        aiSources: Array.isArray(data.sources) ? data.sources : [], aiIncomplete: data.incomplete === true };
+      aiHistory.current = [...aiHistory.current, { role: "user", text: question }, { role: "assistant", text: data.answer }].slice(-6) as ChatTurn[];
+      setMessages((prev) => [...prev, answer]);
+    } catch (error) {
+      const message = error instanceof Error && Object.values(assistantErrors).includes(error.message)
+        ? error.message : assistantErrors.provider;
+      setError(t(message));
+      setMessages((prev) => prev.filter((m) => m !== userMessage));
+      setDraft(question);
+    } finally {
+      setTyping(false);
+      setBusy(false);
+    }
+  }, [t]);
+
   const send = useCallback(
     async (body: Record<string, unknown>, optimistic?: OutMessage) => {
+      if (requestLock.current) return;
+      requestLock.current = true;
       setBusy(true);
       setError(null);
+      const previousAwaiting = awaiting;
       setAwaiting(null);
       if (optimistic) setMessages((prev) => [...prev, optimistic]);
 
@@ -101,7 +153,28 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
         const data = (await response.json()) as ChatResponse;
         if (!response.ok) throw new Error(t(data.error ?? "Unbekannter Fehler"));
 
+        if (data.inlineAssistant) {
+          // The server did not advance or persist the flow. Restore its menu choices.
+          if (optimistic) setMessages((prev) => prev.filter((m) => m !== optimistic));
+          setAwaiting(data.awaiting ?? null);
+          setCanGoBack(Boolean(data.canGoBack));
+          const question = typeof body.text === "string" ? body.text.trim() : "";
+          if (data.inlineAssistant !== "ready") {
+            setError(t(assistantErrors[data.inlineAssistant]));
+            setDraft(question);
+          } else if (!question || question.length > MAX_QUESTION_LENGTH) {
+            setError(t(assistantErrors.invalid));
+            setDraft(question);
+          } else if (!aiConsent) {
+            setPendingAi(question);
+          } else {
+            await runInlineAssistant(question);
+          }
+          return;
+        }
         if (data.full) {
+          aiHistory.current = [];
+          setAiConsent(false);
           setMessages(data.messages.filter((m) => typingSeconds(m) === null));
         } else {
           // Die Antwort enthält die Nutzernachricht bereits — beim optimistischen
@@ -113,11 +186,13 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
       } catch (e) {
         setError(e instanceof Error ? t(e.message) : t("Verbindung fehlgeschlagen"));
         if (optimistic) setMessages((prev) => prev.filter((m) => m !== optimistic));
+        setAwaiting(previousAwaiting);
       } finally {
+        requestLock.current = false;
         setBusy(false);
       }
     },
-    [play, t],
+    [aiConsent, awaiting, play, runInlineAssistant, t],
   );
 
   // Verlauf beim Laden wiederherstellen.
@@ -128,6 +203,8 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
         const response = await fetch("/api/chat");
         const data = (await response.json()) as ChatResponse;
         if (cancelled) return;
+        aiHistory.current = [];
+        setAiConsent(false);
         setMessages(data.messages.filter((m) => typingSeconds(m) === null));
         setAwaiting(data.awaiting ?? null);
         setCanGoBack(Boolean(data.canGoBack));
@@ -153,17 +230,17 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
   }
 
   const choices = useMemo(() => {
-    const last = messages.at(-1);
+    const last = messages.findLast((m) => !m.inlineAI);
     return awaiting?.kind === "buttons" && last?.kind === "choices" ? (last as Choices) : null;
   }, [messages, awaiting]);
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
     const text = draft.trim();
-    if (!text || busy) return;
+    if (!text || busy || pendingAi || requestLock.current) return;
     setDraft("");
     setAtBottom(true);
-    void send({ text }, { role: "user", kind: "text", text });
+    void send({ text, inlineAssistant: true }, { role: "user", kind: "text", text });
   }
 
   function choose(index: number, button: { label: string; url?: string }) {
@@ -183,7 +260,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
       <Header
         status={status}
         active={busy || typing}
-        busy={busy}
+        busy={busy || pendingAi !== null}
         account={account}
         onReset={() => {
           setAtBottom(true);
@@ -191,6 +268,25 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
         }}
         onClear={() => setConfirmClear(true)}
       />
+
+      {pendingAi !== null && (
+        <InlineConsent
+          onCancel={() => {
+            setDraft(pendingAi);
+            setPendingAi(null);
+          }}
+          onConfirm={async () => {
+            if (requestLock.current) return;
+            requestLock.current = true;
+            const question = pendingAi;
+            setPendingAi(null);
+            setAiConsent(true);
+            setAtBottom(true);
+            try { await runInlineAssistant(question); }
+            finally { requestLock.current = false; }
+          }}
+        />
+      )}
 
       {confirmClear && (
         <ConfirmClear
@@ -252,7 +348,10 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
         draft={draft}
         setDraft={setDraft}
         onSubmit={submit}
-        busy={busy}
+        busy={busy || !loaded || pendingAi !== null}
+        aiConsent={aiConsent}
+        onDisableAi={() => { setAiConsent(false); aiHistory.current = []; }}
+        awaitingText={awaiting?.kind === "text"}
         error={error}
         inputRef={inputRef}
       />
@@ -394,7 +493,7 @@ function Bubble({
   startsRun,
   onImage,
 }: {
-  message: OutMessage;
+  message: DisplayMessage;
   startsRun: boolean;
   onImage: (src: string) => void;
 }) {
@@ -437,7 +536,20 @@ function Bubble({
             <img src={image} alt="" loading="lazy" className="block max-h-72 w-full object-cover" />
           </button>
         )}
-        {text && <RichText text={text} inverted={isUser} />}
+        {message.inlineAI && !isUser && <p className="mb-1 text-xs font-semibold text-muted">{t("KI-Antwort")}</p>}
+        {text && (message.inlineAI
+          ? <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{text}</p>
+          : <RichText text={text} inverted={isUser} />)}
+        {message.aiIncomplete && <p className="mt-2 text-xs text-muted">{t("Die Antwort wurde gekürzt. Du kannst eine gezielte Folgefrage stellen.")}</p>}
+        {!!message.aiSources?.length && (
+          <div className="mt-3 border-t border-line pt-3">
+            <p className="mb-2 text-xs font-semibold text-muted">{t("Passende Quellen und Tools zum Nachprüfen")}</p>
+            <div className="flex flex-wrap gap-1.5">{message.aiSources.map((ref) => (
+              <a key={ref.url} href={ref.url} target={ref.type === "official" ? "_blank" : undefined}
+                rel="noopener noreferrer" className="rounded-full border border-line px-2.5 py-1 text-xs font-medium text-accent hover:border-accent">{ref.title} ↗</a>
+            ))}</div>
+          </div>
+        )}
         {upload && (
           <a
             href={DOSSIER_UPLOAD_URL}
@@ -494,6 +606,9 @@ function Composer({
   setDraft,
   onSubmit,
   busy,
+  aiConsent,
+  onDisableAi,
+  awaitingText,
   error,
   inputRef,
   showJump,
@@ -511,6 +626,9 @@ function Composer({
   setDraft: (v: string) => void;
   onSubmit: (e: React.FormEvent) => void;
   busy: boolean;
+  aiConsent: boolean;
+  onDisableAi: () => void;
+  awaitingText: boolean;
   error: string | null;
   inputRef: React.RefObject<HTMLInputElement | null>;
   showJump: boolean;
@@ -609,13 +727,19 @@ function Composer({
           </button>
         </div>
 
+        {aiConsent && (
+          <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted">
+            <span>{t("KI für freie Fragen aktiv")}</span>
+            <button type="button" disabled={busy} onClick={onDisableAi} className="text-accent underline disabled:opacity-40">{t("KI deaktivieren")}</button>
+          </div>
+        )}
         <form onSubmit={onSubmit} className="flex items-center gap-2 py-3">
           <input
             ref={inputRef}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             disabled={busy}
-            placeholder={choices ? t("… oder frei schreiben") : t("Nachricht schreiben …")}
+            placeholder={awaitingText ? t("Nachricht schreiben …") : t("… oder frei fragen (KI)")}
             enterKeyHint="send"
             className="min-w-0 flex-1 rounded-full border border-line bg-surface-2 px-4 py-2.5 text-[15px] text-ink placeholder:text-faint transition focus:border-accent focus:bg-surface focus:outline-none disabled:opacity-60"
           />
@@ -628,6 +752,32 @@ function Composer({
             <Send />
           </button>
         </form>
+      </div>
+    </div>
+  );
+}
+
+/* --------------------------------------------------- KI-Datenverarbeitung */
+
+function InlineConsent({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) {
+  const t = useT();
+  useEffect(() => {
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") onCancel(); };
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [onCancel]);
+  return (
+    <div role="dialog" aria-modal="true" aria-labelledby="inline-ai-title" onClick={onCancel}
+      className="animate-fade fixed inset-0 z-50 grid place-items-center bg-black/60 p-6 backdrop-blur-sm">
+      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-lg)]">
+        <h2 id="inline-ai-title" className="text-lg font-semibold tracking-tight text-ink">{t("Freie Frage mit der KI beantworten")}</h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted">{t("Deine freie Frage und bis zu sechs frühere KI-Nachrichten werden an OpenAI gesendet. Antworten aus Formularen und dem Menü-Chat werden nicht mitgesendet. Der KI-Verlauf wird in dieser App nicht dauerhaft gespeichert. OpenAI kann Daten zur Missbrauchskontrolle vorübergehend speichern. Bitte gib keine vertraulichen oder identifizierenden Angaben ein.")}</p>
+        <p className="mt-2 text-xs text-muted">{t("KI-Antworten können Fehler enthalten. Die Quellen werden nicht live abgerufen.")}</p>
+        <a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-accent underline">{t("Details zur Datenverarbeitung")}</a>
+        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row">
+          <button type="button" autoFocus onClick={onCancel} className="flex-1 rounded-full border border-line-strong px-4 py-2.5 text-sm font-medium text-ink">{t("Abbrechen")}</button>
+          <button type="button" onClick={onConfirm} className="flex-1 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-accent-fg">{t("Einverstanden & KI fragen")}</button>
+        </div>
       </div>
     </div>
   );
