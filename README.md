@@ -74,6 +74,7 @@ Umgebungsvariablen (alle optional, unter **Variables** setzen, nie ins Repo):
 | `APP_URL` | öffentliche Adresse, z. B. `https://lebenplus.up.railway.app`. Auf Railway optional (dann gilt die erzeugte Domain), bei eigener Domain setzen |
 | `RESEND_API_KEY`, `MAIL_FROM` | nur als Ersatz, falls Brevo wegfällt: Versand über [Resend](https://resend.com), Absender-Domain dort bestätigen |
 | `BREVO_API_KEY` | für alle Mails: Login-Links und „Unterlagen prüfen lassen“ (Lebenslauf per Mail mit Anhang ans Team, `/tools/bewerbungsenden`). Versand über die HTTP-API von [Brevo](https://www.brevo.com), Absender `team@lebenplus-community.ch` (Domain dort authentifiziert). SMTP geht auf Railway Hobby nicht |
+| `BEWILLIGUNGSBERATUNG_TO` | optional: Empfänger der Bewilligungsberatung (Standard wie `UNTERLAGEN_TO`); Versand über den bestehenden Brevo-Maildienst |
 | `JOBS_BEWERBUNG_TO` | optional: Empfänger der Job-Anfragen von lebenplus-jobs.ch (Standard wie `UNTERLAGEN_TO`) |
 | `UNTERLAGEN_TO`, `MAIL_SENDER` | optional: Empfänger der Unterlagen (Standard `lebenschweizconsulting@gmail.com`) und Absender (`Name <adresse>`) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | für „Mit Google anmelden“, ohne fehlt der Button |
