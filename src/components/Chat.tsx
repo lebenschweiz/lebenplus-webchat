@@ -689,7 +689,7 @@ function Lightbox({ src, onClose }: { src: string; onClose: () => void }) {
 }
 
 function normaliseUrl(url: string): string {
-  if (/^https?:\/\//i.test(url) || url.startsWith("/")) return url;
+  if (/^(https?:\/\/|mailto:|tel:)/i.test(url) || url.startsWith("/")) return url;
   if (/^[\w.+-]+@/.test(url)) return `mailto:${url}`;
   return `https://${url}`;
 }

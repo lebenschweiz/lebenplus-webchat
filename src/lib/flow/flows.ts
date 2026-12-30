@@ -140,6 +140,24 @@ const TO_MAIN_MENU: Button = { label: "Zum Hauptmenü", goto: MAIN_MENU };
  * Ziele der Inline-Buttons, 2026-12-29 aus dem ManyChat-Builder ausgelesen
  * (Button-ID = ID im Platzhalter). Sie werden als Link-Buttons angehängt.
  */
+/**
+ * Kontakt für Versicherungsfragen. Früher ging der Button per Telegram an
+ * Marcel; jetzt läuft die Anfrage direkt über Mail oder WhatsApp.
+ * INSURANCE_WHATSAPP: Nummer im internationalen Format ohne + und Leerzeichen
+ * (z. B. 41791234567). Leer = kein WhatsApp-Button.
+ */
+const INSURANCE_EMAIL = "lebenschweizconsulting@gmail.com";
+const INSURANCE_WHATSAPP = "";
+const INSURANCE_TEXT = "Hallo, ich komme über Leben+ und habe eine Frage zu meiner Versicherung. Es geht konkret um: ";
+const INSURANCE_MAIL: Button = {
+  label: "✉️ Per Mail anfragen",
+  url: `mailto:${INSURANCE_EMAIL}?subject=${encodeURIComponent("Versicherungsfrage über Leben+")}&body=${encodeURIComponent(INSURANCE_TEXT)}`,
+};
+const INSURANCE_WA: Button[] = INSURANCE_WHATSAPP
+  ? [{ label: "💬 Per WhatsApp anfragen", url: `https://wa.me/${INSURANCE_WHATSAPP}?text=${encodeURIComponent(INSURANCE_TEXT)}` }]
+  : [];
+const INSURANCE_NODE = "fb112bc4-6ac2-4818-b670-c7c1463ff2bd";
+
 const INLINE_LINKS: Record<string, Button> = {
   // Online-Bewerbungstraining (Google Form)
   "57ee46cb-caba-4f1c-9e73-c529fbb5cf8a": { label: "Zur Anmeldung", url: "https://forms.gle/oGZaJncGzM3psxZH9" },
@@ -155,12 +173,10 @@ const INLINE_LINKS: Record<string, Button> = {
   "a52ab446-2284-41a5-8854-c007410da549": { label: "SwissCaution", url: "https://www.swisscaution.ch/de/" },
   "1353326c-4d89-47b8-a92b-77cb9e2e7f96": { label: "Anbieter vergleichen", url: "https://www.mietkautionschweiz.ch/privatkunden/vergleich" },
   "3f0167a6-8ac2-4472-ac59-243a4d365d9d": { label: "goCaution", url: "https://www.gocaution.ch/de" },
-  // Telegram-Kanal und Direktkontakt (gibt es nur in Telegram)
+  // Telegram-Kanal (gibt es nur in Telegram)
   "9075111f-36d2-4033-8ec2-8875a245fe59": { label: "Groundzero-Official", url: "https://t.me/+dddtIfHI6oMzMzE0" },
-  "5efb25a6-43c5-4965-9e5a-4e1676919f8d": {
-    label: "Marcel schreiben",
-    url: "https://t.me/Marcelkandlen?text=Hallo%20Marcel%2C%20ich%20komme%20%C3%BCber%20Leben%2B%20und%20habe%20eine%20Frage%20zu%20meiner%20Versicherung.%20Es%20geht%20konkret%20um%3A%20_____",
-  },
+  // Versicherungsfragen: direkt per Mail oder WhatsApp statt Telegram an Marcel
+  "5efb25a6-43c5-4965-9e5a-4e1676919f8d": INSURANCE_MAIL,
 };
 const ANCHOR = /<<inline-button-anchor:([^>]+)>>/g;
 
@@ -259,6 +275,20 @@ function fixNode(flowId: string, node: Node): Node {
       text: node.text
         .replace(/hier ist der Link:\n🔗 Kautionsversicherung jetzt prüfen/, "klick unten 👇")
         .replace(/\n\noder hier:/, ""),
+    };
+  }
+  if (node.id === INSURANCE_NODE && node.type === "message") {
+    // Kein Telegram-Kontakt zu Marcel mehr: Anfrage direkt per Mail oder WhatsApp.
+    const buttons = node.buttons ?? [];
+    const i = buttons.findIndex((b) => b === INSURANCE_MAIL);
+    node = {
+      ...node,
+      text: node.text.replace(
+        /Zusätzlich haben wir dir[\s\S]*$/,
+        `Für Fragen oder eine persönliche Beratung schreib uns direkt per ${INSURANCE_WA.length ? "Mail oder WhatsApp" : "Mail"} 👇\n\n` +
+          "Die Nachricht öffnet sich mit einer kurzen Vorlage. Ergänz 1 Satz, worum es geht – wir melden uns persönlich bei dir.",
+      ),
+      buttons: i < 0 ? buttons : [...buttons.slice(0, i + 1), ...INSURANCE_WA, ...buttons.slice(i + 1)],
     };
   }
   if (node.id === DOSSIER_CHECK_NODE && node.type === "message") {
