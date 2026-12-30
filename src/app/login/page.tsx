@@ -3,8 +3,12 @@ import AccountShell, { Notice, primaryButton, secondaryButton } from "@/componen
 import { AppChallengeInput, GoogleLoginLink } from "@/components/NativeLogin";
 import { googleEnabled } from "@/lib/auth/google";
 import { currentUser, safeNext } from "@/lib/auth/session";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Anmelden — Lebenplus" };
+export async function generateMetadata() {
+  const { t } = await getT();
+  return { title: `${t("Anmelden")} — Lebenplus` };
+}
 
 const ERRORS: Record<string, string> = {
   email: "Bitte gib eine gültige E-Mail-Adresse ein.",
@@ -19,22 +23,23 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
   const next = safeNext(params.next);
   if (await currentUser()) redirect(next);
+  const { t } = await getT();
 
   const sent = typeof params.gesendet === "string" ? params.gesendet : null;
-  const error = typeof params.fehler === "string" ? ERRORS[params.fehler] : null;
+  const error = typeof params.fehler === "string" && ERRORS[params.fehler] ? t(ERRORS[params.fehler]) : null;
 
   return (
-    <AccountShell title="Anmelden">
-      <h2 className="text-xl font-semibold tracking-tight text-ink">Bei Lebenplus anmelden</h2>
+    <AccountShell title={t("Anmelden")}>
+      <h2 className="text-xl font-semibold tracking-tight text-ink">{t("Bei Lebenplus anmelden")}</h2>
       <p className="mt-1.5 mb-6 text-sm text-muted">
-        Mitglieder schalten mit ihrem Konto alle Premiuminhalte im Chat frei. Ein Passwort brauchst du nicht.
+        {t("Mitglieder schalten mit ihrem Konto alle Premiuminhalte im Chat frei. Ein Passwort brauchst du nicht.")}
       </p>
 
       {error && <Notice tone="error">{error}</Notice>}
       {sent && (
         <Notice tone="success">
-          Wir haben dir eine Mail an <strong>{sent}</strong> geschickt. Gib den 6-stelligen Code hier ein, dann bleibst
-          du genau hier angemeldet. Schau notfalls auch im Spam-Ordner nach.
+          {t("Wir haben dir eine Mail geschickt an")} <strong>{sent}</strong>.{" "}
+          {t("Gib den 6-stelligen Code hier ein, dann bleibst du genau hier angemeldet. Schau notfalls auch im Spam-Ordner nach.")}
         </Notice>
       )}
 
@@ -43,7 +48,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <input type="hidden" name="next" value={next} />
           <input type="hidden" name="email" value={sent} />
           <label htmlFor="code" className="block text-sm font-medium text-ink">
-            Code aus der Mail
+            {t("Code aus der Mail")}
           </label>
           <input
             id="code"
@@ -59,7 +64,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             className="w-full rounded-xl border border-line-strong bg-surface-2 px-3.5 py-2.5 text-center text-xl tracking-[0.4em] text-ink outline-none placeholder:text-faint focus:border-accent"
           />
           <button type="submit" className={primaryButton}>
-            Anmelden
+            {t("Anmelden")}
           </button>
         </form>
       )}
@@ -68,11 +73,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <>
           <GoogleLoginLink next={next} className={secondaryButton}>
             <GoogleIcon />
-            Mit Google anmelden
+            {t("Mit Google anmelden")}
           </GoogleLoginLink>
           <div className="my-5 flex items-center gap-3 text-xs text-faint">
             <span className="h-px flex-1 bg-line" />
-            oder
+            {t("oder")}
             <span className="h-px flex-1 bg-line" />
           </div>
         </>
@@ -82,7 +87,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <input type="hidden" name="next" value={next} />
         <AppChallengeInput />
         <label htmlFor="email" className="block text-sm font-medium text-ink">
-          E-Mail-Adresse
+          {t("E-Mail-Adresse")}
         </label>
         <input
           id="email"
@@ -90,17 +95,17 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           type="email"
           required
           autoComplete="email"
-          placeholder="du@beispiel.de"
+          placeholder={t("du@beispiel.de")}
           defaultValue={sent ?? ""}
           className="w-full rounded-xl border border-line-strong bg-surface-2 px-3.5 py-2.5 text-[15px] text-ink outline-none placeholder:text-faint focus:border-accent"
         />
         <button type="submit" className={sent ? secondaryButton : primaryButton}>
-          {sent ? "Neuen Code schicken" : "Login-Code schicken"}
+          {sent ? t("Neuen Code schicken") : t("Login-Code schicken")}
         </button>
       </form>
 
       <p className="mt-6 text-xs text-faint">
-        Nutze dieselbe E-Mail-Adresse, mit der du dein Abo bezahlt hast — darüber ordnen wir es deinem Konto zu.
+        {t("Nutze dieselbe E-Mail-Adresse, mit der du dein Abo bezahlt hast — darüber ordnen wir es deinem Konto zu.")}
       </p>
     </AccountShell>
   );

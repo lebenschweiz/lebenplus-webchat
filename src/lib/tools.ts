@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import type { Lang } from "./i18n/lang";
 
 /**
  * Wer ein Tool nutzen darf:
@@ -81,8 +82,10 @@ export async function readToolFile(tool: string, parts: string[]): Promise<{ bod
  * Hell/Dunkel) und unten links die Leiste mit „Zurück zum Chat“.
  * Das Skript steht ganz oben im <head>, damit nichts in falschen Farben aufblitzt.
  */
-export function addToolChrome(html: string): string {
-  const tag = `<script src="/lp/tool-theme.js"></script>`;
+export function addToolChrome(html: string, lang: Lang = "de"): string {
+  let tag = `<script src="/lp/tool-theme.js"></script>`;
+  // Auf Russisch übersetzt Google Translate die (deutschen) Tool-Seiten im Browser, siehe public/lp/tool-translate.js.
+  if (lang === "ru") tag += `<script src="/lp/tool-translate.js"></script>`;
   if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, (m) => `${m}${tag}`);
   return tag + html;
 }

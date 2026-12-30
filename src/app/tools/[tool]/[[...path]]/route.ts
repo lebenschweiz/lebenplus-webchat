@@ -1,5 +1,6 @@
 import { currentUser } from "@/lib/auth/session";
 import { isPremium } from "@/lib/billing";
+import { langFromCookieHeader } from "@/lib/i18n/lang";
 import { addToolChrome, readToolFile, toolNeedsPremium, TOOLS } from "@/lib/tools";
 
 export const runtime = "nodejs";
@@ -30,12 +31,14 @@ export async function GET(request: Request, ctx: RouteContext<"/tools/[tool]/[[.
   const file = await readToolFile(tool, path);
   if (!file) return new Response("Nicht gefunden.", { status: 404 });
 
-  const body = file.type.startsWith("text/html") ? addToolChrome(file.body.toString("utf8")) : new Uint8Array(file.body);
+  const body = file.type.startsWith("text/html") ? addToolChrome(file.body.toString("utf8"), langFromCookieHeader(request.headers.get("cookie"))) : new Uint8Array(file.body);
   return new Response(body, {
     headers: {
       "Content-Type": file.type,
       // Nur im Browser des Mitglieds zwischenspeichern, nie in geteilten Caches.
       "Cache-Control": "private, max-age=300",
+      // HTML hängt von der Sprache ab (Cookie lp_lang), siehe addToolChrome.
+      Vary: "Cookie",
       "X-Robots-Tag": "noindex",
     },
   });

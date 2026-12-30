@@ -7,6 +7,7 @@ import RichText from "./RichText";
 import { ArrowDown, ArrowLeft, Close, ExternalLink, Home, Refresh, Send, Trash, User, Users } from "./icons";
 import { BrandMark, Wordmark } from "./Brand";
 import ThemeToggle from "./ThemeToggle";
+import { useT } from "./LangProvider";
 
 type Awaiting = null | { kind: "buttons" | "text" };
 type Choices = Extract<OutMessage, { kind: "choices" }>;
@@ -53,6 +54,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [atBottom, setAtBottom] = useState(true);
   const [confirmClear, setConfirmClear] = useState(false);
+  const t = useT();
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -96,7 +98,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
           body: JSON.stringify(body),
         });
         const data = (await response.json()) as ChatResponse;
-        if (!response.ok) throw new Error(data.error ?? "Unbekannter Fehler");
+        if (!response.ok) throw new Error(t(data.error ?? "Unbekannter Fehler"));
 
         if (data.full) {
           setMessages(data.messages.filter((m) => typingSeconds(m) === null));
@@ -108,13 +110,13 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
         setAwaiting(data.awaiting ?? null);
         setCanGoBack(Boolean(data.canGoBack));
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Verbindung fehlgeschlagen");
+        setError(e instanceof Error ? t(e.message) : t("Verbindung fehlgeschlagen"));
         if (optimistic) setMessages((prev) => prev.filter((m) => m !== optimistic));
       } finally {
         setBusy(false);
       }
     },
-    [play],
+    [play, t],
   );
 
   // Verlauf beim Laden wiederherstellen.
@@ -129,7 +131,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
         setAwaiting(data.awaiting ?? null);
         setCanGoBack(Boolean(data.canGoBack));
       } catch {
-        if (!cancelled) setError("Chat konnte nicht geladen werden.");
+        if (!cancelled) setError(t("Chat konnte nicht geladen werden."));
       } finally {
         if (!cancelled) setLoaded(true);
       }
@@ -137,7 +139,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (atBottom) scrollToBottom(messages.length > 3 ? "smooth" : "auto");
@@ -173,7 +175,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
     void send({ buttonIndex: index }, { role: "user", kind: "text", text: button.label });
   }
 
-  const status = busy || typing ? "schreibt …" : "Online — antwortet sofort";
+  const status = busy || typing ? t("schreibt …") : t("Online — antwortet sofort");
 
   return (
     <div className="lp-photo lp-photo-see relative flex h-dvh flex-col bg-bg">
@@ -244,7 +246,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
           if (busy) return;
           setAtBottom(true);
           // "Hauptmenü" ist ein Keyword des Welcome-Flows (siehe flows.ts).
-          void send({ text: "Hauptmenü" }, { role: "user", kind: "text", text: "Hauptmenü" });
+          void send({ text: "Hauptmenü" }, { role: "user", kind: "text", text: t("Hauptmenü") });
         }}
         draft={draft}
         setDraft={setDraft}
@@ -276,6 +278,7 @@ function Header({
   onReset: () => void;
   onClear: () => void;
 }) {
+  const t = useT();
   return (
     <header className="z-10 border-b border-line bg-surface/85 backdrop-blur-md">
       <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 sm:px-6">
@@ -295,16 +298,16 @@ function Header({
           </p>
         </div>
 
-        <IconButton label="Gespräch neu starten" onClick={onReset} disabled={busy}>
+        <IconButton label={t("Gespräch neu starten")} onClick={onReset} disabled={busy}>
           <Refresh />
         </IconButton>
-        <IconButton label="Chat-Verlauf löschen" onClick={onClear} disabled={busy}>
+        <IconButton label={t("Chat-Verlauf löschen")} onClick={onClear} disabled={busy}>
           <Trash />
         </IconButton>
         <Link
           href="/gruppen"
-          title="Chatgruppen"
-          aria-label="Chatgruppen"
+          title={t("Chatgruppen")}
+          aria-label={t("Chatgruppen")}
           className="grid h-9 w-9 place-items-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-ink"
         >
           <Users />
@@ -319,17 +322,18 @@ function Header({
 
 /** Anmelden bzw. Konto — normale Navigation, der Chatverlauf bleibt erhalten. */
 function AccountLink({ account }: { account: ChatAccount | null }) {
+  const t = useT();
   if (!account) {
     return (
       <a
         href="/login"
         className="ml-1 rounded-full bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-accent-fg transition hover:bg-accent-hover"
       >
-        Anmelden
+        {t("Anmelden")}
       </a>
     );
   }
-  const label = account.premium ? `Konto (Premium): ${account.email}` : `Konto: ${account.email}`;
+  const label = account.premium ? `${t("Konto (Premium)")}: ${account.email}` : `${t("Konto")}: ${account.email}`;
   return (
     <a
       href="/konto"
@@ -385,6 +389,7 @@ function Bubble({
   startsRun: boolean;
   onImage: (src: string) => void;
 }) {
+  const t = useT();
   const isUser = message.role === "user";
   const text = "text" in message ? message.text : "";
   const image = "image" in message ? message.image : undefined;
@@ -416,7 +421,7 @@ function Bubble({
             type="button"
             onClick={() => onImage(image)}
             className="mb-2 block w-full overflow-hidden rounded-xl border border-line/60 transition hover:opacity-95"
-            aria-label="Bild vergrößern"
+            aria-label={t("Bild vergrößern")}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={image} alt="" loading="lazy" className="block max-h-72 w-full object-cover" />
@@ -492,13 +497,14 @@ function Composer({
   showJump: boolean;
   onJump: () => void;
 }) {
+  const t = useT();
   return (
     <div className="relative z-10 border-t border-line bg-surface/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
       {showJump && (
         <button
           type="button"
           onClick={onJump}
-          aria-label="Zum neuesten Beitrag springen"
+          aria-label={t("Zum neuesten Beitrag springen")}
           className="animate-fade absolute -top-12 left-1/2 z-20 -translate-x-1/2 rounded-full border border-line bg-surface p-2.5 text-muted shadow-[var(--shadow-md)] transition hover:text-ink"
         >
           <ArrowDown />
@@ -568,7 +574,7 @@ function Composer({
             className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[13px] font-medium text-muted transition hover:border-line-strong hover:text-ink disabled:opacity-40"
           >
             <ArrowLeft />
-            Zurück
+            {t("Zurück")}
           </button>
           <button
             type="button"
@@ -577,7 +583,7 @@ function Composer({
             className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[13px] font-medium text-muted transition hover:border-line-strong hover:text-ink disabled:opacity-40"
           >
             <Home />
-            Zurück ins Menü
+            {t("Zurück ins Menü")}
           </button>
         </div>
 
@@ -587,14 +593,14 @@ function Composer({
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             disabled={busy}
-            placeholder={choices ? "… oder frei schreiben" : "Nachricht schreiben …"}
+            placeholder={choices ? t("… oder frei schreiben") : t("Nachricht schreiben …")}
             enterKeyHint="send"
             className="min-w-0 flex-1 rounded-full border border-line bg-surface-2 px-4 py-2.5 text-[15px] text-ink placeholder:text-faint transition focus:border-accent focus:bg-surface focus:outline-none disabled:opacity-60"
           />
           <button
             type="submit"
             disabled={busy || !draft.trim()}
-            aria-label="Senden"
+            aria-label={t("Senden")}
             className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-accent-fg transition hover:bg-accent-hover disabled:opacity-35"
           >
             <Send />
@@ -608,6 +614,7 @@ function Composer({
 /* ------------------------------------------------------- Verlauf löschen */
 
 function ConfirmClear({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) {
+  const t = useT();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
     document.addEventListener("keydown", onKey);
@@ -627,10 +634,10 @@ function ConfirmClear({ onCancel, onConfirm }: { onCancel: () => void; onConfirm
         className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-lg)]"
       >
         <h2 id="clear-title" className="text-[17px] font-semibold tracking-tight text-ink">
-          Chat-Verlauf löschen?
+          {t("Chat-Verlauf löschen?")}
         </h2>
         <p className="mt-2 text-sm text-muted">
-          Alle Nachrichten in diesem Chat werden endgültig gelöscht. Danach startest du neu im Hauptmenü.
+          {t("Alle Nachrichten in diesem Chat werden endgültig gelöscht. Danach startest du neu im Hauptmenü.")}
         </p>
         <div className="mt-6 flex gap-2">
           <button
@@ -638,7 +645,7 @@ function ConfirmClear({ onCancel, onConfirm }: { onCancel: () => void; onConfirm
             onClick={onCancel}
             className="flex-1 rounded-full border border-line-strong px-4 py-2.5 text-sm font-medium text-ink transition hover:border-accent hover:text-accent"
           >
-            Abbrechen
+            {t("Abbrechen")}
           </button>
           <button
             type="button"
@@ -646,7 +653,7 @@ function ConfirmClear({ onCancel, onConfirm }: { onCancel: () => void; onConfirm
             autoFocus
             className="flex-1 rounded-full bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
           >
-            Löschen
+            {t("Löschen")}
           </button>
         </div>
       </div>
@@ -657,6 +664,7 @@ function ConfirmClear({ onCancel, onConfirm }: { onCancel: () => void; onConfirm
 /* ----------------------------------------------------------------- Lightbox */
 
 function Lightbox({ src, onClose }: { src: string; onClose: () => void }) {
+  const t = useT();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
@@ -672,7 +680,7 @@ function Lightbox({ src, onClose }: { src: string; onClose: () => void }) {
     >
       <button
         onClick={onClose}
-        aria-label="Schließen"
+        aria-label={t("Schließen")}
         className="absolute top-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
       >
         <Close />

@@ -7,6 +7,9 @@ import { AGB_FIELD } from "@/lib/flow/flows";
 import { store } from "@/lib/store";
 import { accountFields, withAccount } from "@/lib/auth/chat";
 import type { OutMessage, Session } from "@/lib/flow/types";
+import { translateFlows, translateMessages } from "@/lib/i18n/flows";
+import { langFromCookieHeader, type Lang } from "@/lib/i18n/lang";
+import { translate } from "@/lib/i18n/ui";
 
 // node:sqlite laeuft nicht im Edge-Runtime.
 export const runtime = "nodejs";
@@ -15,11 +18,16 @@ export const runtime = "nodejs";
  * Engine neu bauen, sobald im Prozessboard etwas gespeichert wurde —
  * currentFlows() liefert bis dahin dasselbe Array zurueck.
  */
-let cached: { flows: ReturnType<typeof currentFlows>; engine: FlowEngine } | null = null;
-function engine(): FlowEngine {
+const cached = new Map<Lang, { flows: ReturnType<typeof currentFlows>; engine: FlowEngine }>();
+/** Je Sprache eine Engine; die Flows sind dieselben, nur Texte und Labels übersetzt. */
+function engine(lang: Lang): FlowEngine {
   const flows = currentFlows();
-  if (cached?.flows !== flows) cached = { flows, engine: new FlowEngine(flows, externalContext) };
-  return cached.engine;
+  let entry = cached.get(lang);
+  if (entry?.flows !== flows) {
+    entry = { flows, engine: new FlowEngine(translateFlows(flows, lang), externalContext) };
+    cached.set(lang, entry);
+  }
+  return entry.engine;
 }
 
 const COOKIE = "chat_session";
@@ -46,8 +54,8 @@ interface ChatPayload {
   full?: boolean;
 }
 
-function respond(payload: ChatPayload) {
-  const response = NextResponse.json(payload);
+function respond(payload: ChatPayload, lang: Lang) {
+  const response = NextResponse.json({ ...payload, messages: translateMessages(payload.messages, lang) });
   response.cookies.set(COOKIE, payload.sessionId, {
     httpOnly: true,
     sameSite: "lax",
@@ -57,8 +65,8 @@ function respond(payload: ChatPayload) {
   return response;
 }
 
-async function startFresh(sessionId: string, carry: Session["fields"] = {}) {
-  const { session, messages } = engine().start(sessionId, { ...carry, ...(await accountFields()) });
+async function startFresh(lang: Lang, sessionId: string, carry: Session["fields"] = {}) {
+  const { session, messages } = engine(lang).start(sessionId, { ...carry, ...(await accountFields()) });
   store.clearSnapshots(sessionId);
   store.save(session);
   store.appendMessages(sessionId, messages);
@@ -67,13 +75,14 @@ async function startFresh(sessionId: string, carry: Session["fields"] = {}) {
 
 /** Verlauf einer bestehenden Session laden (oder eine neue starten). */
 export async function GET(request: Request) {
+  const lang = langFromCookieHeader(request.headers.get("cookie"));
   const cookie = readCookie(request);
   const existing = cookie ? store.load(cookie) : null;
 
   if (!existing) {
     const id = cookie ?? randomUUID();
-    const { session, messages } = await startFresh(id);
-    return respond({ sessionId: id, messages, awaiting: session.awaiting, canGoBack: false, full: true });
+    const { session, messages } = await startFresh(lang, id);
+    return respond({ sessionId: id, messages, awaiting: session.awaiting, canGoBack: false, full: true }, lang);
   }
 
   return respond({
@@ -82,10 +91,11 @@ export async function GET(request: Request) {
     awaiting: existing.awaiting,
     canGoBack: store.hasSnapshot(existing.id),
     full: true,
-  });
+  }, lang);
 }
 
 export async function POST(request: Request) {
+  const lang = langFromCookieHeader(request.headers.get("cookie"));
   let body: ChatRequest;
   try {
     body = (await request.json()) as ChatRequest;
@@ -101,14 +111,14 @@ export async function POST(request: Request) {
     const previous = store.load(sessionId);
     const accepted = previous?.tags.includes("AGB_ACCEPTED") || previous?.fields[AGB_FIELD] === true;
     if (body.clear) store.deleteSession(sessionId);
-    const { session, messages } = await startFresh(id, accepted ? { [AGB_FIELD]: true } : {});
-    return respond({ sessionId: id, messages, awaiting: session.awaiting, canGoBack: false, full: true });
+    const { session, messages } = await startFresh(lang, id, accepted ? { [AGB_FIELD]: true } : {});
+    return respond({ sessionId: id, messages, awaiting: session.awaiting, canGoBack: false, full: true }, lang);
   }
 
   const current = store.load(sessionId);
   if (!current) {
-    const { session, messages } = await startFresh(sessionId);
-    return respond({ sessionId, messages, awaiting: session.awaiting, canGoBack: false, full: true });
+    const { session, messages } = await startFresh(lang, sessionId);
+    return respond({ sessionId, messages, awaiting: session.awaiting, canGoBack: false, full: true }, lang);
   }
 
   if (body.back) {
@@ -120,7 +130,7 @@ export async function POST(request: Request) {
         awaiting: current.awaiting,
         canGoBack: false,
         full: true,
-      });
+      }, lang);
     }
     store.truncateMessagesAfter(sessionId, previous.lastMessageId);
     store.save(previous.session);
@@ -130,7 +140,7 @@ export async function POST(request: Request) {
       awaiting: previous.session.awaiting,
       canGoBack: store.hasSnapshot(sessionId),
       full: true,
-    });
+    }, lang);
   }
 
   if (typeof body.buttonIndex !== "number" && !body.text?.trim()) {
@@ -140,7 +150,7 @@ export async function POST(request: Request) {
   try {
     // Zustand vor der Eingabe sichern, damit "Zurueck" ihn wiederherstellen kann.
     store.pushSnapshot(current);
-    const { session, messages } = await engine().handleInput(withAccount(current, await accountFields()), {
+    const { session, messages } = await engine(lang).handleInput(withAccount(current, await accountFields()), {
       text: body.text,
       buttonIndex: body.buttonIndex,
     });
@@ -151,10 +161,10 @@ export async function POST(request: Request) {
       messages,
       awaiting: session.awaiting,
       canGoBack: store.hasSnapshot(sessionId),
-    });
+    }, lang);
   } catch (error) {
     console.error("Flow-Fehler:", error);
-    return NextResponse.json({ error: "Der Flow konnte nicht fortgesetzt werden." }, { status: 500 });
+    return NextResponse.json({ error: translate(lang, "Der Flow konnte nicht fortgesetzt werden.") }, { status: 500 });
   }
 }
 

@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { BrandMark } from "./Brand";
 import ThemeToggle from "./ThemeToggle";
+import { getT } from "@/lib/i18n/server";
 
 /**
  * Rahmen fuer Login- und Kontoseite: gleiche Farben und Kopfzeile wie der
  * Chat, damit der Wechsel nicht wie eine fremde Seite wirkt.
  */
-export default function AccountShell({ title, children }: { title: string; children: React.ReactNode }) {
+export default async function AccountShell({ title, children }: { title: string; children: React.ReactNode }) {
+  const { t } = await getT();
   return (
     <div className="lp-photo lp-photo-berge flex min-h-dvh flex-col bg-bg">
       <header className="border-b border-line bg-surface/85 backdrop-blur-md">
@@ -14,14 +16,14 @@ export default function AccountShell({ title, children }: { title: string; child
           <Link
             href="/"
             className="shrink-0"
-            aria-label="Zurück zum Chat"
+            aria-label={t("Zurück zum Chat")}
           >
           <BrandMark size={36} />
         </Link>
           <h1 className="flex-1 truncate text-[15px] font-semibold tracking-tight text-ink">{title}</h1>
           <ThemeToggle />
           <Link href="/" className="text-sm font-medium text-accent hover:text-accent-hover">
-            Zum Chat
+            {t("Zum Chat")}
           </Link>
         </div>
       </header>

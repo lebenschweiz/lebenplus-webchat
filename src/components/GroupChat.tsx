@@ -6,6 +6,7 @@ import type { GroupEvent, GroupMessage } from "@/lib/groups";
 import RichText from "./RichText";
 import { ArrowLeft, Close, Send } from "./icons";
 import ThemeToggle from "./ThemeToggle";
+import { useT } from "./LangProvider";
 
 const MAX_LENGTH = 2000;
 
@@ -31,6 +32,7 @@ export default function GroupChat({
   me: { id: string; moderator: boolean };
 }) {
   const [messages, setMessages] = useState(initialMessages);
+  const t = useT();
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,12 +81,12 @@ export default function GroupChat({
         body: JSON.stringify({ text }),
       });
       const data = (await response.json()) as { message?: GroupMessage; error?: string };
-      if (!response.ok || !data.message) throw new Error(data.error ?? "Senden fehlgeschlagen.");
+      if (!response.ok || !data.message) throw new Error(t(data.error ?? "Senden fehlgeschlagen."));
       setDraft("");
       stickToBottom.current = true;
       setMessages((current) => merge(current, data.message!));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Senden fehlgeschlagen.");
+      setError(e instanceof Error ? e.message : t("Senden fehlgeschlagen."));
     } finally {
       setSending(false);
     }
@@ -106,8 +108,8 @@ export default function GroupChat({
         <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 sm:px-6">
           <Link
             href="/gruppen"
-            title="Alle Gruppen"
-            aria-label="Alle Gruppen"
+            title={t("Alle Gruppen")}
+            aria-label={t("Alle Gruppen")}
             className="grid h-9 w-9 place-items-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-ink"
           >
             <ArrowLeft />
@@ -118,12 +120,12 @@ export default function GroupChat({
               <span
                 className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${connected ? "bg-emerald-500" : "bg-faint"}`}
               />
-              {connected ? group.description : "Verbinde …"}
+              {connected ? group.description : t("Verbinde …")}
             </p>
           </div>
           <ThemeToggle />
           <Link href="/" className="text-sm font-medium text-accent hover:text-accent-hover">
-            Zum Chat
+            {t("Zum Chat")}
           </Link>
         </div>
       </header>
@@ -131,7 +133,7 @@ export default function GroupChat({
       <div ref={scrollRef} onScroll={onScroll} className="scroll-slim flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-1 px-4 py-6 sm:px-6">
           {messages.length === 0 && (
-            <p className="py-10 text-center text-sm text-muted">Noch keine Nachrichten. Schreib die erste!</p>
+            <p className="py-10 text-center text-sm text-muted">{t("Noch keine Nachrichten. Schreib die erste!")}</p>
           )}
           {messages.map((message, index) => {
             const mine = message.userId === me.id;
@@ -161,8 +163,8 @@ export default function GroupChat({
                     <button
                       type="button"
                       onClick={() => void remove(message.id)}
-                      title="Nachricht löschen"
-                      aria-label="Nachricht löschen"
+                      title={t("Nachricht löschen")}
+                      aria-label={t("Nachricht löschen")}
                       className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-faint opacity-0 transition group-hover:opacity-100 hover:text-ink focus:opacity-100"
                     >
                       <Close />
@@ -189,13 +191,13 @@ export default function GroupChat({
             }}
             rows={1}
             maxLength={MAX_LENGTH}
-            placeholder={`Nachricht an ${group.name}`}
+            placeholder={`${t("Nachricht an")} ${group.name}`}
             className="max-h-40 min-h-[42px] flex-1 resize-none rounded-2xl border border-line-strong bg-surface px-4 py-2.5 text-[15px] text-ink outline-none focus:border-accent"
           />
           <button
             type="submit"
             disabled={!draft.trim() || sending}
-            aria-label="Senden"
+            aria-label={t("Senden")}
             className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-accent text-accent-fg transition hover:bg-accent-hover disabled:opacity-40"
           >
             <Send />

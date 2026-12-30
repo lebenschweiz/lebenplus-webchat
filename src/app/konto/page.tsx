@@ -5,8 +5,12 @@ import { currentUser } from "@/lib/auth/session";
 import { isPremium, simulationAllowed, stripeEnabled } from "@/lib/billing";
 import { isModerator } from "@/lib/groups";
 import { TOOLS } from "@/lib/tools";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Dein Konto — Lebenplus" };
+export async function generateMetadata() {
+  const { t } = await getT();
+  return { title: `${t("Dein Konto")} — Lebenplus` };
+}
 
 const ERRORS: Record<string, string> = {
   checkout: "Die Zahlungsseite konnte nicht geöffnet werden. Bitte versuch es gleich nochmal.",
@@ -17,24 +21,25 @@ export default async function AccountPage({ searchParams }: PageProps<"/konto">)
   const params = await searchParams;
   const user = await currentUser();
   if (!user) redirect("/login?next=/konto");
+  const { t } = await getT();
 
   // Direkt nach dem Bezahlen am Cache vorbei bei Stripe nachfragen.
   const justPaid = params.bezahlt === "1";
   const premium = await isPremium(user, { force: justPaid });
-  const error = typeof params.fehler === "string" ? ERRORS[params.fehler] : null;
+  const error = typeof params.fehler === "string" && ERRORS[params.fehler] ? t(ERRORS[params.fehler]) : null;
 
   return (
-    <AccountShell title="Dein Konto">
-      <p className="text-xs font-medium uppercase tracking-wide text-faint">Angemeldet als</p>
+    <AccountShell title={t("Dein Konto")}>
+      <p className="text-xs font-medium uppercase tracking-wide text-faint">{t("Angemeldet als")}</p>
       <p className="mt-0.5 mb-6 truncate text-[15px] font-medium text-ink">{user.email}</p>
 
       {error && <Notice tone="error">{error}</Notice>}
       {typeof params.tool === "string" && !premium && (
         <Notice>
-          <strong className="block">Premium freischalten</strong>
+          <strong className="block">{t("Premium freischalten")}</strong>
           {TOOLS[params.tool]
-            ? `„${TOOLS[params.tool].title}“ ist ein Premium-Tool. Mit dem Abo nutzt du es und alle anderen Premium-Inhalte.`
-            : "Dieses Tool ist für Mitglieder mit Abo."}
+            ? `„${TOOLS[params.tool].title}“ ${t("ist ein Premium-Tool. Mit dem Abo nutzt du es und alle anderen Premium-Inhalte.")}`
+            : t("Dieses Tool ist für Mitglieder mit Abo.")}
         </Notice>
       )}
       {params.simulation === "1" && (
@@ -45,32 +50,32 @@ export default async function AccountPage({ searchParams }: PageProps<"/konto">)
               als zahlend.
             </>
           ) : (
-            <>Die Bezahlung ist noch nicht eingerichtet. Bitte versuche es später noch einmal.</>
+            <>{t("Die Bezahlung ist noch nicht eingerichtet. Bitte versuche es später noch einmal.")}</>
           )}
         </Notice>
       )}
       {justPaid && !premium && (
         <Notice>
-          Danke! Deine Zahlung wird noch verarbeitet. Lade die Seite in einem Moment neu, dann ist dein Zugang aktiv.
+          {t("Danke! Deine Zahlung wird noch verarbeitet. Lade die Seite in einem Moment neu, dann ist dein Zugang aktiv.")}
         </Notice>
       )}
 
       {premium ? (
         <>
           <div className="mb-6 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-            <strong className="block text-[15px]">Premium aktiv ✅</strong>
-            Du hast Zugriff auf alle Inhalte im Chat.
+            <strong className="block text-[15px]">{t("Premium aktiv ✅")}</strong>
+            {t("Du hast Zugriff auf alle Inhalte im Chat.")}
           </div>
           <Link href="/" className={primaryButton}>
-            Zum Chat
+            {t("Zum Chat")}
           </Link>
           <Link href="/gruppen" className={`${secondaryButton} mt-3`}>
-            Zu den Chatgruppen
+            {t("Zu den Chatgruppen")}
           </Link>
           {stripeEnabled() && user.stripeCustomerId && (
             <form action="/api/billing/portal" method="post" className="mt-3">
               <button type="submit" className={secondaryButton}>
-                Abo verwalten
+                {t("Abo verwalten")}
               </button>
             </form>
           )}
@@ -78,17 +83,16 @@ export default async function AccountPage({ searchParams }: PageProps<"/konto">)
       ) : (
         <>
           <div className="mb-6 rounded-xl bg-surface-2 px-4 py-3 text-sm text-muted">
-            <strong className="block text-[15px] text-ink">Noch kein aktives Abo</strong>
-            Mit einem Abo schaltest du alle Mitgliederinhalte im Chat frei, zum Beispiel den Bewilligungsguide, die Netzwerk-Events, die persönliche Beratung und die Chatgruppen der Community.
+            <strong className="block text-[15px] text-ink">{t("Noch kein aktives Abo")}</strong>
+            {t("Mit einem Abo schaltest du alle Mitgliederinhalte im Chat frei, zum Beispiel den Bewilligungsguide, die Netzwerk-Events, die persönliche Beratung und die Chatgruppen der Community.")}
           </div>
           <form action="/api/billing/checkout" method="post">
             <button type="submit" className={primaryButton}>
-              Premium freischalten
+              {t("Premium freischalten")}
             </button>
           </form>
           <p className="mt-3 text-xs text-faint">
-            Schon bezahlt, zum Beispiel über Telegram? Dann melde dich mit derselben E-Mail-Adresse an, die du beim
-            Bezahlen angegeben hast.
+            {t("Schon bezahlt, zum Beispiel über Telegram? Dann melde dich mit derselben E-Mail-Adresse an, die du beim Bezahlen angegeben hast.")}
           </p>
         </>
       )}
@@ -101,7 +105,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/konto">)
 
       <form action="/api/auth/logout" method="post" className="mt-8 border-t border-line pt-5 text-center">
         <button type="submit" className="text-sm text-muted hover:text-ink">
-          Abmelden
+          {t("Abmelden")}
         </button>
       </form>
     </AccountShell>

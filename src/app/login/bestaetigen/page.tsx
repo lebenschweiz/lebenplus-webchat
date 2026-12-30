@@ -1,8 +1,12 @@
 import AccountShell, { primaryButton, secondaryButton } from "@/components/AccountShell";
 import { ConfirmLogin } from "@/components/NativeLogin";
 import { safeNext } from "@/lib/auth/session";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Anmeldung bestätigen — Lebenplus" };
+export async function generateMetadata() {
+  const { t } = await getT();
+  return { title: `${t("Anmeldung bestätigen")} — Lebenplus` };
+}
 
 /**
  * Ziel des Links aus der Login-Mail. Meldet noch nicht an, sondern zeigt einen
@@ -15,11 +19,12 @@ export default async function ConfirmPage({ searchParams }: PageProps<"/login/be
   const next = safeNext(params.next);
   const fromApp = params.app === "1";
   const auto = params.auto === "1";
+  const { t } = await getT();
 
   return (
-    <AccountShell title="Anmelden">
-      <h2 className="text-xl font-semibold tracking-tight text-ink">Fast geschafft</h2>
-      <p className="mt-1.5 mb-6 text-sm text-muted">Ein Klick noch, dann bist du angemeldet.</p>
+    <AccountShell title={t("Anmelden")}>
+      <h2 className="text-xl font-semibold tracking-tight text-ink">{t("Fast geschafft")}</h2>
+      <p className="mt-1.5 mb-6 text-sm text-muted">{t("Ein Klick noch, dann bist du angemeldet.")}</p>
       <ConfirmLogin
         token={token}
         next={next}
