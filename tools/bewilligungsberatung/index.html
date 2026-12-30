@@ -1,131 +1,30 @@
-<!DOCTYPE html>
-<html lang="de">
+<!doctype html>
+<html lang="de-CH" data-lp-native>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LebenPlus Consulting - Umzug & Steuern Schweiz</title>
-    
-    <!-- Scripts -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Bewilligungsberatung · Lebenplus</title>
+    <link rel="stylesheet" href="/lp/lp-tool.css">
+    <link rel="stylesheet" href="permit.css">
     <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone@8.1.9/babel.min.js"></script>
-
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
-        
-        :root {
-            --swiss-red: #e62117;
-            --slate-900: #0f172a;
-        }
-
-        body { 
-            font-family: 'Plus Jakarta Sans', sans-serif; 
-            scroll-behavior: smooth;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .tab-active { 
-            background-color: var(--slate-900); 
-            color: white; 
-            transform: translateY(-2px); 
-            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.2); 
-        }
-
-        .card-hover {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        
-        .card-hover:hover { 
-            transform: translateY(-8px); 
-            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-        }
-
-        input[type=range] {
-            -webkit-appearance: none;
-            width: 100%;
-            height: 8px;
-            background: #f1f5f9;
-            border-radius: 10px;
-            outline: none;
-        }
-
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            height: 24px;
-            width: 24px;
-            border-radius: 50%;
-            background: var(--swiss-red);
-            cursor: pointer;
-            border: 4px solid white;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-            transition: all 0.2s;
-        }
-
-        input[type=range]::-webkit-slider-thumb:hover {
-            transform: scale(1.1);
-        }
-
-        .animate-fadeIn { 
-            animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1); 
-        }
-
-        @keyframes fadeIn { 
-            from { opacity: 0; transform: translateY(20px); } 
-            to { opacity: 1; transform: translateY(0); } 
-        }
-
-        .swiss-flag {
-            width: 56px;
-            height: 56px;
-            background-color: var(--swiss-red);
-            position: relative;
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 8px 20px rgba(230, 33, 23, 0.25);
-        }
-        .swiss-cross-h {
-            position: absolute;
-            width: 32px;
-            height: 10px;
-            background-color: white;
-            border-radius: 2px;
-        }
-        .swiss-cross-v {
-            position: absolute;
-            width: 10px;
-            height: 32px;
-            background-color: white;
-            border-radius: 2px;
-        }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #f8fafc; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    </style>
 </head>
-<body class="bg-slate-50 text-slate-900">
+<body>
     <div id="root"></div>
-
-    <script type="text/babel">
+    <script>
+        // The UMD React scripts expose a global React object, not a module runtime.
+        Babel.registerPreset('lp-react-classic', { presets: [[Babel.availablePresets.react, { runtime: 'classic' }]] });
+    </script>
+    <script type="text/babel" data-presets="lp-react-classic">
         const { useState, useMemo } = React;
 
         const Icons = {
-            SwissFlag: () => (
-                <div className="swiss-flag mb-6">
-                    <div className="swiss-cross-h"></div>
-                    <div className="swiss-cross-v"></div>
-                </div>
-            ),
             Shield: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
             Calculator: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="8" x2="16" y1="10" y2="10"/><line x1="8" x2="16" y1="14" y2="14"/></svg>,
             Mail: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>,
-            Loader: () => <svg className="animate-spin h-5 w-5 text-white" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>,
+            Loader: () => <svg className="spinner" viewBox="0 0 24 24"><circle opacity=".25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"></circle><path opacity=".75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>,
             Check: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>,
             ArrowRight: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>,
             AlertCircle: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -148,30 +47,46 @@
             const analysisResult = useMemo(() => {
                 const isUnzumutbar = formData.distance > 100;
                 const losesGrenzgänger = formData.nonReturnDays > 60;
-                
+
                 if (losesGrenzgänger) {
-                    return { 
-                        label: "Nichtrückkehrer Status", 
-                        color: "text-purple-600", 
-                        bg: "bg-purple-50",
+                    return {
+                        label: "Nichtrückkehrer Status",
+
+
                         desc: "Bei mehr als 60 Nichtrückkehrtagen entfällt das Grenzgängerprivileg."
                     };
                 }
                 if (isUnzumutbar) {
-                    return { 
-                        label: "Wochenaufenthalter", 
-                        color: "text-orange-600", 
-                        bg: "bg-orange-50",
+                    return {
+                        label: "Wochenaufenthalter",
+
+
                         desc: "Aufgrund der Distanz wird i.d.R. eine Zweitwohnung in der Schweiz benötigt."
                     };
                 }
-                return { 
-                    label: "Grenzgänger (G-Status)", 
-                    color: "text-blue-600", 
-                    bg: "bg-blue-50",
+                return {
+                    label: "Grenzgänger (G-Status)",
+
+
                     desc: "Klassisches Modell für tägliche Pendler innerhalb der Grenzzone."
                 };
             }, [formData.distance, formData.nonReturnDays]);
+
+            const tabs = [
+                { id: 'permits', label: 'Bewilligungen', icon: <Icons.Shield /> },
+                { id: 'tax-check', label: 'Status-Analyse', icon: <Icons.Calculator /> },
+                { id: 'contact', label: 'Beratung', icon: <Icons.Mail /> }
+            ];
+            const permits = [
+                { id: 'L', title: 'Kurzaufenthalt (L)', duration: 'Bis 12 Monate', desc: 'Ideal für befristete Projekte oder Praktika. Gilt meist für die Dauer des Arbeitsvertrags.' },
+                { id: 'B', title: 'Aufenthalter (B)', duration: '5 Jahre', desc: 'Die Standardbewilligung für EU/EFTA-Bürger mit einem unbefristeten Arbeitsvertrag.' },
+                { id: 'G', title: 'Grenzgänger (G)', duration: '5 Jahre', desc: 'Für Personen mit Wohnsitz in der Grenzzone (DE/AT) und wöchentlicher Rückkehrpflicht.' },
+                { id: 'C', title: 'Niederlassung (C)', duration: 'Unbefristet', desc: 'Wird in der Regel nach 5 oder 10 Jahren Aufenthalt erteilt. Fast gleichgestellt mit Bürgern.' }
+            ];
+            const goTo = (tab) => {
+                setActiveTab(tab);
+                document.getElementById('permit-nav')?.scrollIntoView({ block: 'start', behavior: 'auto' });
+            };
 
             const handleSubmit = async (e) => {
                 e.preventDefault();
@@ -203,259 +118,99 @@
                 }
             };
 
+
             return (
-                <div className="min-h-screen flex flex-col">
-                    {/* Header */}
-                    <header className="bg-slate-900 text-white pt-20 pb-24 px-6 relative">
-                        <div className="absolute inset-0 opacity-10 pointer-events-none overflow-hidden">
-                            <div className="absolute -top-24 -right-24 w-96 h-96 bg-red-600 rounded-full blur-[120px]"></div>
-                            <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-blue-600 rounded-full blur-[100px]"></div>
+                <main className="permit-wrap wrap">
+                    <header className="hero permit-hero">
+                        <div className="hero-copy">
+                            <p className="kicker">LebenPlus · Einwanderung &amp; Steuern</p>
+                            <h1>Ihr Weg zur passenden <span>Bewilligung.</span></h1>
+                            <p className="lead">Wir ebnen Ihren Weg in die Schweiz – mit präziser Analyse und persönlicher Beratung.</p>
+                            <div className="pills"><span className="pill">🇨🇭 Schweiz</span><span className="pill subtle">Aufenthalt &amp; Grenzgänger</span></div>
                         </div>
-                        
-                        <div className="max-w-4xl mx-auto text-center relative z-10">
-                            <div className="flex justify-center mb-8 animate-fadeIn">
-                                <Icons.SwissFlag />
-                            </div>
-                            <h1 className="text-5xl md:text-7xl font-black tracking-tight mb-6 animate-fadeIn" style={{animationDelay: '0.1s'}}>
-                                LebenPlus <span className="text-red-500">Consulting</span>
-                            </h1>
-                            <p className="text-slate-400 text-xl md:text-2xl font-light max-w-2xl mx-auto animate-fadeIn" style={{animationDelay: '0.2s'}}>
-                                Wir ebnen Ihren Weg in die Schweiz – mit präziser Analyse und persönlicher Beratung.
-                            </p>
-                        </div>
+                        <div className="hero-photo" aria-hidden="true"><span>Ihr Neustart in der Schweiz</span></div>
                     </header>
-
-                    {/* Nav Tabs */}
-                    <nav className="max-w-4xl mx-auto w-full -mt-10 px-6 relative z-20">
-                        <div className="bg-white p-2 rounded-3xl shadow-2xl flex flex-wrap sm:flex-nowrap gap-1 border border-slate-100">
-                            {[
-                                { id: 'permits', label: 'Bewilligungen', icon: <Icons.Shield /> },
-                                { id: 'tax-check', label: 'Status-Analyse', icon: <Icons.Calculator /> },
-                                { id: 'contact', label: 'Beratung', icon: <Icons.Mail /> }
-                            ].map(tab => (
-                                <button
-                                    key={tab.id}
-                                    onClick={() => setActiveTab(tab.id)}
-                                    className={`flex-1 flex items-center justify-center gap-3 py-4 px-4 rounded-2xl font-bold transition-all text-sm md:text-base ${
-                                        activeTab === tab.id ? 'tab-active' : 'text-slate-400 hover:bg-slate-50 hover:text-slate-600'
-                                    }`}
-                                >
-                                    {tab.icon}
-                                    <span>{tab.label}</span>
-                                </button>
-                            ))}
-                        </div>
+                    <nav id="permit-nav" className="permit-nav" aria-label="Bewilligungsberatung">
+                        {tabs.map((tab, i) => (
+                            <button type="button" key={tab.id} className="nav-tab" aria-pressed={activeTab === tab.id} onClick={() => setActiveTab(tab.id)}>
+                                <span className="nav-icon">{tab.icon}</span><span className="nav-text"><small>0{i + 1}</small>{tab.label}</span>
+                            </button>
+                        ))}
                     </nav>
-
-                    {/* Main Content */}
-                    <main className="max-w-5xl mx-auto w-full py-16 px-6 flex-grow">
-                        {activeTab === 'permits' && (
-                            <div className="grid md:grid-cols-2 gap-8 animate-fadeIn">
-                                {[
-                                    { id: 'L', title: 'Kurzaufenthalt (L)', duration: 'Bis 12 Monate', desc: 'Ideal für befristete Projekte oder Praktika. Gilt meist für die Dauer des Arbeitsvertrags.', color: 'border-blue-500' },
-                                    { id: 'B', title: 'Aufenthalter (B)', duration: '5 Jahre', desc: 'Die Standardbewilligung für EU/EFTA-Bürger mit einem unbefristeten Arbeitsvertrag.', color: 'border-red-600' },
-                                    { id: 'G', title: 'Grenzgänger (G)', duration: '5 Jahre', desc: 'Für Personen mit Wohnsitz in der Grenzzone (DE/AT) und wöchentlicher Rückkehrpflicht.', color: 'border-purple-600' },
-                                    { id: 'C', title: 'Niederlassung (C)', duration: 'Unbefristet', desc: 'Wird in der Regel nach 5 oder 10 Jahren Aufenthalt erteilt. Fast gleichgestellt mit Bürgern.', color: 'border-green-600' }
-                                ].map(card => (
-                                    <div key={card.id} className={`bg-white p-10 rounded-[2.5rem] shadow-sm border-l-[12px] ${card.color} card-hover relative overflow-hidden group`}>
-                                        <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
-                                            <span className="text-9xl font-black">{card.id}</span>
-                                        </div>
-                                        <div className="flex justify-between items-start mb-6">
-                                            <span className="text-sm font-extrabold uppercase tracking-[0.2em] text-slate-400 bg-slate-50 px-4 py-1.5 rounded-full">{card.duration}</span>
-                                        </div>
-                                        <h3 className="text-2xl font-black mb-4 text-slate-800">{card.title}</h3>
-                                        <p className="text-slate-500 leading-relaxed text-lg">{card.desc}</p>
-                                    </div>
+                    {activeTab === 'permits' && (
+                        <section aria-labelledby="permits-heading" className="permit-section">
+                            <div className="section-heading"><p className="kicker">01 · Überblick</p><h2 id="permits-heading">Welche Bewilligung passt zu Ihnen?</h2></div>
+                            <div className="permit-grid">
+                                {permits.map(card => (
+                                    <article key={card.id} className="card permit-card">
+                                        <div className="permit-card-top"><span className="permit-letter" aria-hidden="true">{card.id}</span><span className="pill subtle">{card.duration}</span></div>
+                                        <h3>{card.title}</h3><p>{card.desc}</p>
+                                    </article>
                                 ))}
                             </div>
-                        )}
-
-                        {activeTab === 'tax-check' && (
-                            <div className="grid lg:grid-cols-3 gap-10 items-start animate-fadeIn">
-                                <div className="lg:col-span-2 space-y-8">
-                                    <div className="bg-white p-10 rounded-[3rem] shadow-sm border border-slate-100">
-                                        <div className="flex justify-between items-center mb-10">
-                                            <div>
-                                                <h3 className="text-xl font-bold text-slate-800">Wegstrecke (Einfach)</h3>
-                                                <p className="text-slate-400 text-sm mt-1">Distanz zwischen Wohnort und Arbeitsplatz</p>
-                                            </div>
-                                            <span className="text-4xl font-black text-red-600 tabular-nums">{formData.distance} km</span>
-                                        </div>
-                                        <input 
-                                            type="range" 
-                                            min="5" 
-                                            max="250" 
-                                            step="5" 
-                                            value={formData.distance} 
-                                            onChange={(e) => setFormData({...formData, distance: parseInt(e.target.value)})}
-                                        />
-                                        <div className="mt-8 flex items-center gap-3 p-4 bg-slate-50 rounded-2xl">
-                                            <div className={`p-2 rounded-lg ${formData.distance > 100 ? 'bg-amber-100 text-amber-600' : 'bg-blue-100 text-blue-600'}`}>
-                                                <Icons.Shield />
-                                            </div>
-                                            <p className="text-sm font-medium text-slate-600">
-                                                {formData.distance > 100 
-                                                    ? 'Über 100km: Die tägliche Rückkehr gilt steuerrechtlich als unzumutbar.' 
-                                                    : 'Unter 100km: Eine tägliche Rückkehr wird vom Finanzamt vorausgesetzt.'}
-                                            </p>
-                                        </div>
+                            <div className="card next-step"><div><h3>Noch unsicher?</h3><p className="sub">Nutzen Sie die Status-Analyse für eine erste Orientierung.</p></div><button className="btn action-btn" type="button" onClick={() => goTo('tax-check')}>Status-Analyse starten <Icons.ArrowRight /></button></div>
+                        </section>
+                    )}
+                    {activeTab === 'tax-check' && (
+                        <section className="permit-section" aria-labelledby="analysis-heading">
+                            <div className="section-heading"><p className="kicker">02 · Individuelle Analyse</p><h2 id="analysis-heading">Ihre Situation einschätzen</h2><p className="sub">Passen Sie Wegstrecke und Nichtrückkehrtage an.</p></div>
+                            <div className="analysis-grid">
+                                <div className="analysis-inputs">
+                                    <div className="card slider-card">
+                                        <div className="slider-top"><div><label htmlFor="distance">Wegstrecke (einfach)</label><p className="sub">Distanz zwischen Wohnort und Arbeitsplatz</p></div><output htmlFor="distance" className="metric">{formData.distance}<span> km</span></output></div>
+                                        <input id="distance" type="range" min="5" max="250" step="5" value={formData.distance} onChange={(e) => setFormData({...formData, distance: parseInt(e.target.value)})} />
+                                        <div className="range-ends"><span>5 km</span><span>250 km</span></div>
+                                        <div className={`hint ${formData.distance > 100 ? 'warning' : ''}`}><Icons.Shield /><span>{formData.distance > 100 ? 'Über 100km: Die tägliche Rückkehr gilt steuerrechtlich als unzumutbar.' : 'Unter 100km: Eine tägliche Rückkehr wird vom Finanzamt vorausgesetzt.'}</span></div>
                                     </div>
-
-                                    <div className="bg-white p-10 rounded-[3rem] shadow-sm border border-slate-100">
-                                        <div className="flex justify-between items-center mb-10">
-                                            <div>
-                                                <h3 className="text-xl font-bold text-slate-800">Nichtrückkehrtage</h3>
-                                                <p className="text-slate-400 text-sm mt-1">Tage pro Jahr ohne Rückkehr an den Wohnsitz</p>
-                                            </div>
-                                            <span className="text-4xl font-black text-purple-600 tabular-nums">{formData.nonReturnDays}</span>
-                                        </div>
-                                        <input 
-                                            type="range" 
-                                            min="0" 
-                                            max="120" 
-                                            value={formData.nonReturnDays} 
-                                            onChange={(e) => setFormData({...formData, nonReturnDays: parseInt(e.target.value)})}
-                                        />
-                                        <div className="mt-8 flex items-center gap-3 p-4 bg-slate-50 rounded-2xl">
-                                            <div className={`p-2 rounded-lg ${formData.nonReturnDays > 60 ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}`}>
-                                                <Icons.Shield />
-                                            </div>
-                                            <p className="text-sm font-medium text-slate-600">
-                                                {formData.nonReturnDays > 60 
-                                                    ? 'Kritisch: Ab 60 Tagen verlieren Sie den Grenzgänger-Status (Art. 15a).' 
-                                                    : 'Sicher: Sie bleiben innerhalb der 60-Tage-Regelung für Grenzgänger.'}
-                                            </p>
-                                        </div>
+                                    <div className="card slider-card">
+                                        <div className="slider-top"><div><label htmlFor="days">Nichtrückkehrtage</label><p className="sub">Tage pro Jahr ohne Rückkehr an den Wohnsitz</p></div><output htmlFor="days" className="metric">{formData.nonReturnDays}<span> Tage</span></output></div>
+                                        <input id="days" type="range" min="0" max="120" value={formData.nonReturnDays} onChange={(e) => setFormData({...formData, nonReturnDays: parseInt(e.target.value)})} />
+                                        <div className="range-ends"><span>0 Tage</span><span>120 Tage</span></div>
+                                        <div className={`hint ${formData.nonReturnDays > 60 ? 'warning' : ''}`}><Icons.Shield /><span>{formData.nonReturnDays > 60 ? 'Kritisch: Ab 60 Tagen verlieren Sie den Grenzgänger-Status (Art. 15a).' : 'Sicher: Sie bleiben innerhalb der 60-Tage-Regelung für Grenzgänger.'}</span></div>
                                     </div>
                                 </div>
-
-                                <div className={`p-10 rounded-[3rem] ${analysisResult.bg} shadow-xl flex flex-col sticky top-10 border-t-[12px] border-slate-900 animate-fadeIn`}>
-                                    <div className="mb-8 text-center">
-                                        <span className="text-xs font-black text-slate-400 uppercase tracking-widest block mb-3">Ihre Prognose</span>
-                                        <h4 className={`text-3xl font-black leading-tight ${analysisResult.color}`}>{analysisResult.label}</h4>
-                                    </div>
-                                    
-                                    <p className="text-slate-600 text-center mb-10 leading-relaxed font-medium">
-                                        {analysisResult.desc}
-                                    </p>
-
-                                    <button 
-                                        onClick={() => setActiveTab('contact')}
-                                        className="mt-auto w-full bg-slate-900 text-white py-5 rounded-2xl font-bold text-lg hover:scale-[1.02] active:scale-95 transition-all shadow-lg flex items-center justify-center gap-3"
-                                    >
-                                        Analyse anfordern
-                                        <Icons.ArrowRight />
-                                    </button>
-                                </div>
+                                <aside className="card result-card">
+                                    <p className="kicker">Ihre Prognose</p><div className="result-icon"><Icons.Calculator /></div>
+                                    <div aria-live="polite"><h3>{analysisResult.label}</h3><p>{analysisResult.desc}</p></div>
+                                    <p className="result-caption">Erste Orientierung anhand Ihrer Angaben, keine verbindliche Einzelfallentscheidung.</p>
+                                    <button type="button" className="btn action-btn" onClick={() => goTo('contact')}>Analyse anfordern <Icons.ArrowRight /></button>
+                                </aside>
                             </div>
-                        )}
-
-                        {activeTab === 'contact' && (
-                            <div className="bg-white rounded-[3.5rem] shadow-2xl border border-slate-100 overflow-hidden animate-fadeIn">
-                                <div className="grid md:grid-cols-2">
-                                    <div className="p-10 md:p-16">
-                                        <h2 className="text-4xl font-black mb-4 text-slate-900">Beratung buchen</h2>
-                                        <p className="text-slate-500 mb-10 text-lg">Senden Sie uns Ihre Daten für eine unverbindliche Ersteinschätzung Ihrer Situation.</p>
-                                        
-                                        <form onSubmit={handleSubmit} onChange={() => { if (status === 'success' || status === 'error') setStatus('idle'); }} className="space-y-5">
-                                            <div className="space-y-1">
-                                                <label className="text-xs font-bold text-slate-400 uppercase ml-4">Vollständiger Name</label>
-                                                <input required placeholder="z.B. Max Mustermann" 
-                                                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-6 py-4 focus:bg-white focus:ring-4 focus:ring-red-100 focus:border-red-500 outline-none transition-all"
-                                                    value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} />
-                                            </div>
-                                            
-                                            <div className="grid sm:grid-cols-2 gap-5">
-                                                <div className="space-y-1">
-                                                    <label className="text-xs font-bold text-slate-400 uppercase ml-4">E-Mail</label>
-                                                    <input required type="email" placeholder="mail@beispiel.de" 
-                                                        className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-6 py-4 focus:bg-white focus:ring-4 focus:ring-red-100 focus:border-red-500 outline-none transition-all"
-                                                        value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} />
-                                                </div>
-                                                <div className="space-y-1">
-                                                    <label className="text-xs font-bold text-slate-400 uppercase ml-4">Telefon</label>
-                                                    <input placeholder="+49 123..." 
-                                                        className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-6 py-4 focus:bg-white focus:ring-4 focus:ring-red-100 focus:border-red-500 outline-none transition-all"
-                                                        value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} />
-                                                </div>
-                                            </div>
-
-                                            <div className="space-y-1">
-                                                <label className="text-xs font-bold text-slate-400 uppercase ml-4">Ihre Nachricht (Optional)</label>
-                                                <textarea rows="4" placeholder="Wie können wir Ihnen helfen?" 
-                                                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-6 py-4 focus:bg-white focus:ring-4 focus:ring-red-100 focus:border-red-500 outline-none transition-all resize-none"
-                                                    value={formData.message} onChange={(e) => setFormData({...formData, message: e.target.value})} />
-                                            </div>
-
-                                            <button 
-                                                disabled={status === 'sending' || status === 'success'}
-                                                className="w-full bg-red-600 text-white py-5 rounded-[1.5rem] font-black text-xl shadow-xl shadow-red-200 flex items-center justify-center gap-4 active:scale-95 transition-all disabled:bg-slate-300 disabled:shadow-none mt-4 hover:bg-red-700"
-                                            >
-                                                {status === 'sending' ? <Icons.Loader /> : status === 'success' ? 'Anfrage gesendet' : 'Jetzt Anfrage senden'}
-                                            </button>
-                                        </form>
-
-                                        {status === 'success' && (
-                                            <div className="mt-8 p-6 bg-green-50 text-green-700 rounded-3xl text-center font-bold flex items-center justify-center gap-3 animate-fadeIn">
-                                                <Icons.Check /> Ihre Nachricht wurde erfolgreich übermittelt!
-                                            </div>
-                                        )}
-                                        {status === 'error' && (
-                                            <div className="mt-8 p-6 bg-red-50 text-red-800 rounded-3xl animate-fadeIn border border-red-100">
-                                                <div className="flex items-center gap-3 mb-2 font-bold text-red-700">
-                                                    <Icons.AlertCircle />
-                                                    <span>Es gab einen Fehler beim Senden.</span>
-                                                </div>
-                                                <p className="text-sm opacity-90 leading-relaxed bg-white/50 p-3 rounded-xl border border-red-50">
-                                                    {errorDetails}
-                                                </p>
-                                            </div>
-                                        )}
-                                    </div>
-                                    
-                                    <div className="bg-slate-900 p-10 md:p-16 text-white flex flex-col justify-center relative">
-                                        <div className="absolute top-0 right-0 w-64 h-64 bg-red-600/10 rounded-full blur-3xl -mr-20 -mt-20"></div>
-                                        <h3 className="text-3xl font-bold mb-10 italic border-l-4 border-red-600 pl-6">Warum LebenPlus?</h3>
-                                        <div className="space-y-10 relative z-10">
-                                            {[
-                                                { t: 'Maßgeschneiderte Analyse', d: 'Wir berücksichtigen alle steuerlichen Abkommen zwischen DE/CH.' },
-                                                { t: 'Erfahrene Berater', d: 'Persönliche Betreuung durch Experten für Grenzgängerfragen.' },
-                                                { t: 'Vollständiger Support', d: 'Von der Bewilligung bis zur ersten Steuererklärung an Ihrer Seite.' }
-                                            ].map((item, i) => (
-                                                <div key={i} className="flex gap-6 group">
-                                                    <div className="flex-shrink-0 w-10 h-10 rounded-full bg-red-600 flex items-center justify-center text-white font-bold group-hover:scale-110 transition-transform">
-                                                        <Icons.Check />
-                                                    </div>
-                                                    <div>
-                                                        <h4 className="font-bold text-lg mb-2 text-white">{item.t}</h4>
-                                                        <p className="text-slate-400 leading-relaxed">{item.d}</p>
-                                                    </div>
-                                                </div>
-                                            ))}
+                        </section>
+                    )}
+                    {activeTab === 'contact' && (
+                        <section className="permit-section" aria-labelledby="contact-heading">
+                            <div className="section-heading"><p className="kicker">03 · Persönliche Beratung</p><h2 id="contact-heading">Beratung anfragen</h2><p className="sub">Senden Sie uns Ihre Daten für eine unverbindliche Ersteinschätzung Ihrer Situation.</p></div>
+                            <div className="contact-grid">
+                                <article className="card contact-card">
+                                    <form onSubmit={handleSubmit} onChange={() => { if (status === 'success' || status === 'error') setStatus('idle'); }}>
+                                        <div className="field"><label htmlFor="name">Vollständiger Name *</label><input id="name" type="text" autoComplete="name" required maxLength="120" placeholder="z. B. Max Mustermann" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} /></div>
+                                        <div className="form-row">
+                                            <div className="field"><label htmlFor="email">E-Mail *</label><input id="email" type="email" autoComplete="email" required maxLength="200" placeholder="mail@beispiel.de" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} /></div>
+                                            <div className="field"><label htmlFor="phone">Telefon <small>(optional)</small></label><input id="phone" type="tel" autoComplete="tel" maxLength="60" placeholder="+49 123…" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} /></div>
                                         </div>
-                                    </div>
-                                </div>
+                                        <div className="field"><label htmlFor="message">Ihre Nachricht <small>(optional)</small></label><textarea id="message" rows="5" maxLength="3000" placeholder="Wie können wir Ihnen helfen?" value={formData.message} onChange={(e) => setFormData({...formData, message: e.target.value})} /></div>
+                                        <p className="privacy-note">Ihre Angaben werden an das LebenPlus-Team zur Bearbeitung Ihrer Anfrage übermittelt.</p>
+                                        <button type="submit" className="btn action-btn submit-btn" disabled={status === 'sending' || status === 'success'}>{status === 'sending' ? <><Icons.Loader /> Anfrage wird gesendet…</> : status === 'success' ? <><Icons.Check /> Anfrage gesendet</> : <>Jetzt Anfrage senden <Icons.ArrowRight /></>}</button>
+                                    </form>
+                                    {status === 'success' && <div className="feedback success" role="status"><Icons.Check /> Ihre Nachricht wurde erfolgreich übermittelt!</div>}
+                                    {status === 'error' && <div className="feedback error" role="alert"><Icons.AlertCircle /><div><strong>Es gab einen Fehler beim Senden.</strong><p>{errorDetails}</p></div></div>}
+                                </article>
+                                <aside className="contact-aside">
+                                    <div className="card summary-card"><p className="kicker">Ihre aktuelle Analyse</p><h3>{analysisResult.label}</h3><div className="summary-values"><span>{formData.distance} km Wegstrecke</span><span>{formData.nonReturnDays} Nichtrückkehrtage</span></div><button type="button" className="btn ghost" onClick={() => goTo('tax-check')}>Angaben ändern</button></div>
+                                    <div className="card benefit-card"><h3>Warum LebenPlus?</h3>{[
+                                        { t: 'Massgeschneiderte Analyse', d: 'Wir berücksichtigen alle steuerlichen Abkommen zwischen DE/CH.' },
+                                        { t: 'Erfahrene Berater', d: 'Persönliche Betreuung durch Experten für Grenzgängerfragen.' },
+                                        { t: 'Vollständiger Support', d: 'Von der Bewilligung bis zur ersten Steuererklärung an Ihrer Seite.' }
+                                    ].map(item => <div key={item.t} className="benefit"><span><Icons.Check /></span><div><h4>{item.t}</h4><p>{item.d}</p></div></div>)}</div>
+                                </aside>
                             </div>
-                        )}
-                    </main>
-
-                    {/* Footer */}
-                    <footer className="bg-white py-16 px-6 border-t border-slate-100 text-center">
-                        <div className="max-w-5xl mx-auto">
-                            <div className="flex justify-center mb-6">
-                                <div className="w-12 h-1 bg-red-600 rounded-full"></div>
-                            </div>
-                            <p className="text-slate-900 font-black text-2xl tracking-tighter">LebenPlus Consulting</p>
-                            <p className="text-slate-400 text-xs font-bold uppercase tracking-[0.3em] mt-3">Expertise für Ihren Neuanfang</p>
-                            
-                            <p className="text-slate-300 text-[10px] mt-10">© 2026 LebenPlus Consulting Group. Alle Rechte vorbehalten.</p>
-                        </div>
-                    </footer>
-                </div>
+                        </section>
+                    )}
+                    <footer className="permit-footer"><img src="/brand/mark.svg" alt="" width="32" height="32" /><div><strong>LebenPlus Consulting</strong><span>Expertise für Ihren Neuanfang</span></div><small>© 2026 LebenPlus Consulting Group</small></footer>
+                </main>
             );
         };
-
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<App />);
     </script>
