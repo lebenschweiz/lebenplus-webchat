@@ -140,6 +140,36 @@ const TO_MAIN_MENU: Button = { label: "Zum Hauptmenü", goto: MAIN_MENU };
  * Ziele der Inline-Buttons, 2026-12-29 aus dem ManyChat-Builder ausgelesen
  * (Button-ID = ID im Platzhalter). Sie werden als Link-Buttons angehängt.
  */
+/**
+ * Kontakt für Versicherungsfragen. Früher ging der Button per Telegram an
+ * Marcel. Jetzt schickt ein Klick automatisch eine Mail mit den Kontodaten
+ * an uns (Handler "mail:insurance_request" in handlers.ts); auf Wunsch gibt
+ * es zusätzlich einen WhatsApp-Button.
+ * INSURANCE_WHATSAPP: Nummer im internationalen Format ohne + und Leerzeichen
+ * (z. B. 41791234567). Leer = kein WhatsApp-Button.
+ */
+export const INSURANCE_EMAIL = "lebenschweizconsulting@gmail.com";
+const INSURANCE_WHATSAPP = "";
+export const INSURANCE_RESULT_FIELD = "_insuranceRequest";
+const INSURANCE_CHECK_NODE = "web-insurance-check";
+const INSURANCE_SENT_NODE = "web-insurance-sent";
+const INSURANCE_LOGIN_NODE = "web-insurance-login";
+const INSURANCE_ERROR_NODE = "web-insurance-error";
+const INSURANCE_MAIL: Button = {
+  label: "📩 Beratung anfragen",
+  actions: [{ type: "external", handler: "mail:insurance_request" }],
+  goto: { node: INSURANCE_CHECK_NODE },
+};
+const INSURANCE_WA: Button[] = INSURANCE_WHATSAPP
+  ? [
+      {
+        label: "💬 Per WhatsApp schreiben",
+        url: `https://wa.me/${INSURANCE_WHATSAPP}?text=${encodeURIComponent("Hallo, ich komme über Leben+ und habe eine Frage zu meiner Versicherung. Es geht konkret um: ")}`,
+      },
+    ]
+  : [];
+const INSURANCE_NODE = "fb112bc4-6ac2-4818-b670-c7c1463ff2bd";
+
 const INLINE_LINKS: Record<string, Button> = {
   // Online-Bewerbungstraining (Google Form)
   "57ee46cb-caba-4f1c-9e73-c529fbb5cf8a": { label: "Zur Anmeldung", url: "https://forms.gle/oGZaJncGzM3psxZH9" },
@@ -155,12 +185,10 @@ const INLINE_LINKS: Record<string, Button> = {
   "a52ab446-2284-41a5-8854-c007410da549": { label: "SwissCaution", url: "https://www.swisscaution.ch/de/" },
   "1353326c-4d89-47b8-a92b-77cb9e2e7f96": { label: "Anbieter vergleichen", url: "https://www.mietkautionschweiz.ch/privatkunden/vergleich" },
   "3f0167a6-8ac2-4472-ac59-243a4d365d9d": { label: "goCaution", url: "https://www.gocaution.ch/de" },
-  // Telegram-Kanal und Direktkontakt (gibt es nur in Telegram)
+  // Telegram-Kanal (gibt es nur in Telegram)
   "9075111f-36d2-4033-8ec2-8875a245fe59": { label: "Groundzero-Official", url: "https://t.me/+dddtIfHI6oMzMzE0" },
-  "5efb25a6-43c5-4965-9e5a-4e1676919f8d": {
-    label: "Marcel schreiben",
-    url: "https://t.me/Marcelkandlen?text=Hallo%20Marcel%2C%20ich%20komme%20%C3%BCber%20Leben%2B%20und%20habe%20eine%20Frage%20zu%20meiner%20Versicherung.%20Es%20geht%20konkret%20um%3A%20_____",
-  },
+  // Versicherungsfragen: direkt per Mail oder WhatsApp statt Telegram an Marcel
+  "5efb25a6-43c5-4965-9e5a-4e1676919f8d": INSURANCE_MAIL,
 };
 const ANCHOR = /<<inline-button-anchor:([^>]+)>>/g;
 
@@ -261,6 +289,20 @@ function fixNode(flowId: string, node: Node): Node {
         .replace(/\n\noder hier:/, ""),
     };
   }
+  if (node.id === INSURANCE_NODE && node.type === "message") {
+    // Kein Telegram-Kontakt zu Marcel mehr: Anfrage direkt per Mail oder WhatsApp.
+    const buttons = node.buttons ?? [];
+    const i = buttons.findIndex((b) => b === INSURANCE_MAIL);
+    node = {
+      ...node,
+      text: node.text.replace(
+        /Zusätzlich haben wir dir[\s\S]*$/,
+        "Für Fragen oder eine persönliche Beratung tipp auf „Beratung anfragen“ 👇 Wir bekommen deine Anfrage sofort per Mail " +
+          `und melden uns persönlich bei dir${INSURANCE_WA.length ? ". Lieber direkt schreiben? Dann nimm WhatsApp." : "."}`,
+      ),
+      buttons: i < 0 ? buttons : [...buttons.slice(0, i + 1), ...INSURANCE_WA, ...buttons.slice(i + 1)],
+    };
+  }
   if (node.id === DOSSIER_CHECK_NODE && node.type === "message") {
     // Statt nur der Mailadresse: Lebenslauf direkt in der App hochladen und senden.
     node = {
@@ -335,6 +377,45 @@ function fixNode(flowId: string, node: Node): Node {
   return node;
 }
 
+/** Ergebnis von "Beratung anfragen" (Versicherung), siehe INSURANCE_MAIL. */
+const INSURANCE_NODES: Node[] = [
+  {
+    id: INSURANCE_CHECK_NODE,
+    type: "condition",
+    if: { type: "field_is", field: INSURANCE_RESULT_FIELD, value: "sent" },
+    then: { node: INSURANCE_SENT_NODE },
+    else: { node: "web-insurance-check-login" },
+  },
+  {
+    id: "web-insurance-check-login",
+    type: "condition",
+    if: { type: "field_is", field: INSURANCE_RESULT_FIELD, value: "no_account" },
+    then: { node: INSURANCE_LOGIN_NODE },
+    else: { node: INSURANCE_ERROR_NODE },
+  },
+  {
+    id: INSURANCE_SENT_NODE,
+    type: "message",
+    text: "Danke! Deine Anfrage ist bei uns angekommen ✅\n\nWir melden uns persönlich bei dir, per Mail an {{" + ACCOUNT_FIELD + "}}.",
+    buttons: [...INSURANCE_WA, TO_MAIN_MENU],
+    next: null,
+  },
+  {
+    id: INSURANCE_LOGIN_NODE,
+    type: "message",
+    text: "Damit wir dir antworten können, melde dich bitte zuerst an. Danach tippst du nochmal auf „Beratung anfragen“.",
+    buttons: [{ label: "Anmelden", url: "/login" }, ...INSURANCE_WA, TO_MAIN_MENU],
+    next: null,
+  },
+  {
+    id: INSURANCE_ERROR_NODE,
+    type: "message",
+    text: `Das Senden hat gerade nicht geklappt. Schreib uns bitte direkt an ${INSURANCE_EMAIL}.`,
+    buttons: [...INSURANCE_WA, TO_MAIN_MENU],
+    next: null,
+  },
+];
+
 /** Antwort auf Freitext, den kein Keyword trifft (ersetzt den leeren Default-Reply). */
 const DEFAULT_FALLBACK: Node = {
   id: DEFAULT_FALLBACK_NODE,
@@ -378,5 +459,6 @@ export const flows: Flow[] = generatedFlows.map((flow) => ({
     ...flow.nodes.map((node) => patchNode(flow.id, node)),
     ...(flow.id === DEFAULT_FLOW ? [DEFAULT_FALLBACK] : []),
     ...(flow.id === MAIN_MENU.flow ? [AGB_CHECK] : []),
+    ...(flow.nodes.some((n) => n.id === INSURANCE_NODE) ? INSURANCE_NODES : []),
   ],
 }));
