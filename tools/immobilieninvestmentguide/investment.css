@@ -1,0 +1,81 @@
+/* Native LebenPlus styling; palette inherited from /lp/lp-tool.css. */
+.investment-wrap { max-width: 1120px; padding: 25px 24px 105px; }
+.icon-library { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+.icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+.investment-hero { padding: 0; display: grid; grid-template-columns: 1.12fr .88fr; min-height: 275px; overflow: hidden; margin-bottom: 24px; }
+.hero-copy { padding: clamp(24px,4vw,44px); align-self: center; min-width: 0; }
+.hero-copy h1 { font-size: clamp(30px,4.5vw,47px); line-height: 1.08; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.hero-copy h1 span { display: block; color: var(--accent-text); }
+.hero-copy .lead { max-width: 48ch; }
+.hero-photo { min-height: 210px; position: relative; background: linear-gradient(0deg,rgba(10,9,7,.65),transparent 65%),url('/bilder/schweiz/vierwaldstaettersee.webp') center 56% / cover; }
+.hero-photo span { position: absolute; inset: auto 18px 14px; color: #fff9e9; font-size: 13px; font-weight: 600; text-align: right; text-shadow: 0 1px 8px #000; }
+.intro { margin: 0 0 20px; max-width: 78ch; }
+.intro h2 { font-size: clamp(23px,3.2vw,31px); letter-spacing: -.025em; }
+.intro > p:not(.kicker) { color: var(--text2); margin: 9px 0 0; font-size: 15px; }
+.investment-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; }
+.rule-card { min-width: 0; margin: 0; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.rule-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.rule-head h2 { font-size: clamp(20px,2.5vw,25px); }
+.metric-icon { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; border: 1px solid var(--line2); background: var(--soft); color: var(--accent-text); }
+.rule-card > p { margin: 0; color: var(--text2); font-size: 14px; }
+.finance-bar { display: grid; grid-template-columns: 10fr 10fr 80fr; height: 20px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line2); }
+.cash { background: var(--accent); }
+.pk { background: var(--good); }
+.bank { background: var(--surface2); }
+.finance-legend { display: flex; flex-wrap: wrap; gap: 7px 14px; font-size: 12px; color: var(--text2); margin-top: -6px; }
+.finance-legend span { display: flex; gap: 4px; align-items: center; }
+.finance-legend i { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--line2); border-radius: 3px; }
+.inset, .news { background: var(--surface2); border: 1px solid var(--line); border-radius: 13px; padding: 15px; }
+.inset h3 { font-size: 16px; margin-bottom: 7px; }
+.inset p, .news p { margin: 0; color: var(--text2); font-size: 13px; }
+.distinction { margin-top: auto; }
+.letter-list, .check-list { list-style: none; margin: 0; padding: 0; color: var(--text2); font-size: 13px; }
+.letter-list li { display: flex; gap: 10px; }
+.letter-list li + li { margin-top: 9px; }
+.letter-list li > span { font-weight: 700; color: var(--accent-text); flex: 0 0 18px; }
+.option-head { display: flex; align-items: start; flex-wrap: wrap; justify-content: space-between; gap: 7px; margin-bottom: 9px; }
+.option-head h3 { margin: 0; }
+.option-head .pill { font-size: 11px; padding: 4px 9px; }
+.strategy p + p { margin-top: 8px; }
+.strategy .sub { font-size: 12px; color: var(--muted); margin-bottom: 7px; }
+.strategy .risk { color: var(--bad); }
+.favored, .featured-note { background: var(--soft); border-color: var(--line2); }
+.check-list { display: grid; gap: 6px; margin-top: 9px; }
+.check-list li { display: flex; gap: 8px; }
+.check-list li::before { content: '✓'; color: var(--good); font-weight: 700; }
+.news { border-color: var(--line2); background: var(--soft); }
+.news .kicker { color: var(--warn); font-size: 11px; margin-bottom: 6px; }
+.featured-note { margin-top: auto; }
+.market-card { background: var(--hero); }
+.market-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.market-grid .stat { min-width: 0; padding: 13px; }
+.market-grid .v { font-size: clamp(26px,4vw,36px); color: var(--accent-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.market-grid .k, .market-grid .d { color: var(--muted); font-size: 12px; }
+.accent-text { color: var(--accent-text); }
+.network-card { display: flex; gap: 18px; margin: 20px 0 0; padding: 25px; background: var(--hero); }
+.network-card h2 { font-size: clamp(22px,3vw,28px); margin-bottom: 10px; }
+.network-card > div > p:not(.kicker) { font-size: 14px; color: var(--text2); margin: 0 0 15px; }
+.action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 45px; line-height: 1.35; border-radius: 12px; padding: 12px 16px; }
+.action-btn .icon { width: 20px; height: 20px; }
+.action-btn:hover { filter: brightness(1.07); }
+.action-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.network-card > div > p.sub { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+.foot { max-width: 76ch; margin: 32px auto 0; color: var(--muted); font-size: 12px; }
+@media(max-width: 720px) {
+    .investment-wrap { padding: 16px 16px 105px; }
+    .investment-hero { grid-template-columns: 1fr; min-height: 0; }
+    .hero-copy { padding: 23px 21px; }
+    .hero-copy .lead { font-size: 14px; }
+    .hero-photo { min-height: 140px; background-position: center 52%; }
+    .investment-grid { grid-template-columns: 1fr; }
+    .rule-card { padding: 18px; }
+    .network-card { flex-direction: column; padding: 20px; }
+}
+@media(max-width:380px) {
+    .investment-wrap { padding-inline: 12px; }
+    .rule-card { padding: 15px; }
+    .market-grid .stat { padding: 11px; }
+    .market-grid .v { font-size: 24px; }
+    .finance-legend { font-size: 11px; }
+}
+@media print { .hero-photo { display: none; } .investment-hero,.investment-grid { grid-template-columns: 1fr; } }

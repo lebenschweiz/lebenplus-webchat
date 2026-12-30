@@ -1,28 +1,22 @@
-<!DOCTYPE html>
-<html lang="de">
+<!doctype html>
+<html lang="de-CH" data-lp-native>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Job-Kompass Schweiz</title>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- React & ReactDOM -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Job-Kompass Schweiz · Lebenplus</title>
+    <link rel="stylesheet" href="/lp/lp-tool.css">
+    <link rel="stylesheet" href="jobcompass.css">
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    
-    <!-- Babel für JSX -->
     <script src="https://unpkg.com/@babel/standalone@8.1.9/babel.min.js"></script>
-
-    <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    </style>
 </head>
-<body class="bg-slate-50">
+<body>
     <div id="root"></div>
-
-    <script type="text/babel">
+    <script>
+      Babel.registerPreset('lp-react-classic',{presets:[[Babel.availablePresets.react,{runtime:'classic'}]]});
+    </script>
+    <script type="text/babel" data-presets="lp-react-classic">
         const { useState } = React;
 
         // --- Icon Komponenten (Inline SVG Ersatz für lucide-react) ---
@@ -224,11 +218,11 @@
 
         // Filter-Logik
         const filteredPortals = portals.filter(portal => {
-            const matchesSearch = portal.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+            const matchesSearch = portal.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                                 portal.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
                                 portal.benefits.some(b => b.toLowerCase().includes(searchTerm.toLowerCase()));
             const matchesCategory = selectedCategory === 'Alle' || portal.category === selectedCategory;
-            
+
             return matchesSearch && matchesCategory;
         });
 
@@ -246,136 +240,33 @@
         };
 
         return (
-            <div className="min-h-screen bg-slate-50 font-sans text-slate-800">
-            {/* Header / Hero Section */}
-            <div className="bg-gradient-to-r from-red-700 to-red-600 text-white py-12 px-4 shadow-lg">
-                <div className="max-w-6xl mx-auto">
-                <h1 className="text-4xl font-bold mb-4 flex items-center gap-3">
-                    <span className="bg-white text-red-600 p-2 rounded-lg text-2xl">🇨🇭</span>
-                    Job-Kompass Schweiz
-                </h1>
-                <p className="text-xl text-red-100 max-w-2xl">
-                    Der ultimative Guide durch den Schweizer Stellenmarkt. Finde das Portal, das zu deiner Karriere passt.
-                </p>
-                </div>
-            </div>
-
-            {/* Main Content */}
-            <div className="max-w-6xl mx-auto px-4 py-8 -mt-8">
-                
-                {/* Search and Filter Controls */}
-                <div className="bg-white rounded-xl shadow-md p-6 mb-8">
-                <div className="flex flex-col md:flex-row gap-4 justify-between items-center mb-6">
-                    <div className="relative w-full md:w-96">
-                    <Search className="absolute left-3 top-3 text-slate-400" size={20} />
-                    <input
-                        type="text"
-                        placeholder="Suche nach Portal, Berufszweig..."
-                        className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 transition-all"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                    </div>
-                    <div className="text-sm text-slate-500 font-medium">
-                    {filteredPortals.length} {filteredPortals.length === 1 ? 'Portal' : 'Portale'} gefunden
-                    </div>
-                </div>
-
-                {/* Category Tags */}
-                <div className="flex flex-wrap gap-2">
-                    <div className="flex items-center gap-2 mr-2 text-slate-500">
-                    <Filter size={18} />
-                    <span className="text-sm font-semibold">Kategorie:</span>
-                    </div>
-                    {categories.map(cat => (
-                    <button
-                        key={cat}
-                        onClick={() => setSelectedCategory(cat)}
-                        className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
-                        selectedCategory === cat 
-                            ? 'bg-red-600 text-white shadow-md transform scale-105' 
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                        }`}
-                    >
-                        {cat}
-                    </button>
-                    ))}
-                </div>
-                </div>
-
-                {/* Portal Grid */}
-                {filteredPortals.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {filteredPortals.map((portal) => (
-                    <div key={portal.id} className="bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 flex flex-col h-full group overflow-hidden">
-                        {/* Card Header */}
-                        <div className={`${portal.color} h-2 w-full`}></div>
-                        <div className="p-6 flex-grow">
-                        <div className="flex justify-between items-start mb-3">
-                            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-600`}>
-                            {getCategoryIcon(portal.category)}
-                            {portal.category}
-                            </span>
-                        </div>
-                        
-                        <h3 className="text-2xl font-bold text-slate-800 mb-2 group-hover:text-red-600 transition-colors">
-                            {portal.name}
-                        </h3>
-                        <p className="text-slate-600 text-sm mb-6 h-10 overflow-hidden">
-                            {portal.description}
-                        </p>
-
-                        <div className="space-y-3">
-                            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Vorteile für Jobsuchende</h4>
-                            <ul className="space-y-2">
-                            {portal.benefits.map((benefit, idx) => (
-                                <li key={idx} className="flex items-start gap-2 text-sm text-slate-700">
-                                <span className="text-green-500 mt-0.5">✓</span>
-                                <span>{benefit}</span>
-                                </li>
-                            ))}
-                            </ul>
-                        </div>
-                        </div>
-
-                        {/* Card Footer */}
-                        <div className="p-4 bg-slate-50 border-t border-slate-100 mt-auto">
-                        <a 
-                            href={portal.url} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="flex items-center justify-center gap-2 w-full py-2.5 bg-white border-2 border-slate-200 text-slate-700 font-semibold rounded-lg hover:border-red-600 hover:text-red-600 transition-all active:scale-95"
-                        >
-                            <span>Zum Portal</span>
-                            <ExternalLink size={16} />
-                        </a>
-                        </div>
-                    </div>
-                    ))}
-                </div>
-                ) : (
-                <div className="text-center py-20 bg-white rounded-xl shadow-sm">
-                    <div className="text-6xl mb-4">🔍</div>
-                    <h3 className="text-xl font-bold text-slate-800 mb-2">Keine Portale gefunden</h3>
-                    <p className="text-slate-500">Versuche es mit einem anderen Suchbegriff oder einer anderen Kategorie.</p>
-                    <button 
-                    onClick={() => {setSearchTerm(''); setSelectedCategory('Alle');}}
-                    className="mt-4 text-red-600 font-medium hover:underline"
-                    >
-                    Filter zurücksetzen
-                    </button>
-                </div>
-                )}
-                
-                <div className="mt-12 text-center text-slate-400 text-sm pb-8">
-                © {new Date().getFullYear()} Job-Kompass Schweiz. Alle Angaben ohne Gewähr.
-                </div>
-            </div>
-            </div>
+          <main className="wrap job-wrap">
+            <header className="hero job-hero">
+              <div className="hero-copy"><p className="kicker">LebenPlus · Jobs &amp; Karriere</p><h1>Job-Kompass <span>Schweiz.</span></h1><p className="lead">Dein Guide durch den Schweizer Stellenmarkt. Finde das Portal, das zu deiner Karriere passt.</p><div className="pills"><span className="pill">{portals.length} Jobportale</span><span className="pill subtle">{categories.length - 1} Kategorien</span></div></div>
+              <div className="hero-photo" aria-hidden="true"><span>Dein nächster Karriereschritt</span></div>
+            </header>
+            <section className="card filter-card" aria-label="Jobportale filtern">
+              <p className="kicker">Jobportale entdecken</p>
+              <div className="search-row"><div className="field search-field"><label htmlFor="portal_search">Portal oder Berufszweig suchen</label><div className="search-input"><Search size={19}/><input id="portal_search" type="search" placeholder="z. B. IT, LinkedIn, Praktikum" value={searchTerm} onChange={e=>setSearchTerm(e.target.value)}/></div></div><span className="result-count" role="status">{filteredPortals.length} {filteredPortals.length === 1 ? 'Portal' : 'Portale'} gefunden</span></div>
+              <div className="filter-title"><Filter size={17}/><strong>Kategorie</strong></div>
+              <div className="seg categories" role="group" aria-label="Kategorien">
+                {categories.map(cat=><button type="button" key={cat} aria-pressed={selectedCategory===cat} onClick={()=>setSelectedCategory(cat)}>{cat}</button>)}
+              </div>
+            </section>
+            <section className="portal-results" aria-label="Passende Jobportale">
+            {filteredPortals.length>0 ? <div className="portal-grid">
+              {filteredPortals.map(portal=><article className="card portal-card" key={portal.id}>
+                <div className="portal-head"><span className="portal-icon">{getCategoryIcon(portal.category)}</span><span className="pill subtle">{portal.category}</span></div>
+                <h2>{portal.name}</h2><p className="portal-description">{portal.description}</p>
+                <h3>Vorteile für Jobsuchende</h3><ul className="benefits">{portal.benefits.map((benefit,idx)=><li key={idx}><span aria-hidden="true">✓</span><span>{benefit}</span></li>)}</ul>
+                <a href={portal.url} target="_blank" rel="noopener noreferrer" className="btn portal-link" aria-label={'Zum Portal '+portal.name}><span>Zum Portal</span><ExternalLink size={16}/></a>
+              </article>)}
+              </div> : <div className="card empty-state"><span className="portal-icon"><Search size={28}/></span><h2>Keine Portale gefunden</h2><p>Versuche es mit einem anderen Suchbegriff oder einer anderen Kategorie.</p><button type="button" className="btn" onClick={()=>{setSearchTerm('');setSelectedCategory('Alle');}}>Filter zurücksetzen</button></div>}
+            </section>
+            <footer className="foot">© {new Date().getFullYear()} Job-Kompass Schweiz. Alle Angaben ohne Gewähr.</footer>
+          </main>
         );
         };
-
-        // Render die App
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<JobCompass />);
     </script>

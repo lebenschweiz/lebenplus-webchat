@@ -1,280 +1,101 @@
-<!DOCTYPE html>
-<html lang="de">
+<!doctype html>
+<html lang="de-CH" data-lp-native>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mietpreis-Monitor Schweiz | Modern Edition</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Mietpreis-Monitor Schweiz · Lebenplus</title>
+    <link rel="stylesheet" href="/lp/lp-tool.css">
+    <link rel="stylesheet" href="monitor.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js"></script>
-    
-    <!-- Modernere Schriftart: Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #F0F4F8;
-            /* Subtiler Hintergrundverlauf */
-            background-image: 
-                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.1) 0px, transparent 50%),
-                radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%);
-            color: #1E293B;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* Glassmorphism Card Style */
-        .glass-card {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.5);
-            border-radius: 1.5rem; /* 24px */
-            box-shadow: 
-                0 4px 6px -1px rgba(0, 0, 0, 0.02), 
-                0 2px 4px -1px rgba(0, 0, 0, 0.02),
-                0 10px 15px -3px rgba(0, 0, 0, 0.05);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .glass-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.01);
-        }
-
-        /* Sticky Header Glass */
-        .sticky-glass {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05);
-        }
-
-        /* Button Styling */
-        .filter-btn {
-            border-radius: 9999px; /* Pill Shape */
-            font-weight: 600;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-            border: 1px solid transparent;
-            background-color: rgba(241, 245, 249, 0.8);
-            color: #64748B;
-        }
-        
-        .filter-btn:hover {
-            background-color: #E2E8F0;
-            color: #334155;
-        }
-
-        .active-filter {
-            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%) !important;
-            color: white !important;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-            border: 1px solid transparent;
-        }
-
-        /* Chart Container */
-        .chart-wrapper {
-            position: relative;
-            height: 550px;
-            width: 100%;
-        }
-        @media (min-width: 1024px) {
-            .chart-wrapper { height: 600px; }
-        }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
-        
-        /* Availability Bar Animation */
-        .bar-fill {
-            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.5s ease;
-        }
-    </style>
 </head>
 <body>
-
-    <div class="min-h-screen pb-12">
-        
-        <!-- Header Section -->
-        <header class="pt-12 pb-10 text-center px-4">
-            <div class="inline-flex items-center justify-center px-4 py-1.5 mb-6 rounded-full bg-blue-50 border border-blue-100 text-blue-600 text-xs font-bold uppercase tracking-wider shadow-sm">
-                Immobilien-Daten 2025
-            </div>
-            <h1 class="text-4xl md:text-6xl font-extrabold text-slate-800 tracking-tight mb-4 leading-tight">
-                Mietpreis Monitor <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Schweiz</span>
-            </h1>
-            <p class="text-lg md:text-xl text-slate-500 max-w-2xl mx-auto leading-relaxed">
-                Entdecken Sie Mietpreise, Verfügbarkeiten und Markttrends in Echtzeit. 
-                Wählen Sie unten Ihre Kriterien für eine detaillierte Analyse.
-            </p>
-        </header>
-
-        <!-- Sticky Control Bar -->
-        <div class="sticky top-4 z-30 px-4 mb-12">
-            <div class="sticky-glass max-w-5xl mx-auto rounded-2xl p-2 md:p-4 border border-white/20">
-                <div class="flex flex-col md:flex-row gap-4 md:items-center justify-between">
-                    
-                    <!-- Typ Selektor -->
-                    <div class="flex-1">
-                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider ml-3 mb-2 block md:hidden">Objekttyp</span>
-                        <div id="propertyTypeSelector" class="flex flex-wrap gap-2 p-1">
-                            <button data-type="haus" class="filter-btn px-5 py-2.5 text-sm flex-1 md:flex-none">Haus</button>
-                            <button data-type="wohnung-1" class="filter-btn px-5 py-2.5 text-sm flex-1 md:flex-none">1 Zi.</button>
-                            <button data-type="wohnung-2" class="filter-btn px-5 py-2.5 text-sm flex-1 md:flex-none">2 Zi.</button>
-                            <button data-type="wohnung-3" class="filter-btn px-5 py-2.5 text-sm flex-1 md:flex-none">3 Zi.</button>
-                        </div>
-                    </div>
-
-                    <!-- Trenner (Desktop) -->
-                    <div class="hidden md:block w-px h-10 bg-slate-200 mx-2"></div>
-
-                    <!-- Kanton Selektor -->
-                    <div class="flex-1 md:max-w-xs px-1">
-                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider ml-1 mb-1.5 block">Region</span>
-                        <div class="relative">
-                            <select id="cantonSelector" class="w-full appearance-none bg-slate-50 border border-slate-200 text-slate-700 py-2.5 pl-4 pr-10 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-medium transition-shadow cursor-pointer hover:bg-white">
-                                <!-- Options generated by JS -->
-                            </select>
-                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                            </div>
-                        </div>
-                    </div>
+<main class="wrap monitor-wrap">
+    <header class="hero monitor-hero">
+        <div class="hero-copy">
+            <p class="kicker">LebenPlus · Immobilien in der Schweiz</p>
+            <h1>Mietpreis-Monitor <span>Schweiz.</span></h1>
+            <p class="lead">Vergleichen Sie Mietpreise, Verfügbarkeiten und Nachfrage nach Region und Objektgrösse anhand der hinterlegten Immobilien-Daten 2025.</p>
+            <div class="pills"><span class="pill">🇨🇭 26 Kantone</span><span class="pill subtle">Immobilien-Daten 2025 · CHF/Monat</span></div>
+        </div>
+        <div class="hero-photo rent-photo" aria-hidden="true"><span>Mieten im Kantonsvergleich</span></div>
+    </header>
+    <section class="card filter-card" aria-labelledby="filters-heading">
+        <div class="filter-heading"><p class="kicker">01 · Auswahl</p><h2 id="filters-heading">Objekt und Region</h2></div>
+        <div class="filter-inputs">
+            <div class="field"><span class="label" id="type-label">Objekttyp</span>
+                <div class="seg type-seg" id="propertyTypeSelector" role="group" aria-labelledby="type-label">
+                    <button type="button" data-type="haus" aria-pressed="false">Haus</button>
+                    <button type="button" data-type="wohnung-1" aria-pressed="false">1 Zi.</button>
+                    <button type="button" data-type="wohnung-2" aria-pressed="true">2 Zi.</button>
+                    <button type="button" data-type="wohnung-3" aria-pressed="false">3 Zi.</button>
                 </div>
             </div>
+            <div class="field"><label for="cantonSelector">Kanton</label><select id="cantonSelector"></select></div>
         </div>
-
-        <div class="container mx-auto px-4 md:px-8 max-w-7xl space-y-8">
-
-            <!-- KPI Grid -->
-            <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                
-                <!-- KPI 1: Preis -->
-                <div class="glass-card p-6 relative overflow-hidden group">
-                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                        <svg class="w-16 h-16 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    </div>
-                    <p class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">Ø Miete / Monat</p>
-                    <h3 id="kpi-avg-price" class="text-3xl font-extrabold text-slate-800 tracking-tight">--</h3>
-                    <div class="mt-4 flex items-center text-sm font-medium text-blue-600 bg-blue-50 w-fit px-2 py-1 rounded-lg">
-                        <span>Aktueller Schnitt</span>
-                    </div>
-                </div>
-
-                <!-- KPI 2: Vergleich -->
-                <div class="glass-card p-6 relative overflow-hidden group">
-                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                        <svg class="w-16 h-16 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
-                    </div>
-                    <p class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">VS. CH-Schnitt</p>
-                    <h3 id="kpi-comparison" class="text-3xl font-extrabold text-slate-800 tracking-tight">--</h3>
-                    <p class="mt-4 text-sm text-slate-500">Abweichung National</p>
-                </div>
-
-                <!-- KPI 3: Verfügbarkeit -->
-                <div class="glass-card p-6 relative overflow-hidden group">
-                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                         <svg class="w-16 h-16 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-                    </div>
-                    <div class="flex justify-between items-start mb-2 z-10 relative">
-                        <p class="text-sm font-bold text-slate-400 uppercase tracking-wider">Chance</p>
-                        <span id="vacancy-text" class="text-xs font-bold px-2 py-1 rounded-md bg-slate-100 text-slate-600">--</span>
-                    </div>
-                    
-                    <div class="h-3 w-full bg-slate-100 rounded-full overflow-hidden mt-4 relative z-10">
-                        <div id="vacancy-bar" class="h-full bar-fill rounded-full" style="width: 0%;"></div>
-                    </div>
-                    <div class="flex justify-between mt-2 text-xs font-medium text-slate-400 z-10 relative">
-                        <span>Schwer</span>
-                        <span>Leicht</span>
-                    </div>
-                </div>
-
-                <!-- KPI 4: Nachfrage -->
-                <div class="glass-card p-6 flex flex-col justify-center items-center relative">
-                    <p class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3 absolute top-6 left-6">Nachfrage</p>
-                    <div class="relative flex items-center justify-center mt-4">
-                         <!-- Pulse Effect -->
-                        <span id="demand-pulse" class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-20 bg-gray-400"></span>
-                        <div class="relative flex flex-col items-center">
-                            <span id="demand-text" class="text-2xl font-extrabold text-slate-800">--</span>
-                            <span class="text-xs text-slate-400 mt-1">Konkurrenzdruck</span>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Main Layout: Chart + Sidebar -->
-            <section class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                
-                <!-- Main Chart Column -->
-                <div class="lg:col-span-2 glass-card p-6 md:p-8">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8">
-                        <div>
-                            <h2 class="text-2xl font-bold text-slate-800">Preisvergleich Kantone</h2>
-                            <p id="main-chart-title" class="text-slate-500 font-medium mt-1">Lade Daten...</p>
-                        </div>
-                        <!-- Legende / Info -->
-                        <div class="flex items-center gap-2 mt-4 md:mt-0 text-sm text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg">
-                            <span class="w-3 h-3 rounded-full bg-blue-500"></span>
-                            <span>Ausgewählt</span>
-                            <span class="w-3 h-3 rounded-full bg-slate-300 ml-2"></span>
-                            <span>Andere</span>
-                        </div>
-                    </div>
-                    
-                    <div class="chart-wrapper">
-                        <canvas id="cantonPriceChart"></canvas>
-                    </div>
-                </div>
-
-                <!-- Sidebar Column -->
-                <div class="space-y-8 flex flex-col">
-                    
-                    <!-- Doughnut Chart Card -->
-                    <div id="apartment-chart-container" class="glass-card p-6 flex-1 hidden flex-col">
-                        <h2 class="text-lg font-bold text-slate-800 mb-1">Preisgefüge</h2>
-                        <p class="text-sm text-slate-500 mb-6">Verteilung nach Zimmeranzahl in <span id="apartment-chart-canton" class="font-bold text-blue-600">--</span></p>
-                        <div class="relative flex-1 min-h-[300px]">
-                            <canvas id="apartmentPriceChart"></canvas>
-                             <!-- Center Text Overlay -->
-                             <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                                <span class="text-sm font-medium text-slate-400">CHF</span>
-                             </div>
-                        </div>
-                    </div>
-
-                    <!-- Summary Card -->
-                    <div id="summary-container" class="glass-card p-8 bg-gradient-to-br from-white to-blue-50 border-blue-100 h-full flex flex-col justify-center">
-                        <div class="flex items-center gap-3 mb-4">
-                            <div class="p-2 bg-blue-100 text-blue-600 rounded-lg">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            </div>
-                            <h2 class="text-lg font-bold text-slate-800">Markt-Einschätzung</h2>
-                        </div>
-                        <div id="summary-text" class="text-slate-600 leading-relaxed text-base space-y-4">
-                            <!-- Dynamic Content -->
-                        </div>
-                    </div>
-                </div>
-
-            </section>
+    </section>
+    <section aria-labelledby="overview-heading">
+        <div class="section-title"><p class="kicker">02 · Marktüberblick</p><h2 id="overview-heading">Mietmarkt auf einen Blick</h2></div>
+        <div class="kpi-grid" aria-live="polite" aria-atomic="true">
+            <article class="stat kpi-card featured"><span class="k">Ø Miete / Monat</span><div class="v" id="kpi-avg-price">–</div><span class="d">Durchschnitt · CHF</span></article>
+            <article class="stat kpi-card"><span class="k">vs. CH-Schnitt</span><div id="kpi-comparison" class="v">–</div><span class="d">Abweichung national</span></article>
+            <article class="stat kpi-card"><span class="k">Chance</span><div class="tag market-tag" id="vacancy-text">–</div><div class="market-bar" role="meter" aria-label="Leerstand" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><span id="vacancy-bar" style="width:0"></span></div><div class="bar-labels"><span>Schwer</span><span>Leicht</span></div></article>
+            <article class="stat kpi-card"><span class="k">Nachfrage</span><div class="demand-value"><span id="demand-pulse" class="demand-dot"></span><span id="demand-text" class="v">–</span></div><span class="d">Konkurrenzdruck</span></article>
         </div>
+    </section>
+    <div class="monitor-layout">
+        <aside class="monitor-aside">
+            <section class="card summary-card" id="summary-container" aria-labelledby="summary-heading">
+                <h3 id="summary-heading">Markt-Einschätzung</h3>
+                <div id="summary-text" class="summary-text" aria-live="polite"></div>
+            </section>
+            <section id="apartment-chart-container" class="card room-card hidden" aria-labelledby="room-heading">
+                <h3 id="room-heading">Preisgefüge</h3>
+                <p class="sub">Mietpreise nach Zimmeranzahl in <strong id="apartment-chart-canton" class="accent-text">–</strong></p>
+                <div class="room-chart"><canvas id="apartmentPriceChart" role="img" aria-label="Mietpreise für 1-, 2- und 3-Zimmer-Wohnungen"></canvas></div>
+                <div id="room-prices-list" class="room-prices"></div>
+            </section>
+        </aside>
+        <section class="card chart-card" aria-labelledby="rank-title">
+            <div class="chart-head"><p class="kicker">03 · Standortvergleich</p><h2 id="rank-title">Preisvergleich Kantone</h2><p class="sub" id="main-chart-title">Lade Daten…</p></div>
+            <div class="rank-legend"><span><i class="legend-dot chosen"></i>Ihr Kanton</span><span><i class="legend-dot other"></i>Andere Kantone</span></div>
+            <div class="ranking-chart"><canvas id="cantonPriceChart" role="img" aria-label="Balkendiagramm der Preise aller 26 Kantone. Alle Werte stehen auch in der Tabelle darunter."></canvas></div>
+            <details class="ranking-details">
+                <summary>Alle Kantonswerte anzeigen</summary>
+                <div class="table-wrap"><table class="data"><thead><tr><th scope="col">Rang</th><th scope="col">Kanton</th><th scope="col" class="num">Preis</th></tr></thead><tbody id="ranking-table-body"></tbody></table></div>
+            </details>
+        </section>
     </div>
-
+    <footer class="foot monitor-foot">Immobilien-Daten 2025 · Durchschnittswerte zur Orientierung, keine aktuellen Live-Angebote.</footer>
+</main>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
 
     // --- Konfiguration & Daten ---
-    
+
     // Schriftart global für Charts setzen
-    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
-    Chart.defaults.color = '#64748B';
+    const themeToken = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const roomColors = [themeToken('--accent'), '#659f9d', '#9b80bd'];
+    const cantonCodes = {'Zürich':'ZH','Genf':'GE','Zug':'ZG','Waadt':'VD','Bern':'BE','Luzern':'LU','Aargau':'AG','St. Gallen':'SG','Basel-Stadt':'BS','Tessin':'TI','Thurgau':'TG','Solothurn':'SO','Wallis':'VS','Freiburg':'FR','Graubünden':'GR','Jura':'JU','Uri':'UR','Schwyz':'SZ','Obwalden':'OW','Nidwalden':'NW','Glarus':'GL','Basel-Landschaft':'BL','Schaffhausen':'SH','Appenzell Ausserrhoden':'AR','Appenzell Innerrhoden':'AI','Neuenburg':'NE'};
+    Chart.defaults.font.family = '"LP Inter", ui-sans-serif, system-ui, sans-serif';
+    Chart.defaults.color = themeToken('--muted');
+    Chart.defaults.borderColor = themeToken('--line');
+    // Apply filter results immediately: avoid transient mismatches between bars and labels.
+    Chart.defaults.animation = false;
+    function updateRankingTable(cantons, values) {
+        document.getElementById('ranking-table-body').replaceChildren(...cantons.map((canton, i) => {
+            const row = document.createElement('tr');
+            if (canton === selectedCanton) row.className = 'hl';
+            const rank = document.createElement('td'); rank.textContent = i + 1;
+            const name = document.createElement('td'); name.textContent = canton + (canton === selectedCanton ? ' (gewählt)' : '');
+            const price = document.createElement('td'); price.className = 'num'; price.textContent = formatCurrency(values[i]);
+            row.append(rank, name, price); return row;
+        }));
+    }
+    function mobileCantonLabel(value) {
+        const label = this.getLabelForValue(value);
+        return this.chart.width < 480 ? cantonCodes[label] || label : label;
+    }
 
     const realEstateData = {
         'Zürich': { haus: 3500, wohnung: { '1-Zimmer': 1600, '2-Zimmer': 2500, '3-Zimmer': 3200 }, market: { vacancy: 0.06, demand: 'Extrem Hoch' } },
@@ -306,16 +127,16 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     let selectedCanton = 'Zürich';
-    let selectedType = 'wohnung-2'; 
+    let selectedType = 'wohnung-2';
     let cantonPriceChart, apartmentPriceChart;
 
     const cantonSelector = document.getElementById('cantonSelector');
     const propertyTypeSelector = document.getElementById('propertyTypeSelector');
-    
+
     function formatCurrency(value) {
         return new Intl.NumberFormat('de-CH', { style: 'currency', currency: 'CHF', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(value);
     }
-    
+
     function getAveragePrice(cantonData, type) {
         if (type === 'haus') {
             return cantonData.haus;
@@ -338,112 +159,102 @@ document.addEventListener('DOMContentLoaded', () => {
             return getAveragePrice(realEstateData[b], selectedType) - getAveragePrice(realEstateData[a], selectedType);
         });
         const rank = sortedCantons.indexOf(selectedCanton) + 1;
-        
+
         const allPrices = Object.values(realEstateData).map(data => getAveragePrice(data, selectedType));
         const swissAverage = allPrices.reduce((a, b) => a + b, 0) / allPrices.length;
         const comparison = ((currentPrice - swissAverage) / swissAverage) * 100;
 
         // KPI: Preis
         document.getElementById('kpi-avg-price').textContent = formatCurrency(currentPrice);
-        
+
         // KPI: Vergleich
         const comparisonEl = document.getElementById('kpi-comparison');
         const isMoreExpensive = comparison > 0;
         comparisonEl.textContent = `${isMoreExpensive ? '+' : ''}${comparison.toFixed(1)}%`;
-        comparisonEl.className = `text-3xl font-extrabold tracking-tight ${isMoreExpensive ? 'text-rose-500' : 'text-emerald-500'}`;
+        comparisonEl.className = `v ${isMoreExpensive ? 'negative' : 'positive'}`;
 
         // KPI: Verfügbarkeit (Logic)
         const vacancyBar = document.getElementById('vacancy-bar');
         const vacancyText = document.getElementById('vacancy-text');
-        
+
         let vacancyColor = '';
         let vacancyLabel = '';
         let vacancyClass = '';
         // Skaliere 0-3% Leerstand auf 0-100% Breite, aber invertiere die Logik nicht (wenig leerstand = kleiner balken)
-        let barWidth = Math.min(marketInfo.vacancy * 33, 100); 
+        let barWidth = Math.min(marketInfo.vacancy * 33, 100);
 
         if (marketInfo.vacancy < 0.5) {
-            vacancyColor = '#EF4444'; // Rose-500
+            vacancyColor = themeToken('--bad'); // Rose-500
             vacancyLabel = 'Kritisch';
-            vacancyClass = 'bg-rose-100 text-rose-700';
+            vacancyClass = 'negative';
         } else if (marketInfo.vacancy < 1.0) {
-            vacancyColor = '#F59E0B'; // Amber-500
+            vacancyColor = themeToken('--warn'); // Amber-500
             vacancyLabel = 'Knapp';
-            vacancyClass = 'bg-amber-100 text-amber-700';
+            vacancyClass = 'warning';
         } else if (marketInfo.vacancy < 2.0) {
-            vacancyColor = '#3B82F6'; // Blue-500
+            vacancyColor = themeToken('--accent'); // Blue-500
             vacancyLabel = 'Ausgewogen';
-            vacancyClass = 'bg-blue-100 text-blue-700';
+            vacancyClass = 'neutral';
         } else {
-            vacancyColor = '#10B981'; // Emerald-500
+            vacancyColor = themeToken('--good'); // Emerald-500
             vacancyLabel = 'Entspannt';
-            vacancyClass = 'bg-emerald-100 text-emerald-700';
+            vacancyClass = 'positive';
         }
 
         vacancyBar.style.width = `${Math.max(barWidth, 5)}%`; // Min 5% width
         vacancyBar.style.backgroundColor = vacancyColor;
+        vacancyBar.parentElement.setAttribute('aria-valuenow', marketInfo.vacancy);
+        vacancyBar.parentElement.setAttribute('aria-valuetext', `${vacancyLabel}, ${marketInfo.vacancy}% Leerstand`);
         vacancyText.textContent = vacancyLabel;
-        vacancyText.className = `text-xs font-bold px-2 py-1 rounded-md ${vacancyClass}`;
+        vacancyText.className = `tag market-tag ${vacancyClass}`;
 
         // KPI: Nachfrage
         const demandText = document.getElementById('demand-text');
         const demandPulse = document.getElementById('demand-pulse');
         demandText.textContent = marketInfo.demand;
-        
+
         // Pulse Farbe basierend auf Nachfrage
         if (marketInfo.demand.includes('Extrem') || marketInfo.demand.includes('Sehr Hoch')) {
-            demandText.className = 'text-2xl font-extrabold text-rose-600';
-            demandPulse.className = 'animate-ping absolute inline-flex h-full w-full rounded-full opacity-20 bg-rose-400';
+            demandText.className = 'v negative';
+            demandPulse.className = 'demand-dot negative';
         } else if (marketInfo.demand === 'Hoch') {
-            demandText.className = 'text-2xl font-extrabold text-amber-600';
-            demandPulse.className = 'animate-ping absolute inline-flex h-full w-full rounded-full opacity-20 bg-amber-400';
+            demandText.className = 'v warning';
+            demandPulse.className = 'demand-dot warning';
         } else {
-             demandText.className = 'text-2xl font-extrabold text-emerald-600';
-             demandPulse.className = 'animate-ping absolute inline-flex h-full w-full rounded-full opacity-20 bg-emerald-400';
+             demandText.className = 'v positive';
+             demandPulse.className = 'demand-dot positive';
         }
 
         // Charts Update
         updateMainChart(sortedCantons);
-        
+
         const apartmentContainer = document.getElementById('apartment-chart-container');
-        const summaryContainer = document.getElementById('summary-container');
 
         if (selectedType.startsWith('wohnung')) {
             apartmentContainer.classList.remove('hidden');
-            apartmentContainer.classList.add('flex');
-            summaryContainer.classList.remove('lg:col-span-2'); // Platz machen für Pie Chart
             updateApartmentChart(cantonData.wohnung);
         } else {
             apartmentContainer.classList.add('hidden');
-            apartmentContainer.classList.remove('flex');
-            summaryContainer.classList.add('lg:col-span-2'); // Summary breiter machen
         }
-        
+
         updateSummaryText(currentPrice, swissAverage, rank, marketInfo);
         updateActiveFilters();
     }
-    
+
     function updateActiveFilters() {
         document.querySelectorAll('#propertyTypeSelector button').forEach(btn => {
             if(btn.dataset.type === selectedType) {
-                btn.classList.add('active-filter');
-                btn.classList.remove('bg-slate-100', 'text-slate-500');
+                btn.setAttribute('aria-pressed', 'true');
             } else {
-                btn.classList.remove('active-filter');
+                btn.setAttribute('aria-pressed', 'false');
             }
         });
         cantonSelector.value = selectedCanton;
     }
 
     function updateMainChart(sortedCantons) {
-        const ctx = document.getElementById('cantonPriceChart').getContext('2d');
-        
-        // Gradient für die Balken erstellen
-        const gradientActive = ctx.createLinearGradient(0, 0, 600, 0);
-        gradientActive.addColorStop(0, '#3B82F6'); // Blue-500
-        gradientActive.addColorStop(1, '#6366F1'); // Indigo-500
-
-        const gradientNeutral = '#E2E8F0';
+        const gradientActive = themeToken('--accent');
+        const gradientNeutral = themeToken('--line2');
 
         const chartData = sortedCantons.map(canton => getAveragePrice(realEstateData[canton], selectedType));
         const backgroundColors = sortedCantons.map(canton => canton === selectedCanton ? gradientActive : gradientNeutral);
@@ -461,21 +272,29 @@ document.addEventListener('DOMContentLoaded', () => {
         cantonPriceChart.data.datasets[0].data = chartData;
         cantonPriceChart.data.datasets[0].backgroundColor = backgroundColors;
         // Hover Effekt
-        cantonPriceChart.data.datasets[0].hoverBackgroundColor = sortedCantons.map(canton => canton === selectedCanton ? gradientActive : '#94A3B8');
-        
+        cantonPriceChart.data.datasets[0].hoverBackgroundColor = sortedCantons.map(canton => canton === selectedCanton ? gradientActive : themeToken('--muted'));
+
         cantonPriceChart.update();
+        updateRankingTable(sortedCantons, chartData);
     }
 
     function updateApartmentChart(wohnungData) {
         const labels = Object.keys(wohnungData).map(k => `${k}`);
         const data = Object.values(wohnungData);
-        
+
         document.getElementById('apartment-chart-canton').textContent = selectedCanton;
         apartmentPriceChart.data.labels = labels;
         apartmentPriceChart.data.datasets[0].data = data;
         apartmentPriceChart.update();
+        document.getElementById('room-prices-list').replaceChildren(...labels.map((label, i) => {
+            const row = document.createElement('div'); row.className = 'room-price';
+            const dot = document.createElement('span'); dot.className = 'room-dot'; dot.style.background = roomColors[i]; dot.setAttribute('aria-hidden','true');
+            const name = document.createElement('span'); name.textContent = label;
+            const price = document.createElement('strong'); price.textContent = formatCurrency(data[i]);
+            row.append(dot, name, price); return row;
+        }));
     }
-    
+
     function updateSummaryText(price, average, rank, marketInfo) {
         let typeName = '';
         switch(selectedType) {
@@ -484,25 +303,25 @@ document.addEventListener('DOMContentLoaded', () => {
             case 'wohnung-2': typeName = 'eine 2-Zimmer Wohnung'; break;
             case 'wohnung-3': typeName = 'eine 3-Zimmer Wohnung'; break;
         }
-        
-        const diff = Math.abs(price - average);
-        let priceText = price > average 
-            ? `<span class="text-rose-500 font-bold">+${formatCurrency(diff)}</span> über dem Schnitt` 
-            : `<span class="text-emerald-500 font-bold">-${formatCurrency(diff)}</span> unter dem Schnitt`;
 
-        // Markt-Text 
+        const diff = Math.abs(price - average);
+        let priceText = price > average
+            ? `<span class="negative">+${formatCurrency(diff)}</span> über dem Schnitt`
+            : `<span class="positive">-${formatCurrency(diff)}</span> unter dem Schnitt`;
+
+        // Markt-Text
         let marketText = "";
         if (marketInfo.vacancy < 0.8) {
-            marketText = `Der Markt ist <strong class="text-slate-800">extrem angespannt</strong>. Hohe Konkurrenz macht die Suche herausfordernd.`;
+            marketText = `Der Markt ist <strong class="">extrem angespannt</strong>. Hohe Konkurrenz macht die Suche herausfordernd.`;
         } else if (marketInfo.vacancy < 1.5) {
-            marketText = `Die Situation ist <strong class="text-slate-800">dynamisch</strong>. Gute Angebote sind schnell vergriffen.`;
+            marketText = `Die Situation ist <strong class="">dynamisch</strong>. Gute Angebote sind schnell vergriffen.`;
         } else {
-            marketText = `Der Markt ist <strong class="text-slate-800">mieterfreundlich</strong>. Es gibt eine solide Auswahl an verfügbaren Objekten.`;
+            marketText = `Der Markt ist <strong class="">mieterfreundlich</strong>. Es gibt eine solide Auswahl an verfügbaren Objekten.`;
         }
-        
+
         let html = `
-            <p>In <strong>${selectedCanton}</strong> liegt die Miete für ${typeName} aktuell bei <strong class="text-slate-900 text-lg">${formatCurrency(price)}</strong>.</p>
-            <p class="pl-4 border-l-2 border-blue-200">Das ist ${priceText} (Rang ${rank} national).</p>
+            <p>In <strong>${selectedCanton}</strong> liegt die Miete für ${typeName} gemäss Datenbasis 2025 bei <strong class="accent-text">${formatCurrency(price)}</strong>.</p>
+            <p class="summary-highlight">Das ist ${priceText} (Rang ${rank} national).</p>
             <p>${marketText}</p>
         `;
 
@@ -516,7 +335,7 @@ document.addEventListener('DOMContentLoaded', () => {
             option.textContent = canton;
             cantonSelector.appendChild(option);
         });
-        
+
         cantonSelector.addEventListener('change', (e) => {
             selectedCanton = e.target.value;
             updateDashboard();
@@ -550,7 +369,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        backgroundColor: '#1E293B',
+                        backgroundColor: themeToken('--text'),
+                        titleColor: themeToken('--bg'), bodyColor: themeToken('--bg'),
                         padding: 12,
                         titleFont: { size: 13 },
                         bodyFont: { size: 13, weight: 'bold' },
@@ -565,9 +385,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 },
                 scales: {
                     x: {
-                        grid: { color: '#F1F5F9', drawBorder: false },
+                        grid: { color: themeToken('--line2'), drawBorder: false },
                         ticks: {
-                           color: '#94A3B8',
+                           color: themeToken('--muted'),
                            font: { size: 11 },
                            callback: function(value) { return new Intl.NumberFormat('de-CH', { notation: 'compact' }).format(value); }
                         },
@@ -575,18 +395,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     },
                     y: {
                         grid: { display: false, drawBorder: false },
-                        ticks: { 
-                            color: '#475569',
+                        ticks: {
+                            color: themeToken('--text2'),
                             font: { weight: '600', size: 12 },
                             autoSkip: false,
+                            callback: mobileCantonLabel,
                         },
                         border: { display: false }
                     }
                 },
-                animation: { duration: 800, easing: 'easeOutQuart' }
+                animation: false
             }
         });
-        
+
         // Doughnut Chart Config
         const apartmentCtx = document.getElementById('apartmentPriceChart').getContext('2d');
         apartmentPriceChart = new Chart(apartmentCtx, {
@@ -595,8 +416,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 labels: [],
                 datasets: [{
                     data: [],
-                    backgroundColor: ['#3B82F6', '#818CF8', '#C4B5FD'], // Blue to Purple Gradient feel
-                    hoverBackgroundColor: ['#2563EB', '#6366F1', '#A78BFA'],
+                    backgroundColor: roomColors,
+                    hoverBackgroundColor: roomColors,
                     borderWidth: 0,
                     hoverOffset: 15
                 }]
@@ -605,21 +426,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 responsive: true,
                 maintainAspectRatio: false,
                 cutout: '75%', // Dünnerer Ring für modernen Look
-                layout: { padding: 20 },
+                layout: { padding: 6 },
                  plugins: {
                     legend: {
                         position: 'bottom',
                         labels: {
-                            padding: 20,
+                            padding: 12,
                             usePointStyle: true,
                             pointStyle: 'circle',
                             font: { size: 12, weight: '600' },
-                            color: '#64748B'
+                            color: themeToken('--muted')
                         }
                     },
                     tooltip: {
                         enabled: true,
-                        backgroundColor: '#1E293B',
+                        backgroundColor: themeToken('--text'),
+                        titleColor: themeToken('--bg'), bodyColor: themeToken('--bg'),
                         bodyFont: { weight: 'bold' },
                         callbacks: {
                             label: function(context) {
@@ -631,10 +453,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     }
                 },
-                animation: { animateScale: true, animateRotate: true, duration: 1000, easing: 'easeOutExpo' }
+                animation: false
             }
         });
-        
+
         updateDashboard();
     }
 
