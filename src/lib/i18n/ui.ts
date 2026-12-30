@@ -7,6 +7,12 @@ import type { Lang } from "./lang";
  * Die Chat-Inhalte selbst stehen in flows-ru.ts und flows-en.ts.
  */
 const RU: Record<string, string> = {
+  "Das OpenAI-API-Kontingent ist aufgebraucht oder noch nicht freigeschaltet. Das LebenPlus-Team prüft den Zugang.": "Лимит OpenAI API исчерпан или ещё не активирован. Команда LebenPlus проверяет доступ.",
+  "Das KI-Modell ist für dieses OpenAI-Projekt aktuell nicht verfügbar.": "Модель ИИ сейчас недоступна для этого проекта OpenAI.",
+  "Der Zugang zum KI-Dienst muss vom LebenPlus-Team überprüft werden.": "Команде LebenPlus необходимо проверить доступ к сервису ИИ.",
+  "Der KI-Dienst ist gerade ausgelastet. Bitte versuche es später erneut.": "Сервис ИИ перегружен. Попробуйте позже.",
+  "Die KI-Anfrage wurde vom Anbieter abgelehnt. Das LebenPlus-Team prüft die Verbindung.": "Поставщик отклонил запрос. Команда LebenPlus проверяет подключение.",
+  "Die KI hat keine vollständige Antwort erzeugt. Versuche eine kürzere Frage.": "ИИ не сформировал полный ответ. Попробуйте задать более короткий вопрос.",
   // Chat
   "schreibt …": "печатает …",
   "Online — antwortet sofort": "Онлайн — отвечает сразу",
@@ -194,6 +200,12 @@ const RU: Record<string, string> = {
 
 /** Englisch: gleiche Schlüssel wie RU. */
 const EN: Record<string, string> = {
+  "Das OpenAI-API-Kontingent ist aufgebraucht oder noch nicht freigeschaltet. Das LebenPlus-Team prüft den Zugang.": "The OpenAI API quota has been exhausted or is not enabled yet. The LebenPlus team is checking access.",
+  "Das KI-Modell ist für dieses OpenAI-Projekt aktuell nicht verfügbar.": "The AI model is currently unavailable for this OpenAI project.",
+  "Der Zugang zum KI-Dienst muss vom LebenPlus-Team überprüft werden.": "The LebenPlus team needs to check access to the AI service.",
+  "Der KI-Dienst ist gerade ausgelastet. Bitte versuche es später erneut.": "The AI service is busy. Please try again later.",
+  "Die KI-Anfrage wurde vom Anbieter abgelehnt. Das LebenPlus-Team prüft die Verbindung.": "The AI provider rejected the request. The LebenPlus team is checking the connection.",
+  "Die KI hat keine vollständige Antwort erzeugt. Versuche eine kürzere Frage.": "The AI did not produce a complete answer. Try a shorter question.",
   "schreibt …": "typing …",
   "Online — antwortet sofort": "Online — replies instantly",
   "Gespräch neu starten": "Restart conversation",

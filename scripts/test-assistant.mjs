@@ -121,4 +121,14 @@ test("Canonical and Railway origins work; cross-origin browser requests are bloc
   delete process.env.RAILWAY_PUBLIC_DOMAIN;
 });
 
+test("Provider failures are classified without disclosing raw error details", async () => {
+  const { providerError } = await import("../src/lib/assistant/provider.ts");
+  assert.equal(providerError(429, "insufficient_quota"), "provider_quota");
+  assert.equal(providerError(429, "rate_limit_exceeded"), "provider_rate");
+  assert.equal(providerError(401, "invalid_api_key"), "provider_auth");
+  assert.equal(providerError(404, "model_not_found"), "provider_model");
+  assert.equal(providerError(400, "unsupported_parameter"), "provider_request");
+  assert.equal(providerError(500, "arbitrary sensitive input"), "provider");
+});
+
 test.after(() => {db.close(); rmSync(dir, {recursive:true, force:true});});

@@ -2,6 +2,7 @@ import { currentUser, appUrl } from "@/lib/auth/session";
 import { isPremium } from "@/lib/billing";
 import { getLang } from "@/lib/i18n/server";
 import { assistantEnabled, membersAllowed, MODEL, MAX_OUTPUT_TOKENS, MAX_QUESTION_LENGTH, MAX_HISTORY_BYTES, MAX_BODY_BYTES, MAX_PROMPT_BYTES } from "@/lib/assistant/config";
+import { providerError } from "@/lib/assistant/provider";
 import { validAssistantOrigin } from "@/lib/assistant/origin";
 import { retrieve } from "@/lib/assistant/knowledge";
 import { reserve, settle } from "@/lib/assistant/quota";
@@ -83,15 +84,17 @@ Verfügbare Verweise: ${sources.map((s) => s.title).join("; ")}`;
   try {
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.OPENAI_API_KEY },
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.OPENAI_API_KEY?.trim() },
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(30000),
       cache: "no-store",
     });
     if (!response.ok) {
       // Keine Anbieter-Antwort, API-Schlüssel oder Nutzernachrichten loggen.
-      console.warn("LebenPlus assistant provider status", response.status);
-      return fail("provider", 502);
+      const payload = await response.json().catch(() => null) as { error?: { code?: unknown } } | null;
+      const category = providerError(response.status, payload?.error?.code);
+      console.warn("LebenPlus assistant provider status", response.status, category);
+      return fail(category, 502);
     }
     const data = await response.json() as {
       status?: string;
@@ -102,7 +105,7 @@ Verfügbare Verweise: ${sources.map((s) => s.title).join("; ")}`;
     const answer = (data.output ?? []).filter((item) => item.type === "message" && item.role === "assistant")
       .flatMap((item) => item.content ?? []).filter((part) => part.type === "output_text")
       .map((part) => part.text ?? "").join("\n").trim();
-    if (!answer) return fail("provider", 502);
+    if (!answer) return fail("provider_empty", 502);
     return Response.json({ answer, sources, incomplete: data.status === "incomplete" }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     console.warn("LebenPlus assistant provider request failed");
