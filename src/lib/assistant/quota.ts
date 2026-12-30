@@ -6,8 +6,8 @@ import { MAX_OUTPUT_TOKENS, monthlyLimitMicros } from "./config";
 // zusätzlich 1024 Tokens Protokoll-Overhead und doppelter Preispuffer).
 const INPUT_RATE = 0.1;
 const OUTPUT_RATE = 0.5;
-const DAY_LIMIT = 10;
-const MONTH_LIMIT = 60;
+const DAY_LIMIT = 20;
+const MONTH_LIMIT = 120;
 const COOLDOWN_MS = 8000;
 db.exec(`
   CREATE TABLE IF NOT EXISTS assistant_usage (

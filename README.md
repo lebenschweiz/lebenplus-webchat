@@ -324,8 +324,8 @@ Für das fest konfigurierte Modell werden die Standardraten vom 30.12.2026
 (0,10 USD/M Input, 0,50 USD/M Output) mit dem Faktor zwei kalkuliert.
 Vor jedem Request reserviert eine SQLite-Transaktion die konservative Obergrenze;
 danach wird anhand der vom Anbieter gemeldeten Nutzung abgerechnet. Bei
-unklarem Verbrauch bleibt die Reservierung bestehen. Zusätzlich 10 Fragen pro
-Tag, 60 pro Monat, acht Sekunden Abstand pro Mitglied. Nur Nutzungszähler,
+unklarem Verbrauch bleibt die Reservierung bestehen. Zusätzlich 20 Fragen pro
+Tag, 120 pro Monat, acht Sekunden Abstand pro Mitglied. Nur Nutzungszähler,
 keine Nachrichten in der Tabelle `assistant_usage`. Separate OpenAI-Projekt-
 Budgetwarnungen einrichten. Das appseitige Limit ist kein hartes Limit für
 andere API-Nutzung, geänderte Anbieterpreise, Steuern oder Wechselkurse.
