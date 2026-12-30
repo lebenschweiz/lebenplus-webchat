@@ -1,0 +1,93 @@
+/* Native LebenPlus colours, inherited from /lp/lp-tool.css. */
+html { -webkit-text-size-adjust: 100%; scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 "LP Inter",ui-sans-serif,system-ui,sans-serif; }
+h1,h2,h3,h4,h5,.font-heading { font-family:var(--display); }
+button,input,select { font:inherit; }
+:where(button,a,input,select):focus-visible,[tabindex]:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.theme-card { background:var(--surface); }
+.theme-field { background-color:var(--field); }
+.theme-surface2 { background:var(--surface2); }
+.theme-primary { background:var(--grad); color:var(--on-accent); }
+.theme-solid { background:var(--accent); color:var(--on-accent); }
+.theme-gradient { background:var(--hero); }
+.theme-soft { background:var(--soft); }
+.theme-good-soft { background:color-mix(in srgb,var(--good) 11%,var(--surface)); }
+.theme-warn-soft { background:color-mix(in srgb,var(--warn) 12%,var(--surface)); }
+.theme-bad-soft { background:color-mix(in srgb,var(--bad) 10%,var(--surface)); }
+.theme-text { color:var(--text); }
+.theme-text2 { color:var(--text2); }
+.theme-muted { color:var(--muted); }
+.theme-accent { color:var(--accent-text); }
+.theme-good { color:var(--good); }
+.theme-warn { color:var(--warn); }
+.theme-bad { color:var(--bad); }
+.theme-on-primary { color:var(--on-accent); }
+.theme-line { border-color:var(--line); }
+.theme-line-strong { border-color:var(--line2); }
+.theme-accent-border { border-color:var(--accent); }
+.theme-good-border { border-color:color-mix(in srgb,var(--good) 50%,var(--surface)); }
+.theme-warn-border { border-color:color-mix(in srgb,var(--warn) 50%,var(--surface)); }
+.theme-bad-border { border-color:color-mix(in srgb,var(--bad) 50%,var(--surface)); }
+.theme-hover-soft:hover { background:var(--soft); }
+.theme-hover-card:hover { background:var(--surface2); }
+.theme-hover-accent:hover { color:var(--accent-text); }
+.theme-hover-text:hover { color:var(--text); }
+.group:hover .theme-group-soft { background:var(--soft); }
+.group:hover .theme-group-accent { color:var(--accent-text); }
+.theme-focus:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--soft); }
+.lp-hero-card { display:grid; grid-template-columns:minmax(0,1.13fr) minmax(0,.87fr); padding:0; overflow:hidden; border:1px solid var(--line); border-radius:24px; background:var(--hero); box-shadow:var(--shadow); min-height:260px; }
+.lp-hero-card .hero-copy { padding:clamp(22px,4vw,42px); align-self:center; min-width:0; }
+.lp-hero-card h1 { font-size:clamp(29px,4.4vw,46px); line-height:1.07; letter-spacing:-.035em; margin:0; }
+.lp-hero-card h1 span { color:var(--accent-text); }
+.lp-hero-card .lead { margin:14px 0 0; color:var(--text2); font-size:16px; max-width:52ch; }
+.lp-hero-photo { position:relative; min-height:190px; background-position:center; background-size:cover; }
+.lp-hero-photo span { position:absolute; bottom:14px; right:16px; left:16px; color:#fff9e9; font-size:13px; text-align:right; text-shadow:0 1px 8px #000; font-weight:600; }
+.lp-cta { display:inline-flex; justify-content:center; align-items:center; gap:8px; padding:12px 18px; min-height:44px; color:var(--on-accent); background:var(--grad); border:none; border-radius:12px; font-size:14px; font-weight:700; text-align:center; }
+.lp-cta:hover { filter:brightness(1.07); }
+@media (max-width:740px) { .lp-hero-card { grid-template-columns:minmax(0,1fr); min-height:0; } .lp-hero-photo { min-height:135px; } .lp-hero-card .lead {font-size:15px;} }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
+body { min-height:100vh; }
+.move-wrap { max-width:1120px; padding:20px 24px 100px; margin:0 auto; }
+.move-hero { margin-bottom:18px; }
+.move-hero .lp-hero-photo { background-image:linear-gradient(0deg,rgba(10,9,7,.65),transparent 60%),url('/bilder/schweiz/brienzersee.webp'); }
+.move-progress { position:sticky; top:0; z-index:40; margin-bottom:18px; border:1px solid var(--line); border-radius:16px; background:var(--surface); box-shadow:var(--shadow); }
+.progress-bar-fill { background:var(--grad); transition:width .5s ease; }
+.logistics-option { min-height:87px; cursor:pointer; border-color:var(--line2); background:var(--field); transition:border-color .2s,background-color .2s; }
+.logistics-option:hover { border-color:var(--accent); background:var(--surface2); }
+.logistics-option.selected { background:var(--soft); border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+#arrivalDate { min-width:0; min-height:45px; border-color:var(--line2); color:var(--text); background:var(--field); }
+#arrivalDate:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--soft); }
+#phase-navigation { position:sticky; top:80px; z-index:30; padding:8px; display:flex; justify-content:flex-start; flex-wrap:nowrap; overflow-x:auto; background:var(--surface); border:1px solid var(--line); border-radius:16px; scrollbar-width:thin; scrollbar-color:var(--line2) transparent; }
+.phase-button { min-height:40px; flex:none; border:1px solid var(--line2); color:var(--text2); background:var(--field); transition:background .2s,color .2s; }
+.phase-button.active { background:var(--grad); color:var(--on-accent); border-color:transparent; }
+.phase-button:not(.active):hover { background:var(--soft); border-color:var(--accent); color:var(--accent-text); }
+.task-card { background:var(--surface); border:1px solid var(--line); transition:border-color .2s,background-color .2s; }
+.task-card:hover { border-color:var(--accent); }
+.task-card.is-open { border-color:var(--line2); box-shadow:var(--shadow); }
+.task-card.is-checked { background:color-mix(in srgb,var(--good) 6%,var(--surface)); border-color:color-mix(in srgb,var(--good) 50%,var(--surface)); }
+.task-card.is-checked h3 { text-decoration:line-through; color:var(--good); }
+.task-checkbox { transition:color .2s,background .2s; }
+.task-checkbox.theme-good { color:var(--good); }
+.task-check-trigger { min-width:36px; min-height:36px; display:grid; place-items:center; border:none; background:transparent; border-radius:12px; cursor:pointer; }
+.task-open { color:var(--muted); padding:5px; border-radius:9px; border:1px solid var(--line); background:var(--field); flex:none; }
+.task-card.is-open .task-open { color:var(--accent-text); background:var(--soft); }
+.task-detail { max-height:0; visibility:hidden; overflow:hidden; opacity:0; padding-bottom:0!important; }
+.task-card.is-open .task-detail { max-height:2000px; visibility:visible; opacity:1; padding-bottom:24px!important; transition:opacity .25s ease; }
+.icon-arrow { transition:transform .2s ease; }
+.task-card.is-open .icon-arrow { transform:rotate(180deg); }
+.deadline-badge { display:inline-flex; align-items:center; max-width:100%; padding:3px 9px; border-radius:999px; font-size:12px; line-height:1.35; font-weight:600; white-space:normal; }
+.badge-critical { color:var(--bad); background:color-mix(in srgb,var(--bad) 10%,var(--surface)); border:1px solid color-mix(in srgb,var(--bad) 45%,var(--surface)); }
+.badge-important { color:var(--accent-text); background:var(--soft); border:1px solid var(--line2); }
+.badge-info { color:var(--good); background:color-mix(in srgb,var(--good) 10%,var(--surface)); border:1px solid color-mix(in srgb,var(--good) 45%,var(--surface)); }
+.lp-partner-box,.insider-tip { padding:14px; margin-top:14px; border-radius:12px; border-left:3px solid var(--accent); background:var(--soft); }
+.lp-partner-title { color:var(--accent-text); font-weight:700; font-size:14px; display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.insider-tip { border-color:var(--warn); background:color-mix(in srgb,var(--warn) 10%,var(--surface)); }
+.insider-tip h5 { color:var(--warn); font-weight:700; margin-bottom:4px; }
+.insider-tip p { color:var(--text2); font-size:14px; }
+@media(max-width:740px){ .move-wrap{padding:16px 14px 98px;} #phase-navigation{top:62px;} }
+@media(max-width:440px){ .move-wrap{padding-inline:12px;} .logistics-panel{padding:16px!important;} .logistics-option{padding:9px 4px!important;} .task-card .task-head-content{gap:8px;} .task-card h3{font-size:16px;line-height:1.35;} .task-card .task-head{padding:14px 10px;} .task-detail {padding-inline:13px;} }
+.lp-hero-card h1 { font-weight:800; }
+@media(min-width:640px){ .move-progress .progress-label{display:inline!important;} .task-icon{display:block!important;} }
+
+#recommendation-content p { color:var(--text2); }
+#recommendation-content p.font-semibold { color:var(--accent-text); }

@@ -1,27 +1,19 @@
-<!DOCTYPE html>
-<html lang="de">
+<!doctype html>
+<html lang="de-CH" data-lp-native>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SwissDrive Guide</title>
-    <!-- Tailwind CSS für das Styling -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- React und ReactDOM -->
-    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-    <!-- Babel für die Übersetzung von JSX im Browser -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>SwissDrive · Auto-Guide Schweiz · Lebenplus</title>
+    <link rel="stylesheet" href="/lp/lp-tool.css">
+    <link rel="stylesheet" href="swissdrive.css">
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone@8.1.9/babel.min.js"></script>
-    
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&display=swap');
-        body { font-family: 'Inter', sans-serif; }
-        .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
-    </style>
 </head>
-<body class="bg-slate-50 text-slate-900 selection:bg-red-100">
-    <div id="root"></div>
-
-    <script type="text/babel">
+<body><div id="root"></div>
+<script>Babel.registerPreset('lp-react-classic',{presets:[[Babel.availablePresets.react,{runtime:'classic'}]]});</script>
+<script type="text/babel" data-presets="lp-react-classic">
         const { useState, useEffect } = React;
 
         // --- Icons (Ersatz für lucide-react Importe, damit es lokal läuft) ---
@@ -47,134 +39,49 @@
         const XCircle = (props) => <Icon {...props}><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></Icon>;
         const ArrowRight = (props) => <Icon {...props}><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></Icon>;
 
-        // --- Hauptanwendung ---
         const App = () => {
-          const [activeTab, setActiveTab] = useState('home');
-
-          useEffect(() => {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }, [activeTab]);
-
-          const renderContent = () => {
-            switch (activeTab) {
-              case 'home': return <HomeView setActiveTab={setActiveTab} />;
-              case 'rules': return <RulesView />;
-              case 'fines': return <FinesView />;
-              case 'import': return <ImportView />;
-              case 'license': return <LicenseView />;
-              default: return <HomeView setActiveTab={setActiveTab} />;
-            }
-          };
-
-          return (
-            <div className="min-h-screen bg-slate-50 font-sans text-slate-900 selection:bg-red-100">
-              <style>{`
-                @keyframes fadeIn {
-                  from { opacity: 0; transform: translateY(10px); }
-                  to { opacity: 1; transform: translateY(0); }
-                }
-                .animate-fadeIn {
-                  animation: fadeIn 0.4s ease-out forwards;
-                }
-                .no-scrollbar::-webkit-scrollbar {
-                  display: none;
-                }
-                .no-scrollbar {
-                  -ms-overflow-style: none;
-                  scrollbar-width: none;
-                }
-              `}</style>
-
-              {/* Sticky Top Section (Header + Nav) */}
-              <div className="sticky top-0 z-50 bg-white shadow-md">
-                <header className="bg-gradient-to-r from-red-700 to-red-600 text-white">
-                  <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
-                    <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setActiveTab('home')}>
-                      <div className="bg-white/10 p-1.5 rounded-lg backdrop-blur-sm border border-white/20">
-                        <Car size={20} className="text-white" />
-                      </div>
-                      <div>
-                        <h1 className="text-lg font-bold tracking-tight leading-none">SwissDrive</h1>
-                        <span className="text-[10px] text-red-100 font-medium tracking-wide uppercase opacity-90">Guide für Neuzuzüger</span>
-                      </div>
-                    </div>
-                    <div className="bg-white/20 px-2.5 py-1 rounded-full backdrop-blur-md border border-white/10">
-                      <span className="text-[10px] font-bold text-white tracking-wide">🇨🇭 CH</span>
-                    </div>
-                  </div>
-                </header>
-
-                <nav className="md:hidden border-b border-slate-200 overflow-x-auto no-scrollbar">
-                  <div className="flex px-4 min-w-max">
-                    <MobileTab icon={<MapIcon size={18} />} label="Start" id="home" active={activeTab} set={setActiveTab} />
-                    <MobileTab icon={<Info size={18} />} label="Regeln" id="rules" active={activeTab} set={setActiveTab} />
-                    <MobileTab icon={<Calculator size={18} />} label="Bussen" id="fines" active={activeTab} set={setActiveTab} />
-                    <MobileTab icon={<FileText size={18} />} label="Import" id="import" active={activeTab} set={setActiveTab} />
-                    <MobileTab icon={<Shield size={18} />} label="Ausweis" id="license" active={activeTab} set={setActiveTab} />
-                  </div>
-                </nav>
-              </div>
-
-              <div className="max-w-4xl mx-auto flex items-start gap-6 px-4 py-6 md:py-8">
-                <div className="hidden md:block w-64 flex-shrink-0 sticky top-32">
-                  <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                    <div className="p-4 space-y-1">
-                      <DesktopNavItem icon={<MapIcon size={18} />} label="Übersicht" id="home" active={activeTab} set={setActiveTab} desc="Startseite" />
-                      <div className="h-px bg-slate-100 my-2 mx-2"></div>
-                      <DesktopNavItem icon={<Info size={18} />} label="Verkehrsregeln" id="rules" active={activeTab} set={setActiveTab} desc="Rechtsvortritt & Co." />
-                      <DesktopNavItem icon={<Calculator size={18} />} label="Bussenrechner" id="fines" active={activeTab} set={setActiveTab} desc="Kosten & Strafen" />
-                      <DesktopNavItem icon={<FileText size={18} />} label="Auto Import" id="import" active={activeTab} set={setActiveTab} desc="Zoll & MFK" />
-                      <DesktopNavItem icon={<Shield size={18} />} label="Führerausweis" id="license" active={activeTab} set={setActiveTab} desc="Umschreibung" />
-                    </div>
-                  </div>
-                </div>
-
-                <main className="flex-grow min-w-0">
-                  {renderContent()}
-                </main>
-              </div>
-            </div>
-          );
+          const [activeTab,setActiveTab] = useState('home');
+          const tabs=[
+            {id:'home', label:'Übersicht', short:'Start', icon:<MapIcon size={19}/>, desc:'Startseite'},
+            {id:'rules', label:'Verkehrsregeln', short:'Regeln', icon:<Info size={19}/>, desc:'Vortritt & Co.'},
+            {id:'fines', label:'Bussenrechner', short:'Bussen', icon:<Calculator size={19}/>, desc:'Kosten & Strafen'},
+            {id:'import', label:'Auto Import', short:'Import', icon:<FileText size={19}/>, desc:'Zoll & MFK'},
+            {id:'license', label:'Führerausweis', short:'Ausweis', icon:<Shield size={19}/>, desc:'Umschreibung'}
+          ];
+          const changeTab=id=>{setActiveTab(id);document.getElementById('drive-nav')?.scrollIntoView({block:'start',behavior:'auto'});};
+          const renderContent=()=>{switch(activeTab){case 'rules':return <RulesView/>;case 'fines':return <FinesView/>;case 'import':return <ImportView/>;case 'license':return <LicenseView/>;default:return <HomeView setActiveTab={changeTab}/>;}};
+          return <main className="wrap drive-wrap">
+            <header className="hero drive-hero">
+              <div className="hero-copy"><p className="kicker">LebenPlus · Mobilität &amp; Einwanderung</p><h1>SwissDrive <span>Auto-Guide.</span></h1><p className="lead">Alles Wichtige für Neuzuzüger: Verkehrsregeln, Bussen, Formulare und dein Weg zum Schweizer Nummernschild.</p><div className="pills"><span className="pill">🇨🇭 Schweiz</span><span className="pill subtle">5 Themenbereiche</span></div></div>
+              <div className="hero-photo" aria-hidden="true"><span>Sicher unterwegs in der Schweiz</span></div>
+            </header>
+            <nav id="drive-nav" className="drive-nav" aria-label="SwissDrive Themenbereiche">
+              {tabs.map(tab=><button type="button" key={tab.id} aria-pressed={activeTab===tab.id} className="nav-tab" aria-label={tab.label} onClick={()=>changeTab(tab.id)}><span className="nav-icon">{tab.icon}</span><span className="nav-text"><span className="nav-full">{tab.label}</span><span className="nav-short">{tab.short}</span><small>{tab.desc}</small></span></button>)}
+            </nav>
+            <section className="drive-content">{renderContent()}</section>
+            <footer className="foot">SwissDrive • LebenPlus · Guide für Neuzuzüger</footer>
+          </main>;
         };
 
-        // --- Sub-Components ---
-        const HomeView = ({ setActiveTab }) => (
-          <div className="space-y-8 animate-fadeIn">
-            <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-3xl p-6 md:p-8 shadow-xl text-white relative overflow-hidden group">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-red-600 rounded-full blur-[100px] opacity-20 -mr-16 -mt-16 group-hover:opacity-30 transition-opacity duration-700"></div>
-              <div className="relative z-10">
-                <h2 className="text-2xl md:text-3xl font-bold mb-3">Grüezi & Willkommen! 👋</h2>
-                <p className="text-slate-300 leading-relaxed max-w-lg text-base md:text-lg">
-                  Neu in der Schweiz? Hier erfährst du alles, um teure Fehler im Strassenverkehr zu vermeiden und dein Auto stressfrei anzumelden.
-                </p>
-                <button 
-                  onClick={() => setActiveTab('rules')}
-                  className="mt-6 bg-white text-slate-900 px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-red-50 transition-colors flex items-center gap-2 active:scale-95 transform duration-200"
-                >
-                  Jetzt starten <ArrowRight size={16} />
-                </button>
-              </div>
+        const HomeView=({setActiveTab})=><>
+            <section className="card welcome-card"><div><p className="kicker">01 · Übersicht</p><h2>Grüezi &amp; Willkommen! 👋</h2><p className="lead">Neu in der Schweiz? Hier erfährst du alles, um teure Fehler im Strassenverkehr zu vermeiden und dein Auto stressfrei anzumelden.</p></div><button className="btn action-btn" type="button" onClick={()=>setActiveTab('rules')}>Jetzt starten <ArrowRight size={16}/></button></section>
+            <h2 className="section-title">Themenbereiche</h2>
+            <div className="drive-grid">
+              <DashboardCard title="Bussenrechner" desc="Geschwindigkeits-Check & Kosten." icon={<Calculator/>} onClick={()=>setActiveTab('fines')}/>
+              <DashboardCard title="Spezielle Fallen" desc="Teure Fehler wie Sicherheitslinien." icon={<AlertTriangle/>} onClick={()=>setActiveTab('fines')}/>
+              <DashboardCard title="Auto Import" desc="Zoll, MFK & Checkliste." icon={<FileText/>} onClick={()=>setActiveTab('import')}/>
+              <DashboardCard title="Wichtige Regeln" desc="Vortritt, Licht & Vignetten." icon={<AlertOctagon/>} onClick={()=>setActiveTab('rules')}/>
             </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4 px-1">Themenbereiche</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <DashboardCard title="Bussenrechner" desc="Geschwindigkeits-Check & Kosten." icon={<Calculator className="text-white" />} color="bg-red-500" onClick={() => setActiveTab('fines')} />
-                <DashboardCard title="Spezielle Fallen" desc="Teure Fehler wie Sicherheitslinien." icon={<AlertTriangle className="text-white" />} color="bg-orange-500" onClick={() => setActiveTab('fines')} />
-                <DashboardCard title="Auto Import" desc="Zoll, MFK & Checkliste." icon={<FileText className="text-white" />} color="bg-blue-500" onClick={() => setActiveTab('import')} />
-                <DashboardCard title="Wichtige Regeln" desc="Vortritt, Licht & Vignetten." icon={<AlertOctagon className="text-white" />} color="bg-emerald-500" onClick={() => setActiveTab('rules')} />
-              </div>
-            </div>
-          </div>
-        );
+          </>;
 
-        const FinesView = () => {
+        const FinesView=()=>{
           const [speedLimit, setSpeedLimit] = useState(50);
           const [drivenSpeed, setDrivenSpeed] = useState(56);
           const [location, setLocation] = useState('innerorts');
 
           const calculateFine = () => {
             const diff = drivenSpeed - speedLimit;
-            let tolerance = drivenSpeed <= 100 ? 3 : 4; 
+            let tolerance = drivenSpeed <= 100 ? 3 : 4;
             let netDiff = diff - tolerance;
 
             if (netDiff <= 0) return { amount: 0, type: 'Alles okay', color: 'green', desc: 'Gute Fahrt!' };
@@ -203,193 +110,70 @@
 
           const result = calculateFine();
 
-          return (
-            <div className="space-y-8 animate-fadeIn">
-              <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-red-500 to-orange-500"></div>
-                <div className="p-5 md:p-8">
-                    <h2 className="text-lg md:text-xl font-bold mb-6 flex items-center gap-3 text-slate-800">
-                    <div className="bg-red-50 p-2 rounded-xl text-red-600 shadow-sm border border-red-100"><Calculator size={20} /></div>
-                    Bussenrechner
-                    </h2>
-                    <div className="space-y-6">
-                    <div className="bg-slate-50 p-1 rounded-2xl flex border border-slate-100">
-                        {['innerorts', 'ausserorts', 'autobahn'].map((loc) => (
-                            <button key={loc} onClick={() => setLocation(loc)} className={`flex-1 py-2.5 text-xs md:text-sm font-bold rounded-xl transition-all capitalize duration-200 ${location === loc ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200' : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100'}`}>{loc}</button>
-                        ))}
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider ml-1">Erlaubt</label>
-                            <div className="relative group">
-                                <input type="number" pattern="[0-9]*" value={speedLimit} onChange={(e) => setSpeedLimit(Number(e.target.value))} className="w-full pl-3 md:pl-4 pr-10 py-3 bg-white border border-slate-200 rounded-xl font-bold text-xl md:text-2xl text-slate-800 focus:border-red-500 focus:ring-4 focus:ring-red-500/10 outline-none transition-all" />
-                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 font-bold uppercase">km/h</span>
-                            </div>
-                        </div>
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider ml-1">Gefahren</label>
-                            <div className="relative group">
-                                <input type="number" pattern="[0-9]*" value={drivenSpeed} onChange={(e) => setDrivenSpeed(Number(e.target.value))} className="w-full pl-3 md:pl-4 pr-10 py-3 bg-white border border-slate-200 rounded-xl font-bold text-xl md:text-2xl text-slate-800 focus:border-red-500 focus:ring-4 focus:ring-red-500/10 outline-none transition-all" />
-                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 font-bold uppercase">km/h</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div className={`mt-4 p-5 rounded-2xl border-l-4 shadow-sm transition-all duration-300 ${result.color === 'green' ? 'bg-emerald-50 border-l-emerald-500 border-t border-r border-b border-emerald-100' : result.color === 'darkred' ? 'bg-red-900 text-white border-l-red-500' : result.color === 'red' ? 'bg-red-50 border-l-red-500 border-t border-r border-b border-red-100' : 'bg-orange-50 border-l-orange-500 border-t border-r border-b border-orange-100'}`}>
-                        <div className="flex justify-between items-center">
-                            <div>
-                                <p className={`text-xs font-bold uppercase tracking-wide opacity-80 ${result.color === 'darkred' ? 'text-red-300' : 'text-slate-500'}`}>{result.type}</p>
-                                <p className={`text-sm mt-1 font-bold ${result.color === 'darkred' ? 'text-white' : 'text-slate-800'}`}>{result.desc || 'Inkl. Toleranz'}</p>
-                            </div>
-                            <div className="text-right">
-                                <span className={`text-3xl font-black tracking-tight ${result.color === 'green' ? 'text-emerald-600' : result.color === 'darkred' ? 'text-white' : result.color === 'red' ? 'text-red-600' : 'text-orange-600'}`}>{typeof result.amount === 'number' ? `${result.amount}.-` : result.amount}</span>
-                            </div>
-                        </div>
-                    </div>
-                    </div>
-                </div>
-              </div>
 
-              <div className="space-y-6 mt-12">
-                <h3 className="text-lg font-bold text-slate-800 flex items-center gap-3 px-2">
-                  <div className="bg-red-100 text-red-600 p-2 rounded-lg"><XCircle size={20} /></div>
-                  Teure "Fallen" & Verkehrs-Sünden
-                </h3>
-                <div className="grid grid-cols-1 gap-3">
-                    <SpecialFineCard title="Sicherheitslinie überfahren" price="Sehr teuer" desc="Eine durchgezogene weisse Linie (Sicherheitslinie) darf NIE überfahren werden." tag="Ausweisentzug" severity="high" />
-                    <SpecialFineCard title="Rotlicht missachten" price="250 CHF" desc="Einfaches Missachten eines Rotlichts kostet 250 CHF." severity="medium" />
-                    <SpecialFineCard title="Vortritt missachten" price="140 CHF" desc="Nimmt man jemandem den Vortritt ohne Gefährdung." severity="medium" />
-                    <SpecialFineCard title="Handy am Steuer" price="100 CHF" desc="Telefonieren ohne Freisprecheinrichtung." severity="low" />
-                    <SpecialFineCard title="Nichtanhalten am Fussgängerstreifen" price="140 CHF" desc="Wenn ein Fussgänger wartet oder die Absicht zeigt, die Strasse zu überqueren." severity="medium" />
-                </div>
+          const type=result.color==='green'?'good':result.color==='red'||result.color==='darkred'?'bad':'warn';
+          return <>
+            <header className="section-head"><p className="kicker">03 · Kosten &amp; Strafen</p><h2>Bussenrechner</h2><p className="sub">Vergleiche die erlaubte und die gefahrene Geschwindigkeit.</p></header>
+            <section className="card calculator-card">
+              <div className="field"><span className="label">Streckenart</span><div className="seg location-tabs" role="group" aria-label="Streckenart">{['innerorts','ausserorts','autobahn'].map(loc=><button key={loc} type="button" aria-pressed={location===loc} onClick={()=>setLocation(loc)}>{loc}</button>)}</div></div>
+              <div className="drive-grid speed-grid">
+                <div className="field"><label htmlFor="speed-limit">Erlaubt</label><div className="speed-input"><input id="speed-limit" type="number" pattern="[0-9]*" value={speedLimit} onChange={e=>setSpeedLimit(Number(e.target.value))}/><span>km/h</span></div></div>
+                <div className="field"><label htmlFor="driven-speed">Gefahren</label><div className="speed-input"><input id="driven-speed" type="number" pattern="[0-9]*" value={drivenSpeed} onChange={e=>setDrivenSpeed(Number(e.target.value))}/><span>km/h</span></div></div>
               </div>
+              <div className={'fine-result '+type} role="status"><div><p className="kicker">{result.type}</p><strong>{result.desc || 'Inkl. Toleranz'}</strong></div><span className="fine-amount">{typeof result.amount==='number'?`${result.amount}.-`:result.amount}</span></div>
+            </section>
+            <h2 className="section-title">Teure "Fallen" &amp; Verkehrs-Sünden</h2>
+            <div className="fine-grid">
+              <SpecialFineCard title="Sicherheitslinie überfahren" price="Sehr teuer" desc="Eine durchgezogene weisse Linie (Sicherheitslinie) darf NIE überfahren werden." tag="Ausweisentzug" severity="high" />
+              <SpecialFineCard title="Rotlicht missachten" price="250 CHF" desc="Einfaches Missachten eines Rotlichts kostet 250 CHF." severity="medium" />
+              <SpecialFineCard title="Vortritt missachten" price="140 CHF" desc="Nimmt man jemandem den Vortritt ohne Gefährdung." severity="medium" />
+              <SpecialFineCard title="Handy am Steuer" price="100 CHF" desc="Telefonieren ohne Freisprecheinrichtung." severity="low" />
+              <SpecialFineCard title="Nichtanhalten am Fussgängerstreifen" price="140 CHF" desc="Wenn ein Fussgänger wartet oder die Absicht zeigt, die Strasse zu überqueren." severity="medium" />
             </div>
-          );
+          </>;
         };
 
-        const ImportView = () => (
-          <div className="space-y-6 animate-fadeIn">
-            <div className="bg-white rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/60 border border-slate-100">
-              <div className="flex items-center gap-4 mb-8">
-                  <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600"><FileText size={24} /></div>
-                  <div><h2 className="text-2xl font-bold text-slate-800">Auto Import</h2><p className="text-slate-500 text-sm">Der Weg zum Schweizer Nummernschild</p></div>
-              </div>
-              <div className="relative border-l-2 border-slate-100 ml-4 space-y-10 pb-2">
+        const ImportView=()=> <>
+          <header className="section-head"><p className="kicker">04 · Zoll &amp; MFK</p><h2>Auto Import</h2><p className="sub">Der Weg zum Schweizer Nummernschild</p></header>
+          <section className="card import-card"><ol className="import-steps">
                   <ImportStep num="1" title="Formular 18.44 (Zoll)" text="Bei der Einreise am Zoll musst du das Auto als 'Übersiedlungsgut' deklarieren." />
                   <ImportStep num="2" title="Stammnummer & Formular 13.20A" text="Essentiell! Der Zoll stellt dir das Formular 13.20A aus. Ohne dieses Dokument ist keine Zulassung möglich." />
                   <ImportStep num="3" title="Versicherung & MFK Termin" text="Vereinbare einen Termin beim kantonalen Strassenverkehrsamt. Bestelle einen Versicherungsnachweis." />
                   <ImportStep num="4" title="Die Prüfung (MFK)" text="Das Auto muss technisch einwandfrei sein. Kein Rost, gute Reifen, Bremsen top." />
                   <ImportStep num="5" title="Zulassung" text="Bestanden? Du bekommst direkt vor Ort oder per Post den grauen Fahrzeugausweis und die neuen Schilder." />
-              </div>
-            </div>
+          </ol></section>
+        </>;
+
+        const RulesView=()=> <>
+          <header className="section-head"><p className="kicker">02 · Verkehrsregeln</p><h2>Die Goldenen Regeln</h2><p className="sub">Wer diese Regeln kennt, fährt entspannter und günstiger.</p></header>
+          <div className="drive-grid">
+              <RuleCard icon={<CornerUpRight />} title="Rechtsvortritt" text="An Kreuzungen ohne Schilder gilt IMMER Rechts vor Links." />
+              <RuleCard icon={<Sun />} title="Licht-Pflicht" text="Licht an – immer! Auch bei strahlendem Sonnenschein am Mittag." />
+              <RuleCard icon={<MapIcon />} title="Vignette 24/25" text="Für Autobahnen und Autostrassen (grüne Schilder). Kostet 40 CHF." />
+              <RuleCard icon={<AlertTriangle />} title="Fussgänger" text="Sobald jemand am Streifen steht: Anhalten! Die Polizei kontrolliert das oft." />
+              <RuleCard icon={<Car />} title="Reissverschluss" text="Beim Spurabbau bis ganz nach vorne fahren und sich dann einfädeln." />
           </div>
-        );
+        </>;
 
-        const RulesView = () => (
-          <div className="space-y-6 animate-fadeIn">
-            <div className="bg-emerald-900 rounded-3xl p-6 text-white mb-6 relative overflow-hidden">
-                <div className="absolute -right-10 -bottom-10 opacity-10"><AlertOctagon size={200} /></div>
-                <h2 className="text-2xl font-bold mb-2">Die Goldenen Regeln</h2>
-                <p className="text-emerald-100">Wer diese Regeln kennt, fährt entspannter und günstiger.</p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <RuleCard icon={<CornerUpRight />} title="Rechtsvortritt" text="An Kreuzungen ohne Schilder gilt IMMER Rechts vor Links." color="text-orange-600" bg="bg-orange-50" />
-              <RuleCard icon={<Sun />} title="Licht-Pflicht" text="Licht an – immer! Auch bei strahlendem Sonnenschein am Mittag." color="text-yellow-600" bg="bg-yellow-50" />
-              <RuleCard icon={<MapIcon />} title="Vignette 24/25" text="Für Autobahnen und Autostrassen (grüne Schilder). Kostet 40 CHF." color="text-emerald-600" bg="bg-emerald-50" />
-              <RuleCard icon={<AlertTriangle />} title="Fussgänger" text="Sobald jemand am Streifen steht: Anhalten! Die Polizei kontrolliert das oft." color="text-blue-600" bg="bg-blue-50" />
-              <RuleCard icon={<Car />} title="Reissverschluss" text="Beim Spurabbau bis ganz nach vorne fahren und sich dann einfädeln." color="text-slate-600" bg="bg-slate-50" />
-            </div>
-          </div>
-        );
+        const LicenseView=()=> <>
+          <header className="section-head"><p className="kicker">05 · Umschreibung</p><h2>Führerausweis</h2></header>
+          <section className="card license-card">
+            <div className="license-alert"><span className="drive-icon"><AlertTriangle/></span><div><h3>Achtung: 12-Monats-Frist!</h3><p>Ab Einreise darfst du genau <strong>12 Monate</strong> fahren. Danach ist der Ausweis ungültig.</p></div></div>
+            <h3 className="section-title">Der Ablauf</h3>
+            <ol className="import-steps license-steps">
+              <ImportStep num="1" title="Gesuchsformular" text="Gesuchsformular beim Strassenverkehrsamt herunterladen."/>
+              <ImportStep num="2" title="Sehtest" text="Sehtest bei einem anerkannten Schweizer Optiker machen."/>
+              <ImportStep num="3" title="Termin vor Ort" text="Persönlich beim Amt oder der Gemeinde vorbeigehen."/>
+              <ImportStep num="4" title="Mitbringen" text="Original-Führerschein, Ausländerausweis, Foto, Geld."/>
+            </ol>
+            <h3 className="section-title">Kontrollfahrt nötig?</h3>
+            <div className="drive-grid"><article className="license-type good"><strong>EU / EFTA Staaten</strong><p>Meist prüfungsfrei.</p></article><article className="license-type warn"><strong>Drittstaaten</strong><p>Oft ist eine <strong>Kontrollfahrt</strong> nötig.</p></article></div>
+          </section>
+        </>;
 
-        const LicenseView = () => (
-            <div className="space-y-6 animate-fadeIn">
-              <div className="bg-white p-6 md:p-8 rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100">
-                <div className="flex items-center gap-4 mb-6">
-                    <div className="bg-red-100 p-3 rounded-xl text-red-600"><Shield size={24} /></div>
-                    <h2 className="text-2xl font-bold text-slate-800">Führerausweis</h2>
-                </div>
-                <div className="bg-red-50 border border-red-100 rounded-2xl p-6 mb-8 relative overflow-hidden">
-                    <div className="absolute right-0 top-0 opacity-5 p-4"><AlertTriangle size={100} className="text-red-900" /></div>
-                    <h3 className="font-bold text-red-900 text-lg mb-2">Achtung: 12-Monats-Frist!</h3>
-                    <p className="text-red-800 leading-relaxed text-sm md:text-base">Ab Einreise darfst du genau <strong>12 Monate</strong> fahren. Danach ist der Ausweis ungültig.</p>
-                </div>
-                <div className="space-y-8">
-                    <div>
-                        <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2"><CheckCircle size={18} className="text-emerald-500" /> Der Ablauf</h3>
-                        <div className="bg-slate-50 rounded-xl p-5 border border-slate-200 space-y-3 text-sm text-slate-700">
-                            <p>1. Gesuchsformular beim Strassenverkehrsamt herunterladen.</p>
-                            <p>2. Sehtest bei einem anerkannten Schweizer Optiker machen.</p>
-                            <p>3. Persönlich beim Amt oder der Gemeinde vorbeigehen.</p>
-                            <p>4. Mitbringen: Original-Führerschein, Ausländerausweis, Foto, Geld.</p>
-                        </div>
-                    </div>
-                    <div>
-                        <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2"><Info size={18} className="text-blue-500" /> Kontrollfahrt nötig?</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="p-4 rounded-xl border border-emerald-100 bg-emerald-50/50"><strong className="block text-emerald-900 mb-1">EU / EFTA Staaten</strong><p className="text-xs text-emerald-800">Meist prüfungsfrei.</p></div>
-                            <div className="p-4 rounded-xl border border-orange-100 bg-orange-50/50"><strong className="block text-orange-900 mb-1">Drittstaaten</strong><p className="text-xs text-orange-800">Oft ist eine <strong>Kontrollfahrt</strong> nötig.</p></div>
-                        </div>
-                    </div>
-                </div>
-              </div>
-            </div>
-        );
-
-        // --- Helper Components ---
-        const MobileTab = ({ icon, label, id, active, set }) => (
-            <button onClick={() => set(id)} className={`flex items-center gap-2 px-4 py-3 border-b-2 transition-all whitespace-nowrap ${active === id ? 'border-red-600 text-red-700 font-bold bg-red-50/50' : 'border-transparent text-slate-500 font-medium hover:text-slate-800'}`}>
-                {icon} <span className="text-xs uppercase tracking-wide">{label}</span>
-            </button>
-        );
-
-        const DashboardCard = ({ title, desc, icon, color, onClick }) => (
-          <button onClick={onClick} className="relative overflow-hidden bg-white p-5 rounded-2xl shadow-sm border border-slate-100 text-left hover:shadow-xl hover:shadow-slate-200/50 hover:-translate-y-1 transition-all duration-300 group w-full">
-            <div className={`absolute top-0 right-0 w-24 h-24 ${color} opacity-10 rounded-full -mr-8 -mt-8 group-hover:scale-150 transition-transform duration-500`}></div>
-            <div className={`${color} w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shadow-slate-200 mb-4 group-hover:rotate-6 transition-transform`}>{icon}</div>
-            <h3 className="font-bold text-slate-800 text-lg">{title}</h3>
-            <p className="text-sm text-slate-500 mt-1 font-medium">{desc}</p>
-          </button>
-        );
-
-        const SpecialFineCard = ({ title, price, desc, severity, tag }) => (
-            <div className={`p-4 rounded-2xl border bg-white shadow-sm flex flex-col md:flex-row gap-4 items-start transition-all hover:shadow-md ${severity === 'high' ? 'border-red-100 ring-1 ring-red-50' : 'border-slate-100'}`}>
-                <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${severity === 'high' ? 'bg-red-100 text-red-600' : 'bg-slate-100 text-slate-600'}`}>{severity === 'high' ? <AlertTriangle size={18} /> : <Info size={18} />}</div>
-                <div className="flex-grow">
-                    <div className="flex justify-between items-start flex-wrap gap-2"><h4 className="font-bold text-slate-900 text-sm md:text-base">{title}</h4><span className={`px-2.5 py-1 rounded-full text-[10px] md:text-xs font-bold whitespace-nowrap ${severity === 'high' ? 'bg-red-600 text-white shadow-sm shadow-red-200' : 'bg-slate-100 text-slate-700'}`}>{price}</span></div>
-                    {tag && <span className="inline-block mt-2 text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 px-2 py-0.5 rounded border border-red-100">{tag}</span>}
-                    <p className="text-slate-600 text-xs md:text-sm mt-1.5 leading-relaxed">{desc}</p>
-                </div>
-            </div>
-        );
-
-        const ImportStep = ({ num, title, text }) => (
-          <div className="relative pl-8">
-            <div className="absolute -left-[39px] top-0 w-8 h-8 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center text-sm shadow-lg shadow-slate-200 z-10 ring-4 ring-white">{num}</div>
-            <h4 className="font-bold text-slate-900 text-lg mb-2">{title}</h4>
-            <p className="text-slate-600 leading-relaxed text-sm">{text}</p>
-          </div>
-        );
-
-        const RuleCard = ({ icon, title, text, color, bg }) => (
-            <div className={`p-5 rounded-2xl border border-transparent hover:border-slate-100 transition-colors bg-white shadow-sm hover:shadow-md group`}>
-                <div className="flex items-start gap-4">
-                    <div className={`mt-1 p-3 rounded-xl ${bg} ${color} group-hover:scale-110 transition-transform`}>{icon}</div>
-                    <div><h4 className={`font-bold text-lg ${color}`}>{title}</h4><p className="text-slate-600 text-sm mt-2 leading-relaxed">{text}</p></div>
-                </div>
-            </div>
-        );
-
-        const DesktopNavItem = ({ icon, label, id, active, set, desc }) => (
-          <button onClick={() => set(id)} className={`w-full flex items-center gap-4 px-4 py-3 rounded-xl text-left transition-all duration-200 group ${active === id ? 'bg-red-50 text-red-700 shadow-sm border border-red-100' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}>
-            <div className={`${active === id ? 'text-red-600' : 'text-slate-400 group-hover:text-slate-600'}`}>{icon}</div>
-            <div><div className="font-bold text-sm">{label}</div><div className={`text-[10px] font-medium ${active === id ? 'text-red-400' : 'text-slate-400'}`}>{desc}</div></div>
-            {active === id && <ChevronRight size={16} className="ml-auto text-red-400" />}
-          </button>
-        );
-
-        // Rendering
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<App />);
-    </script>
-</body>
-</html>
+        const DashboardCard=({title,desc,icon,onClick})=><button type="button" className="card dashboard-card" onClick={onClick}><span className="drive-icon">{icon}</span><h3>{title}</h3><p>{desc}</p><span className="card-arrow"><ChevronRight size={19}/></span></button>;
+        const SpecialFineCard=({title,price,desc,severity,tag})=><article className={'card special-fine '+(severity==='high'?'high':'')}><span className="drive-icon">{severity==='high'?<AlertTriangle size={19}/>:<Info size={19}/>}</span><div><div className="fine-title"><h3>{title}</h3><span className={'tag '+(severity==='high'?'bad':'')}>{price}</span></div>{tag&&<span className="tag bad">{tag}</span>}<p>{desc}</p></div></article>;
+        const ImportStep=({num,title,text})=><li><span className="step-num">{num}</span><div><h3>{title}</h3><p>{text}</p></div></li>;
+        const RuleCard=({icon,title,text})=><article className="card rule-card"><span className="drive-icon">{icon}</span><div><h3>{title}</h3><p>{text}</p></div></article>;
+        const root=ReactDOM.createRoot(document.getElementById('root'));root.render(<App/>);
+</script></body></html>
