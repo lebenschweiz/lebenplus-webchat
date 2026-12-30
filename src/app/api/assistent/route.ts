@@ -2,6 +2,7 @@ import { currentUser, appUrl } from "@/lib/auth/session";
 import { isPremium } from "@/lib/billing";
 import { getLang } from "@/lib/i18n/server";
 import { assistantEnabled, membersAllowed, MODEL, MAX_OUTPUT_TOKENS, MAX_QUESTION_LENGTH, MAX_HISTORY_BYTES, MAX_BODY_BYTES, MAX_PROMPT_BYTES } from "@/lib/assistant/config";
+import { validAssistantOrigin } from "@/lib/assistant/origin";
 import { retrieve } from "@/lib/assistant/knowledge";
 import { reserve, settle } from "@/lib/assistant/quota";
 import type { ChatTurn, AssistantError } from "@/lib/assistant/messages";
@@ -36,9 +37,7 @@ async function readBody(request: Request): Promise<unknown> {
 }
 
 export async function POST(request: Request) {
-  if (request.headers.get("sec-fetch-site") === "cross-site") return fail("invalid", 403);
-  const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(appUrl(request)).origin) return fail("invalid", 403);
+  if (!validAssistantOrigin(request, appUrl(request))) return fail("invalid", 403);
   if (!request.headers.get("content-type")?.startsWith("application/json")) return fail("invalid", 415);
   const user = await currentUser();
   if (!user) return fail("login", 401);
