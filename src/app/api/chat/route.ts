@@ -3,7 +3,9 @@ import { randomUUID } from "node:crypto";
 import { FlowEngine } from "@/lib/flow/engine";
 import { externalContext } from "@/lib/flow/handlers";
 import { currentFlows } from "@/lib/flow/overrides";
-import { AGB_FIELD } from "@/lib/flow/flows";
+import { AGB_FIELD, ACCOUNT_FIELD, PAYWALL_FIELD } from "@/lib/flow/flows";
+import { assistantEnabled, membersAllowed } from "@/lib/assistant/config";
+import type { InlineAssistantAccess } from "@/lib/assistant/messages";
 import { store } from "@/lib/store";
 import { accountFields, withAccount } from "@/lib/auth/chat";
 import type { OutMessage, Session } from "@/lib/flow/types";
@@ -36,6 +38,8 @@ const COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 Tage
 interface ChatRequest {
   text?: string;
   buttonIndex?: number;
+  /** Modern clients handle unknown free text in the separate, consent-gated AI endpoint. */
+  inlineAssistant?: boolean;
   /** Einen Schritt zurueck. */
   back?: boolean;
   /** Verlauf verwerfen und neu am Welcome-Flow starten. */
@@ -52,6 +56,7 @@ interface ChatPayload {
   canGoBack: boolean;
   /** true = `messages` ist der komplette Verlauf, nicht nur die Ergaenzung. */
   full?: boolean;
+  inlineAssistant?: InlineAssistantAccess;
 }
 
 function respond(payload: ChatPayload, lang: Lang) {
@@ -99,6 +104,7 @@ export async function POST(request: Request) {
   let body: ChatRequest;
   try {
     body = (await request.json()) as ChatRequest;
+    if (!body || typeof body !== "object" || Array.isArray(body) || (body.text !== undefined && typeof body.text !== "string")) throw new Error("invalid body");
   } catch {
     return NextResponse.json({ error: "Ungueltiger Request-Body" }, { status: 400 });
   }
@@ -143,14 +149,28 @@ export async function POST(request: Request) {
     }, lang);
   }
 
-  if (typeof body.buttonIndex !== "number" && !body.text?.trim()) {
+  if (typeof body.buttonIndex !== "number" && (typeof body.text !== "string" || !body.text.trim())) {
     return NextResponse.json({ error: "text oder buttonIndex erforderlich" }, { status: 400 });
   }
 
   try {
+    const fields = await accountFields();
+    const flowEngine = engine(lang);
+    const accepted = current.tags.includes("AGB_ACCEPTED") || current.fields[AGB_FIELD] === true;
+    if (body.inlineAssistant === true && accepted && flowEngine.isFreeQuestion(current, body)) {
+      const access: InlineAssistantAccess = !fields[ACCOUNT_FIELD] ? "login"
+        : !fields[PAYWALL_FIELD] && !membersAllowed() ? "premium"
+        : !assistantEnabled() ? "unavailable" : "ready";
+      // Never store the free question, change the guided flow, or invoke a provider here.
+      // POST /api/assistent handles consent, privacy, actual auth, limits and billing.
+      return respond({
+        sessionId, messages: [], awaiting: current.awaiting,
+        canGoBack: store.hasSnapshot(sessionId), inlineAssistant: access,
+      }, lang);
+    }
     // Zustand vor der Eingabe sichern, damit "Zurueck" ihn wiederherstellen kann.
     store.pushSnapshot(current);
-    const { session, messages } = await engine(lang).handleInput(withAccount(current, await accountFields()), {
+    const { session, messages } = await flowEngine.handleInput(withAccount(current, fields), {
       text: body.text,
       buttonIndex: body.buttonIndex,
     });

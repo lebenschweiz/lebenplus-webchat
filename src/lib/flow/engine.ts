@@ -149,12 +149,25 @@ export class FlowEngine {
     return { session: result.session, messages: [...messages, ...result.messages] };
   }
 
+  private keywordFlow(text: string): Flow | undefined {
+    return this.allFlows.find((f) =>
+      f.trigger?.keywords?.some((k) => k.toLowerCase() === text.toLowerCase()),
+    );
+  }
+
+  /** Read-only routing decision: never divert a button, form input or known keyword. */
+  isFreeQuestion(session: Session, input: { text?: string; buttonIndex?: number }): boolean {
+    return typeof input.buttonIndex !== "number"
+      && session.awaiting?.kind !== "text"
+      && typeof input.text === "string"
+      && Boolean(input.text.trim())
+      && !this.keywordFlow(input.text.trim());
+  }
+
   /** Keine offene Frage: Keyword-Trigger pruefen, sonst Default-Flow. */
   private handleLooseText(session: Session, text: string): StepResult {
     const messages: OutMessage[] = [{ role: "user", kind: "text", text }];
-    const keyed = this.allFlows.find((f) =>
-      f.trigger?.keywords?.some((k) => k.toLowerCase() === text.toLowerCase()),
-    );
+    const keyed = this.keywordFlow(text);
     const target = keyed ?? this.allFlows.find((f) => f.trigger?.isDefault);
     if (!target) {
       messages.push({ role: "system", kind: "notice", text: "Kein passender Flow gefunden." });
