@@ -283,3 +283,37 @@ fremde App den Rücksprung nicht abfangen kann.
 - Premium-Abo über Stripe: Apple und Google haben eigene Regeln für den Verkauf
   digitaler Abos in Apps. Vor dem Einreichen klären, ob der Kauf in der App
   angeboten werden darf oder nur auf der Website.
+
+## LebenPlus KI-Assistent (Beta)
+
+`/assistent` ist über den Hauptchat, die Gruppenübersicht und das Premium-Konto
+erreichbar. Er ist ein separater persönlicher Chat, kein automatischer
+Gruppen-Kommentator. Zum Aktivieren in Railway einen **eigenen OpenAI-Projekt-API-Key**
+als `OPENAI_API_KEY` hinterlegen (nicht in Git, nicht im Browser). Die API wird
+separat von einem ChatGPT-Abo abgerechnet. `LP_AI_ENABLED=false` schaltet ihn sofort
+ab; Standard ist Premium-Zugang, `LP_AI_ACCESS=members` erlaubt alle eingeloggten
+Mitglieder. Erst nach Prüfung der Datenverarbeitung und Datenschutzerklärung
+für Mitglieder aktivieren.
+
+Es wird ausschließlich `gpt-6-luna` mit Responses API (`store: false`) verwendet,
+ohne Websuche, Tools oder Dateien als Modellfunktionen. Kuratierte Notizen und
+offizielle Links befinden sich in `src/lib/assistant/knowledge.ts` (Stand
+30.12.2026); redaktionell regelmässig erneuern. Empfehlungen zu registrierten
+App-Tools respektieren die bestehenden Zugriffsrechte. Rechts- und Steuerfragen
+werden nicht verbindlich beantwortet. Das System überträgt die Frage und bis zu
+sechs zurückliegende Nachrichten, keine Konto-/Gruppendaten. Die App speichert
+den persönlichen KI-Chat nicht dauerhaft; OpenAI kann Anfragen zur
+Missbrauchskontrolle vorübergehend aufbewahren. Die Weitergabe wird vorher im
+Chat erklärt und muss bestätigt werden.
+
+Kostenkontrolle: standardmässig 8 USD pro UTC-Kalendermonat
+(`LP_AI_MONTHLY_USD`, zulässig 0–10 USD, ungültige Werte sperren Anfragen).
+Für das fest konfigurierte Modell werden die Standardraten vom 30.12.2026
+(0,10 USD/M Input, 0,50 USD/M Output) mit dem Faktor zwei kalkuliert.
+Vor jedem Request reserviert eine SQLite-Transaktion die konservative Obergrenze;
+danach wird anhand der vom Anbieter gemeldeten Nutzung abgerechnet. Bei
+unklarem Verbrauch bleibt die Reservierung bestehen. Zusätzlich 10 Fragen pro
+Tag, 60 pro Monat, acht Sekunden Abstand pro Mitglied. Nur Nutzungszähler,
+keine Nachrichten in der Tabelle `assistant_usage`. Separate OpenAI-Projekt-
+Budgetwarnungen einrichten. Das appseitige Limit ist kein hartes Limit für
+andere API-Nutzung, geänderte Anbieterpreise, Steuern oder Wechselkurse.

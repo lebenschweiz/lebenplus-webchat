@@ -72,6 +72,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/konto">)
           <Link href="/gruppen" className={`${secondaryButton} mt-3`}>
             {t("Zu den Chatgruppen")}
           </Link>
+          <Link href="/assistent" className={`${secondaryButton} mt-3`}>✦ {t("KI-Assistent")}</Link>
           {stripeEnabled() && user.stripeCustomerId && (
             <form action="/api/billing/portal" method="post" className="mt-3">
               <button type="submit" className={secondaryButton}>

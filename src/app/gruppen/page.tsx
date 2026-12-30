@@ -28,6 +28,7 @@ export default async function GroupsPage() {
           </Link>
         </>
       )}
+      <Link href="/assistent" className={`${primaryButton} mb-4`}>✦ {t("KI-Assistent")}</Link>
       <ul className="flex flex-col gap-2">
         {GROUPS.map((group) => {
           const access = groupAccess(group, user, premium);
