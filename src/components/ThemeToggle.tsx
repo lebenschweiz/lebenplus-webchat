@@ -123,7 +123,8 @@ export default function ThemeToggle({ className = "relative" }: { className?: st
           <Group label={t("Design")} options={tr(STYLES)} value={style} onChange={chooseStyle} />
           <Group label={t("Modus")} options={tr(MODES)} value={mode} onChange={chooseMode} />
           <Group label={t("Hintergrund")} options={tr(BACKGROUNDS)} value={bg} onChange={chooseBg} />
-          <LanguageGroup label={t("Sprache")} value={lang} />
+          {/* Russisch ist nur über den Link /ru gedacht; die Auswahl sieht nur, wer schon auf Russisch ist (zum Zurückwechseln). */}
+          {lang !== "de" && <LanguageGroup label={t("Sprache")} value={lang} />}
         </div>
       )}
     </div>
