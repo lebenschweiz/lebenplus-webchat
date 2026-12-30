@@ -1,27 +1,29 @@
 import type { Button, Flow, Node, OutMessage } from "../flow/types";
 import type { Lang } from "./lang";
+import { FLOW_TEXTS_EN } from "./flows-en";
 import { FLOW_TEXTS_RU } from "./flows-ru";
 import { translate } from "./ui";
 
 /**
  * Übersetzung der Chat-Flows.
  *
- * Die Flows bleiben deutsch im Code und im Prozessboard. Für Russisch wird
+ * Die Flows bleiben deutsch im Code und im Prozessboard. Für Englisch und Russisch wird
  * beim Bauen der Engine eine Kopie erzeugt, in der Texte und Button-Labels
  * über FLOW_TEXTS_RU ersetzt sind. Node-IDs bleiben gleich, deshalb kann man
  * mitten im Gespräch die Sprache wechseln. Was (noch) keine Übersetzung hat,
  * bleibt deutsch.
  */
-/** Zusätzliche Eingaben, die auf Russisch denselben Flow starten. */
-const KEYWORDS_RU: Record<string, string[]> = {
-  "menü": ["меню", "главное меню"],
-  hilfe: ["помощь"],
-  start: ["старт", "начать"],
+const FLOW_TEXTS: Record<Exclude<Lang, "de">, Record<string, string>> = { en: FLOW_TEXTS_EN, ru: FLOW_TEXTS_RU };
+
+/** Zusätzliche Eingaben, die in der jeweiligen Sprache denselben Flow starten. */
+const KEYWORDS: Record<Exclude<Lang, "de">, Record<string, string[]>> = {
+  en: { "menü": ["main menu"] },
+  ru: { "menü": ["меню", "главное меню"], hilfe: ["помощь"], start: ["старт", "начать"] },
 };
 
 export function flowText(lang: Lang, de: string): string {
   if (lang === "de") return de;
-  return FLOW_TEXTS_RU[de] ?? translate(lang, de);
+  return FLOW_TEXTS[lang][de] ?? translate(lang, de);
 }
 
 function button(lang: Lang, b: Button): Button {
@@ -51,7 +53,7 @@ export function translateFlows(flows: Flow[], lang: Lang): Flow[] {
       // Deutsche Schlüsselwörter bleiben gültig (z. B. "Hauptmenü" vom Menü-Knopf).
       keywords: flow.trigger.keywords && [
         ...flow.trigger.keywords,
-        ...flow.trigger.keywords.flatMap((k) => KEYWORDS_RU[k] ?? []),
+        ...flow.trigger.keywords.flatMap((k) => KEYWORDS[lang][k] ?? []),
       ],
     },
   }));
@@ -62,7 +64,8 @@ export function translateFlows(flows: Flow[], lang: Lang): Flow[] {
  * abgelegt sind (Gespräch vor dem Sprachwechsel), soweit möglich übersetzen.
  */
 export function translateMessages(messages: OutMessage[], lang: Lang): OutMessage[] {
-  const tr = lang === "de" ? backToGerman : (text: string) => flowText(lang, text);
+  // Erst zurück auf Deutsch (falls in einer anderen Sprache gespeichert), dann in die aktuelle Sprache.
+  const tr = (text: string) => flowText(lang, backToGerman(text));
   return messages.map((m) => {
     if (m.role === "system") return m;
     if (m.kind === "choices") {
@@ -73,11 +76,13 @@ export function translateMessages(messages: OutMessage[], lang: Lang): OutMessag
 }
 
 let reverse: Map<string, string> | null = null;
-/** Russisch gespeicherte Nachrichten nach dem Wechsel zurück auf Deutsch zeigen. */
+/** In einer anderen Sprache gespeicherte Nachrichten nach dem Wechsel zurück auf Deutsch zeigen. */
 function backToGerman(text: string): string {
   if (!reverse) {
     reverse = new Map();
-    for (const [de, ru] of Object.entries(FLOW_TEXTS_RU)) if (!reverse.has(ru)) reverse.set(ru, de);
+    for (const texts of Object.values(FLOW_TEXTS)) {
+      for (const [de, other] of Object.entries(texts)) if (!reverse.has(other)) reverse.set(other, de);
+    }
   }
   return reverse.get(text) ?? text;
 }

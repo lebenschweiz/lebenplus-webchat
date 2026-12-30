@@ -84,8 +84,8 @@ export async function readToolFile(tool: string, parts: string[]): Promise<{ bod
  */
 export function addToolChrome(html: string, lang: Lang = "de"): string {
   let tag = `<script src="/lp/tool-theme.js"></script>`;
-  // Auf Russisch übersetzt Google Translate die (deutschen) Tool-Seiten im Browser, siehe public/lp/tool-translate.js.
-  if (lang === "ru") tag += `<script src="/lp/tool-translate.js"></script>`;
+  // Auf Englisch/Russisch übersetzt Google Translate die (deutschen) Tool-Seiten im Browser, siehe public/lp/tool-translate.js.
+  if (lang !== "de") tag += `<script src="/lp/tool-translate.js" data-lang="${lang}"></script>`;
   if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, (m) => `${m}${tag}`);
   return tag + html;
 }

@@ -123,8 +123,7 @@ export default function ThemeToggle({ className = "relative" }: { className?: st
           <Group label={t("Design")} options={tr(STYLES)} value={style} onChange={chooseStyle} />
           <Group label={t("Modus")} options={tr(MODES)} value={mode} onChange={chooseMode} />
           <Group label={t("Hintergrund")} options={tr(BACKGROUNDS)} value={bg} onChange={chooseBg} />
-          {/* Russisch ist nur über den Link /ru gedacht; die Auswahl sieht nur, wer schon auf Russisch ist (zum Zurückwechseln). */}
-          {lang !== "de" && <LanguageGroup label={t("Sprache")} value={lang} />}
+          <LanguageGroup label={t("Sprache")} value={lang} />
         </div>
       )}
     </div>
@@ -166,9 +165,11 @@ function Group<T extends string>({
 
 /** Sprache wechseln: /de bzw. /ru merken die Wahl im Cookie und kehren auf diese Seite zurück. */
 function LanguageGroup({ label, value }: { label: string; value: Lang }) {
+  // Russisch gibt es nur über den Link /ru; angeboten wird es nur dem, der schon auf Russisch ist.
   const options: { value: Lang; label: string }[] = [
     { value: "de", label: "Deutsch" },
-    { value: "ru", label: "Русский" },
+    { value: "en", label: "English" },
+    ...(value === "ru" ? [{ value: "ru" as const, label: "Русский" }] : []),
   ];
   return (
     <fieldset className="mb-2 last:mb-0">

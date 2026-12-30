@@ -15,6 +15,33 @@ export async function sendLoginMail(email: string, link: string, code: string, l
     return;
   }
 
+  if (lang === "en") {
+    await sendMail({
+      to: [{ email }],
+      subject: `${code} is your Lebenplus login code`,
+      text: [
+        "Hello,",
+        "",
+        `your login code: ${code}`,
+        "Enter it on the login page where you requested it (e.g. in the app).",
+        "",
+        "Or log in with this link:",
+        link,
+        "",
+        "Code and link are valid for 30 minutes and only work once.",
+        "If you didn't request this, you can ignore this email.",
+      ].join("\n"),
+      html: `<p>Hello,</p>
+<p>your login code for Lebenplus:</p>
+<p style="font-size:30px;font-weight:700;letter-spacing:6px;margin:8px 0 4px">${code}</p>
+<p style="color:#667085;font-size:13px;margin-top:0">Enter it on the login page where you requested it, for example in the app or the web app on your home screen.</p>
+<p>Or log in directly with this link:</p>
+<p><a href="${link}" style="display:inline-block;padding:10px 18px;border-radius:999px;background:#cba65c;color:#1a1305;text-decoration:none;font-weight:600">Log in now</a></p>
+<p style="color:#667085;font-size:13px">Code and link are valid for 30 minutes and only work once. If you didn't request this, you can ignore this email.</p>`,
+    });
+    return;
+  }
+
   if (lang === "ru") {
     await sendMail({
       to: [{ email }],
