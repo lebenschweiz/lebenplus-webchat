@@ -1,282 +1,128 @@
-<!DOCTYPE html>
-<html lang="de">
+<!doctype html>
+<html lang="de-CH" data-lp-native>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LebenPlus: Interaktiver Budget-Simulator</title>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Chart.js -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Budget-Simulator · Lebenplus</title>
+    <link rel="stylesheet" href="/lp/lp-tool.css">
+    <link rel="stylesheet" href="budget.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js"></script>
-    
-    <!-- Google Fonts: Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- Konfiguration -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            900: '#1e3a8a',
-                        },
-                        accent: {
-                            500: '#10b981', 
-                        },
-                        // Colors inspired by the screenshot
-                        chart: {
-                            rent: '#F43F5E', // Red/Pink for Housing
-                            tax: '#FBBF24', // Yellow for Tax
-                            health: '#34D399', // Green for Health
-                            mobility: '#0EA5E9', // Blue for Mobility
-                            kids: '#F472B6', // Pink for Childcare
-                            food: '#64748B', // Grey for Food
-                            other: '#94A3B8' // Light Grey for Other
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        body {
-            background-color: #F8FAFC; 
-            color: #0F172A; 
-            -webkit-font-smoothing: antialiased;
-        }
-        
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
-        
-        .glass-card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-        }
-
-        .input-field {
-            transition: all 0.2s ease;
-        }
-        .input-field:focus {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
-        }
-
-        .kpi-card {
-            background: white;
-            border-radius: 1rem;
-            padding: 1.5rem;
-            box-shadow: 0 4px 20px -2px rgba(0,0,0,0.05);
-            border: 1px solid #F1F5F9;
-            transition: transform 0.2s;
-        }
-        .kpi-card:hover {
-            transform: translateY(-2px);
-        }
-
-        .chart-wrapper {
-            position: relative;
-            height: 350px;
-            width: 100%;
-        }
-        @media (max-width: 768px) {
-            .chart-wrapper { height: 250px; }
-        }
-    </style>
 </head>
-<body class="min-h-screen flex flex-col">
-
-    <!-- Navbar -->
-    <nav class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50">
-        <div class="container mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <div class="bg-brand-600 text-white p-1.5 rounded-lg shadow-lg shadow-brand-500/30">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                    </svg>
-                </div>
-                <span class="text-xl font-bold tracking-tight text-slate-800">Leben<span class="text-brand-600">Plus</span></span>
+<body>
+    <main class="wrap budget-wrap">
+        <header class="hero budget-hero">
+            <div class="hero-copy">
+                <p class="kicker">LebenPlus · Finanzen in der Schweiz</p>
+                <h1>Dein persönlicher <span>Budget-Simulator.</span></h1>
+                <p class="lead">Wähle deine Lebenssituation und einen Zielkanton, um eine realistische Kostenschätzung für die Schweiz zu erhalten.</p>
+                <div class="pills"><span class="pill">🇨🇭 26 Kantone</span><span class="pill subtle">Unverbindliche Schätzung · CHF</span></div>
             </div>
-            <div class="hidden md:block text-sm font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
-                Budget-Simulator 2026
-            </div>
-        </div>
-    </nav>
+            <div class="hero-photo" aria-hidden="true"><span>Budget-Simulator 2026</span></div>
+        </header>
 
-    <!-- Main Content -->
-    <main class="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        
-        <!-- Header Section -->
-        <div class="text-center mb-10 max-w-2xl mx-auto">
-            <h1 class="text-3xl font-extrabold text-slate-900 mb-2">Dein persönlicher Budget-Simulator</h1>
-            <p class="text-slate-500">Wähle deine Lebenssituation und einen Zielkanton, um eine realistische Kostenschätzung für die Schweiz zu erhalten.</p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            
-            <!-- LEFT COLUMN: Inputs -->
-            <div class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
-                <div class="glass-card rounded-2xl p-6 bg-white">
-                    <h2 class="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
-                        <span class="bg-slate-100 text-slate-500 w-6 h-6 rounded-full flex items-center justify-center text-xs">1</span>
-                        Deine Angaben
-                    </h2>
-                    
-                    <div class="space-y-5">
-                        <!-- Quick Selectors -->
-                        <div class="grid grid-cols-3 gap-2 mb-4">
-                            <button class="px-2 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition" onclick="quickSet('ledig', 0)">Single</button>
-                            <button class="px-2 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition" onclick="quickSet('verheiratet', 0)">Paar</button>
-                            <button class="px-2 py-2 text-xs font-semibold rounded-lg bg-brand-50 text-brand-700 border border-brand-200 transition" onclick="quickSet('verheiratet', 2)">Familie</button>
-                        </div>
-
-                        <!-- Canton Select -->
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Zielkanton</label>
-                            <div class="relative">
-                                <select id="canton-select" class="input-field block w-full pl-3 pr-10 py-3 bg-slate-50 border border-slate-200 text-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 sm:text-sm appearance-none cursor-pointer outline-none"></select>
-                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Income Input -->
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Brutto-Jahreseinkommen</label>
-                            <div class="relative rounded-xl shadow-sm">
-                                <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center">
-                                    <span class="text-slate-400 font-medium">CHF</span>
-                                </div>
-                                <input type="number" id="income-input" value="120000" class="input-field block w-full pl-12 pr-3 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 sm:text-sm outline-none">
-                            </div>
-                        </div>
-
-                        <!-- Grid for Status & Children -->
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Zivilstand</label>
-                                <select id="status-select" class="input-field block w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 sm:text-sm outline-none">
-                                    <option value="ledig">Ledig</option>
-                                    <option value="verheiratet">Verheiratet</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Kinder</label>
-                                <input type="number" id="children-input" value="2" min="0" class="input-field block w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 sm:text-sm outline-none text-center">
-                            </div>
-                        </div>
-
-                        <button id="calculate-btn" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-brand-500/30 transition-all duration-200">
-                            Berechnung aktualisieren
-                        </button>
+        <div class="budget-layout">
+            <section class="card inputs-card" aria-labelledby="input-heading">
+                <p class="kicker">01 · Persönliches Profil</p>
+                <h2 id="input-heading">Deine Angaben</h2>
+                <p class="sub">Passe dein Budget auf deine Lebenssituation an.</p>
+                <div class="seg presets" aria-label="Lebenssituation auswählen">
+                    <button type="button" data-budget-preset data-status="ledig" data-children="0" aria-pressed="false" onclick="quickSet('ledig', 0)">Single</button>
+                    <button type="button" data-budget-preset data-status="verheiratet" data-children="0" aria-pressed="false" onclick="quickSet('verheiratet', 0)">Paar</button>
+                    <button type="button" data-budget-preset data-status="verheiratet" data-children="2" aria-pressed="true" onclick="quickSet('verheiratet', 2)">Familie</button>
+                </div>
+                <div class="field">
+                    <label for="canton-select">Zielkanton</label>
+                    <select id="canton-select"></select>
+                </div>
+                <div class="field">
+                    <label for="income-input">Brutto-Jahreseinkommen</label>
+                    <div class="income-field"><span aria-hidden="true">CHF</span><input type="number" id="income-input" value="120000" inputmode="decimal" aria-describedby="income-unit"></div>
+                    <span class="visually-hidden" id="income-unit">Einkommen in Schweizer Franken pro Jahr</span>
+                </div>
+                <div class="input-pair">
+                    <div class="field">
+                        <label for="status-select">Zivilstand</label>
+                        <select id="status-select">
+                            <option value="ledig">Ledig</option>
+                            <option value="verheiratet" selected>Verheiratet</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="children-input">Kinder</label>
+                        <input type="number" id="children-input" value="2" min="0" inputmode="numeric">
                     </div>
                 </div>
-            </div>
+                <button type="button" id="calculate-btn" class="btn calculate-btn">Berechnung aktualisieren <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7 7 7-7 7"/></svg></button>
+            </section>
 
-            <!-- RIGHT COLUMN: Results -->
-            <div class="lg:col-span-8 space-y-8">
-                
-                <!-- 1. KPI Cards -->
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <!-- Net Income -->
-                    <div class="kpi-card border-l-4 border-l-brand-500">
-                        <div class="text-xs text-slate-500 uppercase tracking-wide mb-1">Nettoeinkommen (mtl.)</div>
-                        <div class="text-2xl font-bold text-slate-900" id="kpi-net-income">CHF 0</div>
-                        <div class="text-[10px] text-slate-400 mt-1">Geschätzt nach Sozialabzügen</div>
-                    </div>
-                    
-                    <!-- Fixed Costs -->
-                    <div class="kpi-card border-l-4 border-l-accent-500">
-                        <div class="text-xs text-slate-500 uppercase tracking-wide mb-1">Monatliche Fixkosten</div>
-                        <div class="text-2xl font-bold text-slate-900" id="kpi-fixed-costs">CHF 0</div>
-                        <div class="text-[10px] text-slate-400 mt-1">inkl. Miete, Steuer, KK, Leben</div>
-                    </div>
-
-                    <!-- Largest Block -->
-                    <div class="kpi-card border-l-4 border-l-rose-500">
-                        <div class="text-xs text-slate-500 uppercase tracking-wide mb-1">Grösster Kostenblock</div>
-                        <div class="text-xl font-bold text-rose-500 truncate" id="kpi-biggest-block">-</div>
-                        <div class="text-[10px] text-slate-400 mt-1">Hauptausgabe</div>
-                    </div>
-
-                    <!-- Available -->
-                    <div class="kpi-card border-l-4 border-l-yellow-400">
-                        <div class="text-xs text-slate-500 uppercase tracking-wide mb-1">Verfügbar pro Monat</div>
-                        <div class="text-2xl font-bold text-slate-900" id="kpi-available">CHF 0</div>
-                        <div class="text-[10px] text-slate-400 mt-1">Freies Budget</div>
-                    </div>
+            <section class="result-area" aria-labelledby="result-heading">
+                <div class="result-heading">
+                    <p class="kicker">02 · Monatlicher Überblick</p>
+                    <h2 id="result-heading">Deine Budget-Auswertung</h2>
+                </div>
+                <div class="kpi-grid" aria-live="polite" aria-atomic="true">
+                    <article class="stat kpi-card available">
+                        <span class="k">Verfügbar pro Monat</span>
+                        <div class="v" id="kpi-available">CHF 0</div>
+                        <span class="d">Freies Budget</span>
+                    </article>
+                    <article class="stat kpi-card">
+                        <span class="k">Nettoeinkommen (mtl.)</span>
+                        <div class="v" id="kpi-net-income">CHF 0</div>
+                        <span class="d">Geschätzt nach Sozialabzügen</span>
+                    </article>
+                    <article class="stat kpi-card">
+                        <span class="k">Monatliche Fixkosten</span>
+                        <div class="v" id="kpi-fixed-costs">CHF 0</div>
+                        <span class="d">inkl. Miete, Steuer, KK, Leben</span>
+                    </article>
+                    <article class="stat kpi-card">
+                        <span class="k">Grösster Kostenblock</span>
+                        <div class="v" id="kpi-biggest-block">–</div>
+                        <span class="d">Hauptausgabe</span>
+                    </article>
                 </div>
 
-                <!-- 2. Composition Chart -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-                    <h3 class="text-base font-bold text-slate-900 mb-6 text-center">Budget-Aufteilung für <span id="chart-title-context">Zürich</span></h3>
-                    <div class="chart-wrapper flex justify-center">
-                        <canvas id="cost-composition-chart"></canvas>
+                <section class="card chart-card" aria-labelledby="composition-heading">
+                    <div class="chart-heading"><p class="kicker">Lebenshaltungskosten</p>
+                        <h3 id="composition-heading">Budget-Aufteilung für <span id="chart-title-context">Zürich</span></h3>
+                        <p class="sub">Alle geschätzten monatlichen Ausgaben im Überblick. Tippe auf eine Kostenart, um sie im Kreisdiagramm ein- oder auszublenden.</p>
                     </div>
-                </div>
-
-                <!-- 3. Comparison Chart -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-                     <h3 class="text-base font-bold text-slate-900 mb-2">Kantonsvergleich (Gesamtkosten)</h3>
-                     <p class="text-xs text-slate-500 mb-6">Wie schneidet dein Zielkanton im Vergleich ab? (Klicken für Details)</p>
-                    <div class="chart-wrapper">
-                        <canvas id="total-cost-chart"></canvas>
+                    <div class="composition-grid">
+                        <div class="chart-wrapper"><canvas id="cost-composition-chart" role="img" aria-label="Kreisdiagramm zur Aufteilung der monatlichen Fixkosten. Die Werte stehen auch in der Kostenliste."></canvas></div>
+                        <ul class="cost-breakdown" id="cost-breakdown" aria-label="Monatliche Kostenübersicht"></ul>
                     </div>
-                </div>
+                </section>
 
-            </div>
+                <section class="card chart-card" aria-labelledby="comparison-heading">
+                    <div class="chart-heading"><p class="kicker">Standortvergleich</p>
+                        <h3 id="comparison-heading">Kantonsvergleich (Gesamtkosten)</h3>
+                        <p class="sub">Wie schneidet dein Zielkanton im Vergleich ab? Dein gewählter Kanton ist hervorgehoben. Tippe auf einen Balken für Details.</p>
+                    </div>
+                    <div class="comparison-chart"><canvas id="total-cost-chart" role="img" aria-label="Balkendiagramm der monatlichen Fixkosten für alle Kantone. Unter dem Diagramm ist eine Tabelle mit allen Werten."></canvas></div>
+                    <details class="comparison-details">
+                        <summary>Alle Kantonswerte anzeigen</summary>
+                        <div class="table-wrap"><table class="data"><thead><tr><th scope="col">Kanton</th><th scope="col" class="num">Monatliche Fixkosten</th></tr></thead><tbody id="canton-cost-table"></tbody></table></div>
+                    </details>
+                </section>
+            </section>
         </div>
 
-        <!-- Disclaimer / Info Box -->
-        <div class="mt-8 bg-blue-50 border border-blue-100 rounded-xl p-5 flex items-start gap-4 shadow-sm">
-            <div class="flex-shrink-0 text-brand-600 mt-1">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
+        <aside class="card info-card" aria-labelledby="info-heading">
+            <svg class="info-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 11v5m0-8h.01"/></svg>
+            <div>
+                <h2 id="info-heading">Wichtiger Hinweis zur Datenbasis</h2>
+                <p>Die angezeigten Zahlen sind statistische <strong>Durchschnittswerte</strong>. Sie dienen als Richtwerte zur Orientierung.</p>
+                <p><strong>Tipp:</strong> Nutze unsere spezialisierten Einzel-Rechner für <strong>Wohnkosten</strong>, <strong>Steuern</strong> und <strong>Krankenkasse</strong>, um diese Werte noch präziser zu ermitteln.</p>
+                <div class="note"><strong>👶 Hinweis zur Kinderbetreuung</strong><p>Der berechnete Wert ist eine grobe Schätzung, basierend auf einer angenommenen <strong>Ganztagsbetreuung für ein Kleinkind (unter 4 Jahre)</strong>. Da Kitasubventionen und Tarife extrem komplex sind, nutzen Sie für exakte Zahlen bitte unser <strong>separates Tool zur Kita-Kostenberechnung</strong>.</p></div>
             </div>
-            <div class="text-sm text-slate-600 space-y-2">
-                <h4 class="font-bold text-slate-800 text-base">Wichtiger Hinweis zur Datenbasis</h4>
-                <p>
-                    Die angezeigten Zahlen sind statistische <strong>Durchschnittswerte</strong>. Sie dienen als Richtwerte zur Orientierung.
-                </p>
-                <!-- New Note about specific tools -->
-                <p>
-                    <strong>Tipp:</strong> Nutze unsere spezialisierten Einzel-Rechner für <strong>Wohnkosten</strong>, <strong>Steuern</strong> und <strong>Krankenkasse</strong>, um diese Werte noch präziser zu ermitteln.
-                </p>
-                <div class="bg-white/60 p-3 rounded-lg border border-blue-100 mt-2">
-                    <p class="font-medium text-slate-800 mb-1">👶 Hinweis zur Kinderbetreuung</p>
-                    <p>
-                        Der berechnete Wert ist eine grobe Schätzung, basierend auf einer angenommenen <strong>Ganztagsbetreuung für ein Kleinkind (unter 4 Jahre)</strong>. Da Kitasubventionen und Tarife extrem komplex sind, nutzen Sie für exakte Zahlen bitte unser <strong>separates Tool zur Kita-Kostenberechnung</strong>.
-                    </p>
-                </div>
-            </div>
-        </div>
-
+        </aside>
+        <footer class="foot budget-foot">
+            <p>© 2026 LebenPlus.</p>
+            <p>Hinweis: Alle Berechnungen sind unverbindliche Schätzungen. Sozialabzüge ca. 13% vom Brutto. Lebenshaltungskosten basieren auf Durchschnittswerten.</p>
+        </footer>
     </main>
-
-    <footer class="mt-auto bg-white border-t border-slate-200 py-8">
-        <div class="container mx-auto px-4 text-center text-slate-400 text-sm">
-            <p class="mb-2">&copy; 2026 LebenPlus.</p>
-            <p class="text-xs">Hinweis: Alle Berechnungen sind unverbindliche Schätzungen. Sozialabzüge ca. 13% vom Brutto. Lebenshaltungskosten basieren auf Durchschnittswerten.</p>
-        </div>
-    </footer>
 
     <script>
         // Global helper for the quick buttons
@@ -287,7 +133,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            
+
             const state = {
                 selectedCanton: 'Zürich',
                 income: 120000,
@@ -330,29 +176,33 @@
                 statusSelect: document.getElementById('status-select'),
                 childrenInput: document.getElementById('children-input'),
                 calculateBtn: document.getElementById('calculate-btn'),
-                
-                // New KPI UIs
+
+                presetButtons: document.querySelectorAll('[data-budget-preset]'),
+
+                // KPI UIs
                 kpiNetIncome: document.getElementById('kpi-net-income'),
                 kpiFixedCosts: document.getElementById('kpi-fixed-costs'),
                 kpiBiggestBlock: document.getElementById('kpi-biggest-block'),
                 kpiAvailable: document.getElementById('kpi-available'),
-                
+
                 chartTitleContext: document.getElementById('chart-title-context')
             };
 
-            // Colors based on screenshot palette
+            // Keep a distinct, consistent color for each expense category
             const colors = {
-                rent: '#F43F5E', // Red/Pink
-                tax: '#FBBF24', // Yellow
-                health: '#34D399', // Green
-                mobility: '#0EA5E9', // Blue
-                kids: '#F472B6', // Light Pink
-                food: '#64748B', // Grey
-                other: '#CBD5E1' // Light Grey
+                rent: '#CBA65C', // Gold
+                tax: '#8F83BE', // Violet
+                health: '#4DAA91', // Teal
+                mobility: '#5B9EC6', // Sky blue
+                kids: '#C87998', // Rose
+                food: '#C17E52', // Copper
+                other: '#8D96A4' // Grey
             };
 
-            Chart.defaults.font.family = '"Plus Jakarta Sans", sans-serif';
-            Chart.defaults.color = '#64748b';
+            const themeToken = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+            Chart.defaults.font.family = '"LP Inter", ui-sans-serif, system-ui, sans-serif';
+            Chart.defaults.color = themeToken('--muted');
+            Chart.defaults.borderColor = themeToken('--line');
 
             let charts = {};
 
@@ -372,6 +222,10 @@
                     ui.cantonSelect.appendChild(opt);
                 });
                 ui.cantonSelect.value = state.selectedCanton;
+                // Keep visible fields aligned with the initial scenario used by the calculator.
+                ui.incomeInput.value = state.income;
+                ui.statusSelect.value = state.status;
+                ui.childrenInput.value = state.children;
             }
 
             function bindEvents() {
@@ -401,7 +255,7 @@
                 // 1. Social Deductions (AHV, IV, ALV, Pensionskasse)
                 // Approx 13% of Brutto
                 const grossMonthly = income / 12;
-                const netIncome = grossMonthly * 0.87; 
+                const netIncome = grossMonthly * 0.87;
 
                 // 2. Tax
                 let taxable = income;
@@ -423,13 +277,13 @@
                 // 5. Additional Costs (Estimates)
                 // Mobility: Base 150 + 100/Adult + 50/Child
                 const mobility = 150 + (adults * 100) + (children * 50);
-                
+
                 // Food: Base 400 + 300/Adult + 200/Child
                 const food = 400 + ((adults-1) * 300) + (children * 200);
-                
+
                 // Childcare: Estimate 800 per child (Mix of school/daycare)
                 const childcare = children * 800;
-                
+
                 // Other (Insurances, Clothes, Fun): Base 400 + 100/Person
                 const other = 400 + ((adults + children) * 100);
 
@@ -454,14 +308,17 @@
                 // Calc for selected
                 const currentCanton = cantonData.find(c => c.name === state.selectedCanton);
                 const result = calculateExpenses(currentCanton, state.income, state.status, state.children);
-                
+
                 // Update KPIs
                 ui.kpiNetIncome.textContent = formatCurrency(result.netIncome);
                 ui.kpiFixedCosts.textContent = formatCurrency(result.totalFixed);
-                
+
                 const available = result.netIncome - result.totalFixed;
                 ui.kpiAvailable.textContent = formatCurrency(available);
-                ui.kpiAvailable.style.color = available < 0 ? '#EF4444' : '#0F172A';
+                ui.kpiAvailable.classList.toggle('negative', available < 0);
+                ui.presetButtons.forEach(button => button.setAttribute('aria-pressed', String(
+                    button.dataset.status === state.status && Number(button.dataset.children) === state.children
+                )));
 
                 // Find largest block
                 let maxCost = 0;
@@ -486,6 +343,31 @@
                 charts.comp.data.labels = Object.keys(costs);
                 charts.comp.data.datasets[0].data = Object.values(costs);
                 charts.comp.update();
+                document.getElementById('cost-breakdown').replaceChildren(...Object.entries(costs).map(([label, amount], index) => {
+                    const row = document.createElement('li');
+                    const dot = document.createElement('span');
+                    dot.className = 'cost-dot';
+                    dot.style.backgroundColor = charts.comp.data.datasets[0].backgroundColor[index];
+                    dot.setAttribute('aria-hidden', 'true');
+                    // The original chart legend allowed clicking to toggle a category.
+                    // Keep that interaction in the keyboard-accessible value legend.
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'cost-legend-button';
+                    button.setAttribute('aria-pressed', String(charts.comp.getDataVisibility(index)));
+                    const name = document.createElement('span');
+                    name.textContent = label;
+                    const value = document.createElement('strong');
+                    value.textContent = formatCurrency(amount);
+                    button.append(dot, name, value);
+                    button.addEventListener('click', () => {
+                        charts.comp.toggleDataVisibility(index);
+                        button.setAttribute('aria-pressed', String(charts.comp.getDataVisibility(index)));
+                        charts.comp.update();
+                    });
+                    row.append(button);
+                    return row;
+                }));
             }
 
             function updateComparisonChart() {
@@ -497,10 +379,22 @@
 
                 charts.total.data.labels = comparisons.map(c => c.name);
                 charts.total.data.datasets[0].data = comparisons.map(c => c.total);
-                charts.total.data.datasets[0].backgroundColor = comparisons.map(c => 
-                    c.name === cantonData.find(x => x.name === state.selectedCanton).short ? '#3b82f6' : '#cbd5e1'
+                charts.total.data.datasets[0].backgroundColor = comparisons.map(c =>
+                    c.name === cantonData.find(x => x.name === state.selectedCanton).short ? themeToken('--accent') : themeToken('--line2')
                 );
                 charts.total.update();
+                const targetShort = cantonData.find(c => c.name === state.selectedCanton).short;
+                document.getElementById('canton-cost-table').replaceChildren(...comparisons.map(c => {
+                    const row = document.createElement('tr');
+                    if (c.name === targetShort) row.className = 'hl';
+                    const name = document.createElement('td');
+                    name.textContent = cantonData.find(x => x.short === c.name).name + (c.name === targetShort ? ' (gewählt)' : '');
+                    const cost = document.createElement('td');
+                    cost.className = 'num';
+                    cost.textContent = formatCurrency(c.total);
+                    row.append(name, cost);
+                    return row;
+                }));
             }
 
             function initCharts() {
@@ -508,51 +402,44 @@
                 const ctxComp = document.getElementById('cost-composition-chart').getContext('2d');
                 charts.comp = new Chart(ctxComp, {
                     type: 'doughnut',
-                    data: { 
-                        labels: [], 
-                        datasets: [{ 
-                            data: [], 
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            data: [],
                             backgroundColor: [
-                                colors.rent, colors.tax, colors.health, 
+                                colors.rent, colors.tax, colors.health,
                                 colors.mobility, colors.food, colors.kids, colors.other
                             ],
                             borderWidth: 0
-                        }] 
+                        }]
                     },
                     options: {
                         responsive: true, maintainAspectRatio: false, cutout: '60%',
-                        plugins: { legend: { position: 'right', labels: { boxWidth: 12, padding: 15 } } }
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: context => context.label + ': ' + formatCurrency(context.parsed) } } }
                     }
                 });
 
                 // Comparison Chart (Bar)
-                // Determine screen size for label display
-                const isMobile = window.innerWidth < 768;
+                // Kantonsvergleich: horizontale Balken machen alle Kürzel auf dem Handy lesbar.
 
                 const ctxTotal = document.getElementById('total-cost-chart').getContext('2d');
                 charts.total = new Chart(ctxTotal, {
                     type: 'bar',
                     data: { labels: [], datasets: [{ label: 'Monatliche Fixkosten', data: [], borderRadius: 4 }] },
                     options: {
-                        responsive: true, maintainAspectRatio: false,
-                        plugins: { 
+                        responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+                        plugins: {
                             legend: { display: false },
-                            tooltip: { 
+                            tooltip: {
                                 intersect: false, // Show tooltip when hovering anywhere on bar column
-                                mode: 'index'
+                                mode: 'index', axis: 'y',
+                                callbacks: { label: context => 'Monatliche Fixkosten: ' + formatCurrency(context.parsed.x) }
                             }
                         },
-                        scales: { 
-                            x: { 
-                                grid: { display: false },
-                                ticks: { 
-                                    display: !isMobile, // Hide names on mobile to avoid clutter
-                                    autoSkip: false, 
-                                    maxRotation: 90, 
-                                    minRotation: 0 
-                                }
-                            }, 
-                            y: { beginAtZero: true } 
+                        scales: {
+                            x: { beginAtZero: true, grid: { color: themeToken('--line') },
+                                ticks: { maxTicksLimit: 5, callback: value => new Intl.NumberFormat('de-CH', { notation: 'compact', maximumFractionDigits: 1 }).format(value) + ' CHF' } },
+                            y: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 11 } } }
                         }
                     }
                 });

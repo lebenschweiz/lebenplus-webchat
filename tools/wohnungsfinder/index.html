@@ -1,59 +1,26 @@
-<!DOCTYPE html>
-<html lang="de">
+<!doctype html>
+<html lang="de-CH" data-lp-native>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LebenPlus Wohnungsfinder - Ihr Weg zum neuen Zuhause</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Wohnungsfinder · Lebenplus</title>
+    <link rel="stylesheet" href="/lp/lp-tool.css">
+    <link rel="stylesheet" href="wohnung.css">
     <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone@8.1.9/babel.min.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        /* Custom Theme Colors & Overrides */
-        :root {
-            --swiss-red: #d90000;
-            --swiss-red-dark: #b00000;
-            --swiss-red-light: #fff0f0;
-        }
-        body { 
-            font-family: 'Inter', sans-serif; 
-            background-color: #f8fafc; /* Slate-50 */
-            color: #334155; /* Slate-700 */
-        }
-        .text-swiss-red { color: var(--swiss-red); }
-        .bg-swiss-red { background-color: var(--swiss-red); }
-        .bg-swiss-red:hover { background-color: var(--swiss-red-dark); }
-        .border-swiss-red { border-color: var(--swiss-red); }
-        
-        /* Smooth gradient background for Hero */
-        .hero-gradient {
-            background: rgb(255,255,255);
-            background: radial-gradient(circle at 50% 0%, rgba(255,240,240,1) 0%, rgba(248,250,252,1) 100%);
-        }
-
-        /* Subtle pattern overlay */
-        .pattern-grid {
-            background-image: linear-gradient(rgba(217, 0, 0, 0.05) 1px, transparent 1px), linear-gradient(to right, rgba(217, 0, 0, 0.05) 1px, transparent 1px);
-            background-size: 40px 40px;
-        }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #f1f1f1; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    </style>
 </head>
 <body>
     <div id="root"></div>
-
-    <script type="text/babel">
-        const { useState, useEffect } = React;
-
+    <script>
+        Babel.registerPreset('lp-react-classic', { presets: [[Babel.availablePresets.react, { runtime: 'classic' }]] });
+    </script>
+    <script type="text/babel" data-presets="lp-react-classic">
+        const { useState } = React;
         // --- Icons (Inline SVGs) ---
         const IconWrapper = ({ children, className }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>{children}</svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true" focusable="false">{children}</svg>
         );
         const Search = (props) => <IconWrapper {...props}><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></IconWrapper>;
         const MapPin = (props) => <IconWrapper {...props}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></IconWrapper>;
@@ -99,171 +66,126 @@
         ];
 
         const steps = [
-            { title: "Budget & Standort", desc: "Maximal 1/3 des Bruttoeinkommens für Miete. Beachten Sie die Steuerunterschiede je nach Kanton/Gemeinde.", icon: <MapPin className="w-5 h-5 text-white" /> },
-            { title: "Unterlagen vorbereiten", desc: "In der Schweiz müssen Sie das Bewerbungsdossier BEREIT haben, bevor Sie besichtigen.", icon: <FileText className="w-5 h-5 text-white" /> },
-            { title: "Besichtigung", desc: "Seien Sie pünktlich (Schweizer Tugend!). Wirken Sie ordentlich und interessiert. Fragen Sie nach dem Anmeldeformular.", icon: <Key className="w-5 h-5 text-white" /> },
-            { title: "Bewerbung einreichen", desc: "Schnelligkeit zählt. Senden Sie das Dossier oft digital (Flatfox, QR-Code) oder per E-Mail noch am selben Tag.", icon: <Mail className="w-5 h-5 text-white" /> },
-            { title: "Mietkaution & Vertrag", desc: "Üblich sind 3 Monatsmieten Kaution. Alternativ: Kautionsversicherung (z.B. SwissCaution).", icon: <Shield className="w-5 h-5 text-white" /> }
+            { title: "Budget & Standort", desc: "Maximal 1/3 des Bruttoeinkommens für Miete. Beachten Sie die Steuerunterschiede je nach Kanton/Gemeinde.", icon: <MapPin className="step-svg" /> },
+            { title: "Unterlagen vorbereiten", desc: "In der Schweiz müssen Sie das Bewerbungsdossier BEREIT haben, bevor Sie besichtigen.", icon: <FileText className="step-svg" /> },
+            { title: "Besichtigung", desc: "Seien Sie pünktlich (Schweizer Tugend!). Wirken Sie ordentlich und interessiert. Fragen Sie nach dem Anmeldeformular.", icon: <Key className="step-svg" /> },
+            { title: "Bewerbung einreichen", desc: "Schnelligkeit zählt. Senden Sie das Dossier oft digital (Flatfox, QR-Code) oder per E-Mail noch am selben Tag.", icon: <Mail className="step-svg" /> },
+            { title: "Mietkaution & Vertrag", desc: "Üblich sind 3 Monatsmieten Kaution. Alternativ: Kautionsversicherung (z.B. SwissCaution).", icon: <Shield className="step-svg" /> }
         ];
 
-        // --- Components ---
+        const tabs = [
+            { id: 'Suche', label: 'Suche', icon: Search },
+            { id: 'Guide', label: 'Guide', icon: MapPin },
+            { id: 'Tools', label: 'Tools', icon: FileText }
+        ];
+
+        const Hero = ({ onSearch }) => (
+            <header className="hero wohn-hero">
+                <div className="hero-copy">
+                    <p className="kicker">LebenPlus · Wohnen in der Schweiz</p>
+                    <h1>Ankommen in der <span>Schweiz.</span></h1>
+                    <p className="lead">Ihr persönlicher Guide zur Traumwohnung. Wir helfen Einwanderern, den Schweizer Immobilienmarkt zu navigieren – einfach, digital und erfolgreich.</p>
+                    <button type="button" className="btn action-btn" onClick={onSearch}><Search /> Wohnungssuche starten</button>
+                </div>
+                <div className="hero-photo" role="img" aria-label="Schweizer Berglandschaft am Brienzersee"><span>Ihr neues Zuhause in der Schweiz</span></div>
+            </header>
+        );
 
         const Navigation = ({ activeTab, setActiveTab }) => (
-            <nav className="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-slate-100">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex justify-between h-20 items-center">
-                        <div className="flex items-center cursor-pointer gap-2" onClick={() => setActiveTab('Suche')}>
-                            <Home className="w-6 h-6 text-swiss-red" />
-                            <span className="font-extrabold text-xl sm:text-2xl tracking-tight text-slate-900">
-                                Leben<span className="text-swiss-red">Plus</span> Wohnungsfinder
-                            </span>
-                        </div>
-                        <div className="flex space-x-1 sm:space-x-2 items-center bg-slate-100 p-1 rounded-lg">
-                            {['Suche', 'Guide', 'Tools'].map((tab) => (
-                                <button
-                                    key={tab}
-                                    onClick={() => setActiveTab(tab)}
-                                    className={`px-4 py-2 rounded-md text-sm font-semibold transition-all duration-200 ${
-                                        activeTab === tab 
-                                        ? 'bg-white text-swiss-red shadow-sm' 
-                                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
-                                    }`}
-                                >
-                                    {tab}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                </div>
+            <nav id="wohn-nav" className="wohn-nav" aria-label="Wohnungsfinder Navigation">
+                {tabs.map(({id, label, icon: Icon}, i) => (
+                    <button type="button" key={id} aria-pressed={activeTab === id} aria-controls={`tab-${id}`} onClick={() => setActiveTab(id)} className="nav-tab">
+                        <span className="nav-icon"><Icon /></span>
+                        <span className="nav-text"><small>0{i + 1}</small>{label}</span>
+                    </button>
+                ))}
             </nav>
         );
 
-        const Hero = ({ setActiveTab }) => (
-            <div className="hero-gradient relative overflow-hidden">
-                <div className="pattern-grid absolute inset-0 opacity-30"></div>
-                <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24 relative z-10 text-center">
-                    <h1 className="text-5xl md:text-6xl font-extrabold text-slate-900 mb-6 tracking-tight">
-                        Ankommen in der <span className="text-swiss-red">Schweiz</span>.
-                    </h1>
-                    <p className="text-xl text-slate-600 mb-10 max-w-2xl mx-auto leading-relaxed">
-                        Ihr persönlicher Guide zur Traumwohnung. Wir helfen Einwanderern, den Schweizer Immobilienmarkt zu navigieren – einfach, digital und erfolgreich.
-                    </p>
-                    <button 
-                        onClick={() => setActiveTab('Suche')}
-                        className="bg-swiss-red text-white px-8 py-4 rounded-xl font-bold text-lg shadow-lg shadow-red-600/20 hover:bg-red-700 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
-                    >
-                        Wohnungssuche starten
-                    </button>
+        const SectionHeading = ({kicker, title, lead, id}) => (
+            <header className="section-heading">
+                <p className="kicker">{kicker}</p>
+                <h2 id={id} tabIndex="-1">{title}</h2>
+                <p className="sub">{lead}</p>
+            </header>
+        );
 
-                    <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
-                        <div className="bg-white p-6 rounded-2xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] border border-slate-100">
-                            <div className="text-swiss-red font-bold mb-2 flex items-center gap-2">
-                                <MapPin className="w-5 h-5"/> Hohe Konkurrenz
-                            </div>
-                            <p className="text-sm text-slate-600">In Zentren wie Zürich bewerben sich oft über 50 Personen auf eine Wohnung.</p>
-                        </div>
-                        <div className="bg-white p-6 rounded-2xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] border border-slate-100">
-                            <div className="text-swiss-red font-bold mb-2 flex items-center gap-2">
-                                <FileText className="w-5 h-5"/> Das "Dossier"
-                            </div>
-                            <p className="text-sm text-slate-600">Eine vollständige Bewerbungsmappe ist der Schlüssel zum Erfolg. Wir zeigen wie.</p>
-                        </div>
-                        <div className="bg-white p-6 rounded-2xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] border border-slate-100">
-                            <div className="text-swiss-red font-bold mb-2 flex items-center gap-2">
-                                <Shield className="w-5 h-5"/> Betreibungsauskunft
-                            </div>
-                            <p className="text-sm text-slate-600">Ohne einen leeren Auszug aus dem Schuldenregister geht fast nichts.</p>
-                        </div>
-                    </div>
-                </div>
+        const Tips = () => (
+            <div className="tips-grid">
+                <article className="card tip-card">
+                    <span className="tip-icon"><MapPin /></span>
+                    <h3>Hohe Konkurrenz</h3>
+                    <p>In Zentren wie Zürich bewerben sich oft über 50 Personen auf eine Wohnung.</p>
+                </article>
+                <article className="card tip-card">
+                    <span className="tip-icon"><FileText /></span>
+                    <h3>Das "Dossier"</h3>
+                    <p>Eine vollständige Bewerbungsmappe ist der Schlüssel zum Erfolg. Wir zeigen wie.</p>
+                </article>
+                <article className="card tip-card">
+                    <span className="tip-icon"><Shield /></span>
+                    <h3>Betreibungsauskunft</h3>
+                    <p>Ohne einen leeren Auszug aus dem Schuldenregister geht fast nichts.</p>
+                </article>
             </div>
         );
 
         const PortalSection = () => (
-            <div className="max-w-5xl mx-auto py-16 px-4 sm:px-6 lg:px-8 animate-fade-in">
-                <div className="text-center mb-12">
-                    <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">
-                        Wo suchen? Die besten Portale.
-                    </h2>
-                    <p className="mt-4 text-lg text-slate-600">Wir haben die relevantesten Plattformen für Sie kuratiert.</p>
-                </div>
-
-                <div className="space-y-12">
+            <section aria-labelledby="portals-heading">
+                <SectionHeading kicker="01 · Wohnungssuche" title="Wo suchen? Die besten Portale." id="portals-heading" lead="Wir haben die relevantesten Plattformen für Sie kuratiert." />
+                <Tips />
+                <div className="portal-groups">
                     {portals.map((section, idx) => (
-                        <div key={idx}>
-                            <h3 className="text-xl font-bold text-slate-800 mb-2 flex items-center gap-2 before:block before:w-8 before:h-1 before:bg-swiss-red before:rounded-full">
-                                {section.category}
-                            </h3>
-                            <p className="text-slate-600 mb-6 ml-10">{section.description}</p>
-                           
-                            <div className="grid gap-6 md:grid-cols-2">
+                        <section key={idx} className="portal-group" aria-labelledby={`portal-category-${idx}`}>
+                            <h3 id={`portal-category-${idx}`}>{section.category}</h3>
+                            <p className="sub">{section.description}</p>
+                            <div className="portal-grid">
                                 {section.items.map((item, i) => (
-                                    <a key={i} href={item.url} target="_blank" rel="noreferrer" className="group relative bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-xl hover:border-swiss-red/30 transition-all duration-300 flex items-start overflow-hidden">
-                                         <div className="absolute inset-0 bg-gradient-to-r from-swiss-red/0 via-swiss-red/0 to-swiss-red/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                                        <div className="text-4xl mr-5 group-hover:scale-110 transition-transform duration-300 select-none relative z-10">{item.icon}</div>
-                                        <div className="relative z-10">
-                                            <div className="font-bold text-lg text-slate-900 flex items-center gap-2 group-hover:text-swiss-red transition-colors">
-                                                {item.name} <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-swiss-red" />
-                                            </div>
-                                            <p className="text-slate-600 mt-2 leading-relaxed">{item.desc}</p>
+                                    <a key={i} href={item.url} target="_blank" rel="noopener noreferrer" className="card portal-card" aria-label={`${item.name} (öffnet in neuem Tab)`}>
+                                        <div className="portal-symbol" aria-hidden="true">{item.icon}</div>
+                                        <div className="portal-info">
+                                            <h4>{item.name}</h4><p>{item.desc}</p>
                                         </div>
+                                        <ExternalLink className="portal-arrow" />
                                     </a>
                                 ))}
                             </div>
-                        </div>
+                        </section>
                     ))}
                 </div>
-                
-                <div className="mt-16 bg-amber-50 border border-amber-200 p-6 rounded-2xl shadow-sm flex items-start gap-4">
-                    <div className="bg-amber-100 p-3 rounded-full flex-shrink-0">
-                        <AlertTriangle className="h-6 w-6 text-amber-600" />
+                <aside className="card caution-card">
+                    <div className="caution-icon"><AlertTriangle /></div>
+                    <div><h3>Warnung vor Betrug</h3>
+                        <p>Überweisen Sie <strong>niemals</strong> Geld (Kaution/Miete), bevor Sie die Wohnung persönlich gesehen und einen gültigen Vertrag unterschrieben haben. Betrüger nutzen oft gestohlene Fotos und geben an, im Ausland zu sein.</p>
                     </div>
-                    <div>
-                        <h3 className="text-lg font-bold text-amber-900">Warnung vor Betrug</h3>
-                        <p className="mt-2 text-amber-800 leading-relaxed">
-                            Überweisen Sie <strong>niemals</strong> Geld (Kaution/Miete), bevor Sie die Wohnung persönlich gesehen und einen gültigen Vertrag unterschrieben haben. Betrüger nutzen oft gestohlene Fotos und geben an, im Ausland zu sein.
-                        </p>
-                    </div>
-                </div>
-            </div>
+                </aside>
+            </section>
         );
 
         const GuideSection = () => (
-            <div className="max-w-4xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
-                 <div className="text-center mb-16">
-                    <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">
-                        Der Weg zur Wohnung
-                    </h2>
-                    <p className="mt-4 text-lg text-slate-600">Fünf Schritte zum Erfolg auf dem Schweizer Mietmarkt.</p>
-                </div>
-
-                <div className="relative space-y-12 before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-swiss-red before:via-slate-300 before:to-slate-200">
+            <section aria-labelledby="guide-heading">
+                <SectionHeading kicker="02 · Schritt-für-Schritt" title="Der Weg zur Wohnung" id="guide-heading" lead="Fünf Schritte zum Erfolg auf dem Schweizer Mietmarkt." />
+                <ol className="steps">
                     {steps.map((step, idx) => (
-                        <div key={idx} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
-                             <div className="flex items-center justify-center w-10 h-10 rounded-full bg-swiss-red shadow-lg shadow-red-600/30 border-4 border-white text-white shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 relative">
-                                {step.icon}
-                            </div>
-                            
-                            <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-white p-6 rounded-2xl shadow-md border border-slate-100 group-hover:shadow-xl transition-all duration-300">
-                                <div className="flex items-center gap-3 mb-3">
-                                    <span className="text-sm font-extrabold text-swiss-red bg-red-50 px-3 py-1 rounded-full">Schritt {idx + 1}</span>
-                                    <h3 className="text-xl font-bold text-slate-900">{step.title}</h3>
-                                </div>
-                                <p className="text-slate-600 leading-relaxed">{step.desc}</p>
-                            </div>
-                        </div>
+                        <li key={idx} className="step">
+                            <div className="step-icon">{step.icon}</div>
+                            <article className="card step-card">
+                                <p className="kicker">Schritt {idx + 1}</p>
+                                <h3>{step.title}</h3>
+                                <p>{step.desc}</p>
+                            </article>
+                        </li>
                     ))}
-                </div>
-
-                <div className="mt-20 bg-gradient-to-br from-blue-50 to-indigo-50 p-8 rounded-3xl border border-blue-100 shadow-sm">
-                    <h3 className="font-bold text-xl text-blue-900 mb-6 flex items-center gap-3"><Info className="w-6 h-6 text-blue-600"/> Insider Wissen</h3>
-                    <ul className="space-y-4 text-blue-800">
-                        <li className="flex gap-3 items-start"><span className="text-2xl shadow-sm rounded-md bg-white p-1">🇨🇭</span> <span><strong>3.5 Zimmer bedeutet:</strong> 3 Zimmer (Schlafen/Wohnen) + Küche + Bad. Die "halben" Zimmer sind oft offene Essbereiche oder grosse Flure.</span></li>
-                        <li className="flex gap-3 items-start"><span className="text-2xl shadow-sm rounded-md bg-white p-1">🧺</span> <span><strong>Waschküchen-Plan:</strong> In vielen Häusern teilt man sich die Waschmaschine. Es gibt einen fixen Plan (z.B. "jeden zweiten Dienstag"). Halten Sie sich daran!</span></li>
-                        <li className="flex gap-3 items-start"><span className="text-2xl shadow-sm rounded-md bg-white p-1">🤫</span> <span><strong>Ruhezeiten sind heilig:</strong> Mittags (12-13 Uhr) und Sonntags (ganztägig) wird Lärm vermieden. Kein Bohren, kein Staubsaugen, keine laute Musik.</span></li>
+                </ol>
+                <aside className="card insider">
+                    <h3><Info /> Insider Wissen</h3>
+                    <ul>
+                        <li><span aria-hidden="true">🇨🇭</span><p><strong>3.5 Zimmer bedeutet:</strong> 3 Zimmer (Schlafen/Wohnen) + Küche + Bad. Die "halben" Zimmer sind oft offene Essbereiche oder grosse Flure.</p></li>
+                        <li><span aria-hidden="true">🧺</span><p><strong>Waschküchen-Plan:</strong> In vielen Häusern teilt man sich die Waschmaschine. Es gibt einen fixen Plan (z.B. "jeden zweiten Dienstag"). Halten Sie sich daran!</p></li>
+                        <li><span aria-hidden="true">🤫</span><p><strong>Ruhezeiten sind heilig:</strong> Mittags (12-13 Uhr) und Sonntags (ganztägig) wird Lärm vermieden. Kein Bohren, kein Staubsaugen, keine laute Musik.</p></li>
                     </ul>
-                </div>
-            </div>
+                </aside>
+            </section>
         );
 
         const ChecklistTool = () => {
@@ -283,33 +205,26 @@
             const progress = Math.round((items.filter(i => i.checked).length / items.length) * 100);
 
             return (
-                <div className="bg-white p-8 rounded-3xl shadow-[0_4px_25px_-5px_rgba(0,0,0,0.1)] border border-slate-100 h-full">
-                    <div className="mb-8">
-                        <h3 className="text-2xl font-bold text-slate-900 mb-4 flex justify-between items-center">
-                            <span>Dossier Checkliste</span>
-                            <span className={`text-sm font-bold px-3 py-1.5 rounded-full ${progress === 100 ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-600'}`}>{progress}%</span>
-                        </h3>
-                        
-                        <div className="w-full bg-slate-100 rounded-full h-3 mb-2 overflow-hidden">
-                            <div className={`h-full rounded-full transition-all duration-700 ease-out ${progress === 100 ? 'bg-green-500' : 'bg-swiss-red'}`} style={{ width: `${progress}%` }}></div>
-                        </div>
-                        <p className="text-sm text-slate-500">Nur vollständige Dossiers haben eine Chance.</p>
+                <article className="card tool-card">
+                    <div className="tool-top">
+                        <div className="tip-icon"><FileText /></div>
+                        <span className={`tag ${progress === 100 ? 'good' : ''}`} aria-live="polite">{progress}%</span>
                     </div>
-
-                    <div className="space-y-4">
+                    <h3>Dossier Checkliste</h3>
+                    <progress className="check-progress" value={progress} max="100" aria-label="Fortschritt Dossier Checkliste">{progress}%</progress>
+                    <p className="sub">Nur vollständige Dossiers haben eine Chance.</p>
+                    <div className="check-items">
                         {items.map(item => (
-                            <div key={item.id} onClick={() => toggle(item.id)} className={`cursor-pointer group flex items-start gap-4 p-4 rounded-2xl border-2 transition-all duration-200 ${item.checked ? 'bg-green-50/50 border-green-200' : 'bg-white border-slate-100 hover:border-swiss-red/30 hover:shadow-md'}`}>
-                                <div className={`mt-1 w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors ${item.checked ? 'bg-green-500 border-green-500 text-white' : 'border-slate-300 group-hover:border-swiss-red'}`}>
-                                    {item.checked && <Check className="w-4 h-4 stroke-[3]" />}
-                                </div>
-                                <div>
-                                    <div className={`font-semibold text-lg ${item.checked ? 'text-green-900 opacity-80 line-through decoration-2' : 'text-slate-800'}`}>{item.text}</div>
-                                    <div className={`text-sm mt-1 ${item.checked ? 'text-green-700 opacity-70' : 'text-slate-500 font-medium'}`}>{item.tip}</div>
-                                </div>
-                            </div>
+                            <label className={`check-row ${item.checked ? 'checked' : ''}`} key={item.id}>
+                                <input type="checkbox" checked={item.checked} onChange={() => toggle(item.id)} />
+                                <span className="check-mark" aria-hidden="true">{item.checked && <Check />}</span>
+                                <span className="check-content">
+                                    <strong>{item.text}</strong><small>{item.tip}</small>
+                                </span>
+                            </label>
                         ))}
                     </div>
-                </div>
+                </article>
             );
         };
 
@@ -328,118 +243,88 @@
                 return `Sehr geehrte Damen und Herren,\n\nMit grossem Interesse habe ich Ihr Inserat für die Wohnung gesehen. Da sie meinen Vorstellungen perfekt entspricht, würde ich mich sehr über einen Besichtigungstermin freuen.\n\nZu meiner Person:\nMein Name ist ${formData.name || "[Ihr Name]"}. Ich arbeite als ${formData.work || "[Ihr Beruf]"} und verfüge über ein geregeltes Einkommen${formData.income ? " von ca. CHF "+formData.income : ""}.\nWir wären insgesamt ${formData.people} Person(en) im Haushalt. Mein Aufenthaltsstatus ist: ${formData.permit}.\n\nSelbstverständlich kann ich Ihnen bei Interesse ein vollständiges Bewerbungsdossier (inkl. aktuellem Betreibungsauszug und Referenzen) vorlegen.\n\nIch bin unter ${formData.phone || "[Ihre Telefonnummer]"} oder per E-Mail erreichbar und freue mich auf Ihre baldige Rückmeldung.\n\nFreundliche Grüsse,\n${formData.name || "[Ihr Name]"}`;
             };
 
-            const handleCopy = () => {
-                navigator.clipboard.writeText(generateEmail());
-                setCopied(true);
-                setTimeout(() => setCopied(false), 2000);
+            const [copyError, setCopyError] = useState(false);
+            const handleCopy = async () => {
+                try {
+                    await navigator.clipboard.writeText(generateEmail());
+                    setCopyError(false);
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 2000);
+                } catch {
+                    setCopied(false);
+                    setCopyError(true);
+                }
+            };
+            const setField = (key, value) => {
+                setFormData({...formData, [key]: value});
+                setCopied(false);
+                setCopyError(false);
             };
 
-            const inputClasses = "w-full border-2 border-slate-200 p-3 rounded-xl focus:outline-none focus:border-swiss-red focus:ring-4 focus:ring-swiss-red/10 transition-all font-medium text-slate-800 placeholder-slate-400";
-
             return (
-                <div className="bg-white p-8 rounded-3xl shadow-[0_4px_25px_-5px_rgba(0,0,0,0.1)] border border-slate-100 h-full flex flex-col">
-                    <div className="mb-6">
-                        <h3 className="text-2xl font-bold text-slate-900 mb-2">Anschreiben Generator</h3>
-                        <p className="text-slate-600">Erstellen Sie in Sekunden einen professionellen, höflichen Text für Kontaktformulare.</p>
+                <article className="card tool-card generator">
+                    <div className="tool-top"><div className="tip-icon"><Mail /></div></div>
+                    <h3>Anschreiben Generator</h3>
+                    <p className="sub">Erstellen Sie in Sekunden einen professionellen, höflichen Text für Kontaktformulare.</p>
+                    <div className="form-grid">
+                        <div className="field"><label htmlFor="wohn-name">Vollständiger Name</label><input id="wohn-name" type="text" autoComplete="name" placeholder="Ihr vollständiger Name" value={formData.name} onChange={e => setField('name', e.target.value)} /></div>
+                        <div className="field"><label htmlFor="wohn-phone">Telefonnummer</label><input id="wohn-phone" type="tel" autoComplete="tel" placeholder="Telefonnummer für Rückfragen" value={formData.phone} onChange={e => setField('phone', e.target.value)} /></div>
+                        <div className="field"><label htmlFor="wohn-work">Beruf</label><input id="wohn-work" type="text" placeholder="Ihr Beruf (z.B. Architekt)" value={formData.work} onChange={e => setField('work', e.target.value)} /></div>
+                        <div className="field"><label htmlFor="wohn-people">Personen im Haushalt</label><select id="wohn-people" value={formData.people} onChange={e => setField('people', e.target.value)}>
+                            <option value="1">1 Person</option><option value="2">2 Personen</option><option value="3">3 Personen</option><option value="4+">Familie (4+)</option>
+                        </select></div>
                     </div>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
-                        <input className={inputClasses} placeholder="Ihr vollständiger Name" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
-                        <input className={inputClasses} placeholder="Telefonnummer für Rückfragen" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} />
-                        <input className={inputClasses} placeholder="Ihr Beruf (z.B. Architekt)" value={formData.work} onChange={e => setFormData({...formData, work: e.target.value})} />
-                        <div className="relative">
-                            <select className={`${inputClasses} appearance-none bg-white cursor-pointer pr-10`} value={formData.people} onChange={e => setFormData({...formData, people: e.target.value})}>
-                                <option value="1">1 Person</option>
-                                <option value="2">2 Personen</option>
-                                <option value="3">3 Personen</option>
-                                <option value="4+">Familie (4+)</option>
-                            </select>
-                            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500"><svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg></div>
-                        </div>
-                    </div>
-
-                    <div className="bg-slate-50 p-6 rounded-2xl border-2 border-slate-100 font-mono text-sm whitespace-pre-wrap text-slate-700 overflow-auto flex-grow shadow-inner">
-                        {generateEmail()}
-                    </div>
-                    
-                    <button onClick={handleCopy} className={`mt-6 w-full py-4 rounded-xl font-bold text-lg transition-all flex justify-center items-center gap-3 shadow-lg ${copied ? 'bg-green-600 text-white shadow-green-600/20' : 'bg-slate-900 text-white hover:bg-swiss-red shadow-slate-900/20 hover:shadow-red-600/30 hover:-translate-y-1'}`}>
-                        {copied ? <CheckCircle className="w-6 h-6"/> : <Copy className="w-6 h-6"/>} 
-                        {copied ? "Erfolgreich kopiert!" : "Text kopieren"}
+                    <label className="label" htmlFor="email-preview">Ihr Anschreiben</label>
+                    <textarea id="email-preview" className="email-preview" rows="13" readOnly value={generateEmail()} />
+                    <button type="button" className={`btn action-btn copy-btn ${copied ? 'copied' : ''}`} onClick={handleCopy}>
+                        {copied ? <CheckCircle /> : <Copy />}{copied ? "Erfolgreich kopiert!" : "Text kopieren"}
                     </button>
-                </div>
+                    {copyError && <p className="copy-error" role="alert">Kopieren nicht möglich. Markieren und kopieren Sie den Text bitte direkt aus dem Feld.</p>}
+                </article>
             );
         };
 
         const ToolsSection = () => (
-            <div className="max-w-6xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
-                 <div className="text-center mb-16">
-                    <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">
-                        Ihre Erfolgs-Tools
-                    </h2>
-                    <p className="mt-4 text-lg text-slate-600">Diese Helfer erhöhen Ihre Chancen auf eine Zusage drastisch.</p>
-                </div>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-stretch">
-                    <ChecklistTool />
-                    <EmailGenerator />
-                </div>
-            </div>
+            <section aria-labelledby="tools-heading">
+                <SectionHeading kicker="03 · Praktische Helfer" title="Ihre Erfolgs-Tools" id="tools-heading" lead="Diese Helfer erhöhen Ihre Chancen auf eine Zusage drastisch." />
+                <div className="tools-grid"><ChecklistTool /><EmailGenerator /></div>
+            </section>
         );
 
         const Footer = ({ setActiveTab }) => (
-            <footer className="bg-slate-900 text-slate-400 py-12 relative overflow-hidden">
-                 <div className="pattern-grid absolute inset-0 opacity-5 mix-blend-overlay"></div>
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8 border-b border-slate-800 pb-8">
-                        <div>
-                            <div className="mb-4 cursor-pointer" onClick={() => setActiveTab('Suche')}>
-                                <span className="font-extrabold text-xl tracking-tight text-white">
-                                    LebenPlus Wohnungsfinder
-                                </span>
-                            </div>
-                             <p className="text-sm leading-relaxed">
-                                LebenPlus hilft Neuankömmlingen, in der Schweiz Fuss zu fassen. Wir vereinfachen den komplexen Mietmarkt.
-                            </p>
-                        </div>
-                        <div>
-                            <h4 className="text-white font-bold mb-4">Navigation</h4>
-                             <ul className="space-y-2 text-sm">
-                                <li><button onClick={() => setActiveTab('Suche')} className="hover:text-white transition">Portale finden</button></li>
-                                <li><button onClick={() => setActiveTab('Guide')} className="hover:text-white transition">Schritt-für-Schritt Guide</button></li>
-                                <li><button onClick={() => setActiveTab('Tools')} className="hover:text-white transition">Checkliste & Generator</button></li>
-                            </ul>
-                        </div>
-                         <div>
-                            <h4 className="text-white font-bold mb-4">Disclaimer</h4>
-                             <p className="text-sm leading-relaxed">
-                                Dies ist ein privater Informations-Guide basierend auf Erfahrungswerten. Es findet keine Rechts- oder Finanzberatung statt. Angaben ohne Gewähr.
-                            </p>
-                        </div>
+            <footer className="wohn-footer">
+                <div className="footer-grid">
+                    <div className="footer-brand">
+                        <button type="button" className="footer-home" onClick={() => setActiveTab('Suche')}><img src="/brand/mark.svg" width="34" height="34" alt="" /><strong>LebenPlus Wohnungsfinder</strong></button>
+                        <p>LebenPlus hilft Neuankömmlingen, in der Schweiz Fuss zu fassen. Wir vereinfachen den komplexen Mietmarkt.</p>
                     </div>
-                    <div className="text-center text-sm">
-                        <p>&copy; {new Date().getFullYear()} LebenPlus Schweiz.</p>
-                    </div>
+                    <div><h4>Navigation</h4><ul>
+                        <li><button type="button" onClick={() => setActiveTab('Suche')}>Portale finden</button></li>
+                        <li><button type="button" onClick={() => setActiveTab('Guide')}>Schritt-für-Schritt Guide</button></li>
+                        <li><button type="button" onClick={() => setActiveTab('Tools')}>Checkliste &amp; Generator</button></li>
+                    </ul></div>
+                    <div><h4>Disclaimer</h4><p>Dies ist ein privater Informations-Guide basierend auf Erfahrungswerten. Es findet keine Rechts- oder Finanzberatung statt. Angaben ohne Gewähr.</p></div>
                 </div>
+                <p className="copyright">&copy; {new Date().getFullYear()} LebenPlus Schweiz.</p>
             </footer>
         );
 
         const App = () => {
             const [activeTab, setActiveTab] = useState('Suche');
+            const navigate = (tab) => {
+                setActiveTab(tab);
+                requestAnimationFrame(() => document.getElementById('wohn-nav')?.scrollIntoView({block: 'start'}));
+            };
 
             return (
-                <div className="min-h-screen flex flex-col bg-slate-50">
-                    <Navigation activeTab={activeTab} setActiveTab={setActiveTab} />
-                    <main className="flex-grow">
-                        {activeTab === 'Suche' && (
-                            <>
-                                <Hero setActiveTab={setActiveTab} />
-                                <PortalSection />
-                            </>
-                        )}
-                        {activeTab === 'Guide' && <GuideSection />}
-                        {activeTab === 'Tools' && <ToolsSection />}
-                    </main>
-                    <Footer setActiveTab={setActiveTab} />
-                </div>
+                <main className="wrap wohn-wrap">
+                    <Hero onSearch={() => navigate('Suche')} />
+                    <Navigation activeTab={activeTab} setActiveTab={navigate} />
+                    <div id="tab-Suche" hidden={activeTab !== 'Suche'}><PortalSection /></div>
+                    <div id="tab-Guide" hidden={activeTab !== 'Guide'}><GuideSection /></div>
+                    <div id="tab-Tools" hidden={activeTab !== 'Tools'}><ToolsSection /></div>
+                    <Footer setActiveTab={navigate} />
+                </main>
             );
         };
 

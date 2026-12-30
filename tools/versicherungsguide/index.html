@@ -1,433 +1,134 @@
-<!DOCTYPE html>
-<html lang="de">
+<!doctype html>
+<html lang="de-CH" data-lp-native>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>leben+ versicherungsguide</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- React & ReactDOM CDNs -->
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <!-- Babel for JSX transpilation in browser -->
-    <script src="https://unpkg.com/@babel/standalone@8.1.9/babel.min.js"></script>
-    <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@1.96.0/dist/umd/lucide.min.js"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 20px;
-            width: 20px;
-            border-radius: 50%;
-            background: #dc2626;
-            cursor: pointer;
-            box-shadow: 0 0 4px rgba(0,0,0,0.2);
-        }
-        .logo-gradient {
-            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
-        }
-    </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Versicherungsguide · Lebenplus</title>
+    <link rel="stylesheet" href="/lp/lp-tool.css">
+    <link rel="stylesheet" href="versicherung.css">
+    <script defer src="versicherung.js"></script>
 </head>
-<body class="bg-[#f8fafc]">
-    <div id="root"></div>
+<body>
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <symbol id="vg-zap" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></symbol>
+        <symbol id="vg-heart-pulse" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/><path d="M3 12h4l2-4 3 8 2-4h7"/></symbol>
+        <symbol id="vg-calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M8 10h2m4 0h2m-8 4h2m4 0h2m-8 4h2m4 0h2"/></symbol>
+        <symbol id="vg-user-check" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2m1-10 2 2 4-4"/></symbol>
+        <symbol id="vg-scale" viewBox="0 0 24 24"><path d="M12 3v18M3 21h18M4 7h16M6 7l-4 8h8zm12 0-4 8h8z"/></symbol>
+        <symbol id="vg-shield-alert" viewBox="0 0 24 24"><path d="M12 22S3 18 3 10V5l9-3 9 3v5c0 8-9 12-9 12zM12 8v4m0 4h.01"/></symbol>
+        <symbol id="vg-shield-check" viewBox="0 0 24 24"><path d="M12 22S3 18 3 10V5l9-3 9 3v5c0 8-9 12-9 12zM8 12l3 3 5-6"/></symbol>
+        <symbol id="vg-check-circle-2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 6-6"/></symbol>
+        <symbol id="vg-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v4c0 1.7 2.7 3 6 3m-6-3v4c0 1.7 2.7 3 6 3"/><ellipse cx="16" cy="14" rx="5" ry="3"/><path d="M11 14v4c0 1.7 2.2 3 5 3s5-1.3 5-3v-4"/></symbol>
+        <symbol id="vg-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="m8 12-3 9 7-3 7 3-3-9m-4-6v4"/></symbol>
+        <symbol id="vg-umbrella" viewBox="0 0 24 24"><path d="M3 13a9 9 0 0 1 18 0H3zm9 0v6a2 2 0 0 0 4 0"/></symbol>
+        <symbol id="vg-landmark" viewBox="0 0 24 24"><path d="m3 10 9-6 9 6H3zm2 3v6m5-6v6m4-6v6m5-6v6M3 21h18"/></symbol>
+        <symbol id="vg-gavel" viewBox="0 0 24 24"><path d="m8 4 8 8m-11-5 6-6 8 8-6 6zM14 14l7 7M3 21h10"/></symbol>
+        <symbol id="vg-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+        <symbol id="vg-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    </svg>
+    <main class="wrap insurance-wrap">
+        <header class="hero insurance-hero">
+            <div class="hero-copy">
+                <p class="kicker">LebenPlus · Sicherheit &amp; Vorsorge</p>
+                <h1>Dein <span>Versicherungsguide</span> für die Schweiz.</h1>
+                <p class="lead">Dein interaktiver Begleiter für maximale Sicherheit und minimale Kosten.</p>
+                <div class="pills"><span class="pill">🇨🇭 Schweiz</span><span class="pill subtle"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-shield-alert"/></svg> Überversicherung vermeiden</span></div>
+            </div>
+            <div class="hero-photo" aria-hidden="true"><span>Sicher in der Schweiz ankommen</span></div>
+        </header>
+        <nav id="insurance-nav" class="insurance-nav" aria-label="Versicherungsguide">
+            <button type="button" class="nav-tab" data-panel="dashboard" aria-controls="dashboard" aria-pressed="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-zap"/></svg><span><small>01</small>Versicherungs-Check</span></button>
+            <button type="button" class="nav-tab" data-panel="insurances" aria-controls="insurances" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-heart-pulse"/></svg><span><small>02</small>Versicherungstypen</span></button>
+            <button type="button" class="nav-tab" data-panel="franchise" aria-controls="franchise" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-calculator"/></svg><span><small>03</small>Franchise-Optimierer</span></button>
+            <button type="button" class="nav-tab" data-panel="expert" aria-controls="expert" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-user-check"/></svg><span><small>04</small>Der richtige Experte</span></button>
+            <button type="button" class="nav-tab" data-panel="comparison" aria-controls="comparison" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-scale"/></svg><span><small>05</small>Vergleich DE vs CH</span></button>
+        </nav>
 
-    <script type="text/babel">
-        const { useState, useEffect } = React;
-
-        // Custom Icon Component to bridge Lucide in browser
-        const Icon = ({ name, size = 18, className = "" }) => {
-            useEffect(() => {
-                if (window.lucide) {
-                    window.lucide.createIcons();
-                }
-            }, [name]);
-            return <i data-lucide={name} style={{ width: size, height: size }} className={className}></i>;
-        };
-
-        const App = () => {
-            const [activeTab, setActiveTab] = useState('dashboard');
-            const [franchiseChoice, setFranchiseChoice] = useState({ cost: 1000 });
-
-            // --- Data Sections ---
-            const insuranceCategories = {
-                mandatory: [
-                    {
-                        id: 'kvg',
-                        title: 'Krankenversicherung (KVG)',
-                        icon: 'heart-pulse',
-                        iconColor: 'text-red-500',
-                        desc: 'Die gesetzliche Grundversicherung für alle Einwohner.',
-                        details: 'Beinhaltet Arztbesuche, Spital und Medikamente. Modelle wie HMO oder Telmed sparen Prämien.',
-                        advice: 'Nicht bei der Qualität sparen, sondern beim Modell und der Franchise.',
-                        urgency: 'Gesetzlich vorgeschrieben.'
-                    },
-                    {
-                        id: 'uvg',
-                        title: 'Unfallversicherung (UVG)',
-                        icon: 'umbrella',
-                        iconColor: 'text-blue-500',
-                        desc: 'Schutz bei Berufs- und Nichtberufsunfällen.',
-                        details: 'Ab 8h/Woche über den Arbeitgeber versichert. Spart den Unfall-Zusatz bei der Krankenkasse.',
-                        advice: 'Prüfen, ob Deckung via AG besteht, um Doppelversicherung zu vermeiden.',
-                        urgency: 'Automatisch oder via KK.'
-                    },
-                    {
-                        id: 'ahv',
-                        title: '1. Säule (AHV/IV)',
-                        icon: 'landmark',
-                        iconColor: 'text-amber-600',
-                        desc: 'Staatliche Altersvorsorge.',
-                        details: 'Direktabzug vom Lohn. Bildet die Basis der Existenzsicherung.',
-                        advice: 'Beitragslücken unbedingt vermeiden (z.B. bei Auslandaufenthalten).',
-                        urgency: 'Direktabzug.'
-                    }
-                ],
-                recommended: [
-                    {
-                        id: 'ph',
-                        title: 'Privathaftpflicht',
-                        icon: 'shield-check',
-                        iconColor: 'text-green-500',
-                        desc: 'Schutz vor hohen Kosten bei Schäden an Dritten.',
-                        details: 'Oft Voraussetzung für Mietverträge in der Schweiz.',
-                        advice: 'Kombination mit Hausratversicherung prüfen für Bündelrabatte.',
-                        urgency: 'Sehr wichtig.'
-                    },
-                    {
-                        id: '3a',
-                        title: 'Säule 3a (Gebundene Vorsorge)',
-                        icon: 'coins',
-                        iconColor: 'text-yellow-600',
-                        desc: 'Private Vorsorge mit massiven Steuervorteilen.',
-                        details: 'Einzahlungen können vollumfänglich vom steuerbaren Einkommen abgezogen werden.',
-                        advice: 'Ein Muss für Einwanderer, um die Rentenlücke zu schliessen.',
-                        urgency: 'Steuerspar-Potenzial.'
-                    },
-                    {
-                        id: 'rs',
-                        title: 'Rechtsschutz',
-                        icon: 'gavel',
-                        iconColor: 'text-indigo-500',
-                        desc: 'Schutz bei Rechtsstreitigkeiten (Arbeit, Miete, Verkehr).',
-                        details: 'Anwaltskosten in der Schweiz sind extrem hoch; eine Versicherung schützt vor dem Kostenrisiko.',
-                        advice: 'Gute Experten finden Pakete, die Privat- und Verkehrsrechtsschutz bündeln.',
-                        urgency: 'Empfohlen.'
-                    }
-                ]
-            };
-
-            const expertTips = [
-                { title: 'Unabhängigkeit zählt', desc: 'Ein guter Berater ist nicht an eine Gesellschaft gebunden und vergleicht den gesamten Markt.' },
-                { title: 'Bedarfsanalyse statt Verkauf', desc: 'Zuerst wird dein Leben analysiert, dann das Produkt gewählt – nicht umgekehrt.' },
-                { title: 'Transparenz bei Provisionen', desc: 'Frage offen nach der Vergütung. Seriöse Experten legen offen, wie sie verdienen.' },
-                { title: 'Vermeidung von Überversicherung', desc: 'Weniger ist oft mehr. Ein Experte streicht unnötige Zusätze (z.B. Spital Einzelzimmer, wenn nicht benötigt).' }
-            ];
-
-            const getFranchiseAdvice = (expectedCosts) => {
-                if (expectedCosts < 1200) return { val: 2500, text: 'Wähle 2500! Mathematisch die beste Wahl bei geringen Kosten.', color: 'text-green-600' };
-                if (expectedCosts > 2000) return { val: 300, text: 'Wähle 300! Deine Kosten sind hoch genug, um die niedrige Franchise zu rechtfertigen.', color: 'text-red-600' };
-                return { val: 'Rechenfall', text: 'In diesem Bereich lohnt sich oft die 2500er eher, sofern man Reserven für den Notfall hat.', color: 'text-amber-600' };
-            };
-
-            return (
-                <div className="flex flex-col lg:flex-row min-h-screen">
-                    {/* Sidebar */}
-                    <aside className="w-full lg:w-80 bg-white border-r border-slate-200 p-8 flex flex-col">
-                        {/* Improved Logo Section */}
-                        <div className="flex items-center gap-4 mb-12 group cursor-default">
-                            <div className="logo-gradient p-2.5 rounded-2xl shadow-lg shadow-red-200 group-hover:scale-105 transition-transform duration-300">
-                                <Icon name="shield-check" size={28} className="text-white" />
-                            </div>
-                            <div className="flex flex-col">
-                                <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 leading-none">
-                                    leben<span className="text-red-600">.</span><span className="text-red-600 font-light">plus</span>
-                                </h1>
-                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-1.5">Versicherungsguide</span>
-                            </div>
-                        </div>
-
-                        <nav className="space-y-1.5 flex-1">
-                            {[
-                                { id: 'dashboard', label: 'Versicherungs-Check', icon: 'zap' },
-                                { id: 'insurances', label: 'Versicherungstypen', icon: 'heart-pulse' },
-                                { id: 'franchise', label: 'Franchise-Optimierer', icon: 'calculator' },
-                                { id: 'expert', label: 'Der richtige Experte', icon: 'user-check' },
-                                { id: 'comparison', label: 'Vergleich DE vs CH', icon: 'scale' },
-                            ].map(item => (
-                                <button
-                                    key={item.id}
-                                    onClick={() => setActiveTab(item.id)}
-                                    className={`w-full flex items-center gap-3.5 px-5 py-3.5 rounded-2xl text-sm font-semibold transition-all duration-200 ${
-                                        activeTab === item.id 
-                                        ? 'bg-red-50 text-red-600 shadow-sm shadow-red-100' 
-                                        : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
-                                    }`}
-                                >
-                                    <Icon name={item.icon} size={20} className={activeTab === item.id ? 'text-red-600' : 'text-slate-400'} />
-                                    {item.label}
-                                </button>
-                            ))}
-                        </nav>
-                        
-                        <div className="mt-8 pt-8 border-t border-slate-100">
-                            <div className="bg-slate-50 p-5 rounded-2xl">
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Support</p>
-                                <p className="text-xs text-slate-600 leading-relaxed">
-                                    Fragen zu deiner Situation? Kontaktiere einen Experten für eine kostenlose Erstanalyse.
-                                </p>
-                            </div>
-                        </div>
-                    </aside>
-
-                    {/* Main */}
-                    <main className="flex-1 p-4 md:p-12 max-w-7xl mx-auto w-full">
-                        
-                        {activeTab === 'dashboard' && (
-                            <div className="space-y-10 animate-in fade-in duration-500">
-                                <header className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                                    <div>
-                                        <h2 className="text-4xl font-extrabold text-slate-900 tracking-tight">Grüezi in der Schweiz!</h2>
-                                        <p className="text-slate-500 mt-2 text-lg">Dein interaktiver Begleiter für maximale Sicherheit und minimale Kosten.</p>
-                                    </div>
-                                    <div className="bg-amber-50 text-amber-700 px-5 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2.5 border border-amber-100 shadow-sm">
-                                        <Icon name="shield-alert" size={18} className="text-amber-500" /> Überversicherung vermeiden
-                                    </div>
-                                </header>
-
-                                <div className="bg-white p-10 rounded-[3rem] shadow-sm border border-slate-100 flex flex-col md:flex-row items-center gap-12 relative overflow-hidden group">
-                                    <div className="absolute top-0 right-0 w-64 h-64 bg-red-50 rounded-full -mr-32 -mt-32 opacity-50 group-hover:scale-110 transition-transform duration-700"></div>
-                                    <div className="flex-1 relative z-10">
-                                        <h3 className="text-3xl font-bold mb-5 text-slate-900 leading-tight">Warum ein Experte den Unterschied macht</h3>
-                                        <p className="text-slate-600 text-base leading-relaxed mb-8">
-                                            Das Schweizer System ist grundlegend anders als das deutsche. Ein vertrauenswürdiger Experte hilft dir, 
-                                            die <strong>Lücke zwischen Grund- und Zusatzversicherungen</strong> exakt so zu schliessen, 
-                                            dass du weder unter- noch überversichert bist.
-                                        </p>
-                                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
-                                            {[
-                                                'Marktneutraler Vergleich',
-                                                'Optimierung der Säule 3a',
-                                                'Prüfung der Unfalldeckung',
-                                                'Unterstützung bei Umzug'
-                                            ].map((text, i) => (
-                                                <li key={i} className="flex items-center gap-3 text-sm font-semibold text-slate-700">
-                                                    <div className="bg-green-100 p-1 rounded-full">
-                                                        <Icon name="check-circle-2" size={16} className="text-green-600" />
-                                                    </div>
-                                                    {text}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                        <button onClick={() => setActiveTab('expert')} className="bg-slate-900 text-white px-8 py-4 rounded-2xl text-sm font-bold hover:bg-red-600 shadow-lg shadow-slate-200 hover:shadow-red-200 transition-all duration-300">
-                                            Experten-Checkliste ansehen
-                                        </button>
-                                    </div>
-                                    <div className="w-full md:w-72 h-72 bg-slate-50 rounded-[2.5rem] flex items-center justify-center border border-dashed border-slate-200 relative z-10">
-                                        <Icon name="user-check" size={100} className="text-slate-200" />
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                    <div className="bg-red-600 text-white p-10 rounded-[3rem] shadow-xl shadow-red-100 group">
-                                        <div className="bg-white/10 w-14 h-14 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                                            <Icon name="coins" size={32} className="text-white" />
-                                        </div>
-                                        <h4 className="text-2xl font-bold mb-3">Säule 3a Steuervorteil</h4>
-                                        <p className="text-sm text-red-100 leading-relaxed opacity-90">
-                                            Wer in die 3. Säule einzahlt, senkt sein steuerbares Einkommen massiv. Je nach Einkommen sparst du so 1'500 – 2'500 CHF Steuern – Jahr für Jahr.
-                                        </p>
-                                    </div>
-                                    <div className="bg-white p-10 rounded-[3rem] border border-slate-100 shadow-sm group">
-                                        <div className="bg-slate-50 w-14 h-14 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                                            <Icon name="award" size={32} className="text-red-600" />
-                                        </div>
-                                        <h4 className="text-2xl font-bold mb-3 text-slate-900">Die 90-Tage Frist</h4>
-                                        <p className="text-sm text-slate-500 leading-relaxed">
-                                            Du musst dich innerhalb von 3 Monaten nach Zuzug versichern. Die Prämie wird rückwirkend zum 1. Tag fällig. Ein Experte findet das Modell, das am besten zu dir passt.
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {activeTab === 'insurances' && (
-                            <div className="space-y-12 animate-in slide-in-from-bottom-6 duration-500">
-                                <section>
-                                    <div className="flex items-center justify-between mb-8">
-                                        <h3 className="text-2xl font-bold text-slate-900">Pflicht-Versicherungen</h3>
-                                        <span className="text-[10px] font-bold text-slate-400 border border-slate-200 px-4 py-1.5 rounded-full uppercase tracking-widest bg-white">Status 2024</span>
-                                    </div>
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                                        {insuranceCategories.mandatory.map(ins => (
-                                            <div key={ins.id} className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-md transition-all duration-300">
-                                                <div className="mb-6 p-4 bg-slate-50 inline-block rounded-2xl">
-                                                    <Icon name={ins.icon} size={28} className={ins.iconColor} />
-                                                </div>
-                                                <h4 className="font-bold text-lg mb-3 text-slate-900">{ins.title}</h4>
-                                                <p className="text-sm text-slate-500 mb-6 leading-relaxed">{ins.desc}</p>
-                                                <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Experten-Rat</p>
-                                                    <p className="text-xs text-slate-700 italic font-medium leading-relaxed">"{ins.advice}"</p>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </section>
-
-                                <section>
-                                    <h3 className="text-2xl font-bold mb-8 text-slate-900">Freiwillige Vorsorge</h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                                        {insuranceCategories.recommended.map(ins => (
-                                            <div key={ins.id} className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-md transition-all duration-300">
-                                                <div className="mb-6 p-4 bg-slate-50 inline-block rounded-2xl">
-                                                    <Icon name={ins.icon} size={28} className={ins.iconColor} />
-                                                </div>
-                                                <h4 className="font-bold text-lg mb-3 text-slate-900">{ins.title}</h4>
-                                                <p className="text-sm text-slate-500 mb-6 leading-relaxed">{ins.desc}</p>
-                                                <div className="bg-red-50 p-4 rounded-2xl border border-red-100">
-                                                    <p className="text-[10px] font-bold text-red-600 uppercase tracking-wider mb-2">Dein Vorteil</p>
-                                                    <p className="text-xs text-red-800 font-semibold leading-relaxed">{ins.details}</p>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </section>
-                            </div>
-                        )}
-
-                        {activeTab === 'franchise' && (
-                            <div className="max-w-3xl mx-auto bg-white p-12 rounded-[3rem] shadow-sm border border-slate-100 animate-in zoom-in-95 duration-400">
-                                <div className="text-center mb-12">
-                                    <div className="bg-red-50 w-20 h-20 rounded-[2rem] flex items-center justify-center mx-auto mb-6">
-                                        <Icon name="calculator" size={40} className="text-red-600" />
-                                    </div>
-                                    <h2 className="text-3xl font-bold text-slate-900">Franchise-Optimierer</h2>
-                                    <p className="text-slate-500 text-base mt-3">Finde den mathematischen "Sweet-Spot" für deine Krankenkasse.</p>
-                                </div>
-                                <div className="space-y-12">
-                                    <div>
-                                        <div className="flex justify-between items-end mb-6">
-                                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Geschätzte Arztkosten / Jahr</label>
-                                            <span className="text-3xl font-black text-slate-900 tabular-nums">{franchiseChoice.cost} <span className="text-sm text-slate-400">CHF</span></span>
-                                        </div>
-                                        <input 
-                                            type="range" min="0" max="5000" step="100"
-                                            value={franchiseChoice.cost}
-                                            onChange={(e) => setFranchiseChoice({cost: Number(e.target.value)})}
-                                            className="w-full h-3 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-red-600"
-                                        />
-                                        <div className="flex justify-between text-[10px] font-bold text-slate-400 mt-4 uppercase">
-                                            <span>Gesund & Fit</span>
-                                            <span>Regelmässige Behandlungen</span>
-                                        </div>
-                                    </div>
-                                    <div className={`p-8 rounded-[2rem] border-2 transition-all duration-500 ${getFranchiseAdvice(franchiseChoice.cost).val === 2500 ? 'bg-green-50 border-green-100' : 'bg-red-50 border-red-100'}`}>
-                                        <div className="flex items-start gap-5">
-                                            <div className="bg-white p-3 rounded-2xl shadow-sm">
-                                                <Icon name="award" size={24} className={getFranchiseAdvice(franchiseChoice.cost).color} />
-                                            </div>
-                                            <div>
-                                                <h4 className="font-bold text-xl text-slate-900 tracking-tight">Empfehlung: {getFranchiseAdvice(franchiseChoice.cost).val}er Franchise</h4>
-                                                <p className={`text-sm mt-1.5 font-medium leading-relaxed ${getFranchiseAdvice(franchiseChoice.cost).color}`}>
-                                                    {getFranchiseAdvice(franchiseChoice.cost).text}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="bg-slate-50 p-6 rounded-[2rem] flex gap-4">
-                                        <Icon name="info" size={20} className="text-slate-400 shrink-0 mt-0.5" />
-                                        <p className="text-xs text-slate-500 leading-relaxed font-medium">
-                                            <strong>Pro-Tipp:</strong> In der Schweiz lohnen sich mathematisch gesehen fast immer nur zwei Optionen: Entweder 300 CHF (wenn du hohe Kosten hast) oder 2500 CHF (wenn du gesund bist). Die Stufen dazwischen sind meist teurer.
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {activeTab === 'expert' && (
-                            <div className="space-y-10 animate-in fade-in duration-500">
-                                <div className="text-center max-w-2xl mx-auto mb-12">
-                                    <h2 className="text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Den richtigen Berater finden</h2>
-                                    <p className="text-slate-500 text-lg">Wahre Expertise erkennt man nicht am Anzug, sondern an der Beratung.</p>
-                                </div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                    {expertTips.map((tip, i) => (
-                                        <div key={i} className="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-sm flex items-start gap-6 hover:shadow-md transition-all duration-300 group">
-                                            <div className="bg-red-50 p-4 rounded-2xl text-red-600 shrink-0 group-hover:scale-110 transition-transform">
-                                                <Icon name="check-circle-2" size={28} />
-                                            </div>
-                                            <div>
-                                                <h4 className="font-bold text-xl text-slate-900 mb-3 tracking-tight">{tip.title}</h4>
-                                                <p className="text-sm text-slate-500 leading-relaxed font-medium">{tip.desc}</p>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                                <div className="bg-slate-900 p-12 rounded-[3.5rem] text-center text-white relative overflow-hidden">
-                                    <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-slate-800 to-slate-950 opacity-50"></div>
-                                    <div className="relative z-10">
-                                        <Icon name="shield-alert" size={48} className="text-red-500 mx-auto mb-6" />
-                                        <h3 className="text-2xl font-bold mb-4 tracking-tight">Individuelle Lösung statt Pauschalempfehlung</h3>
-                                        <p className="text-slate-400 text-base max-w-2xl mx-auto mb-8 leading-relaxed font-medium">
-                                            Ein seriöser Berater wägt neutral ab, ob für deine Säule 3a eine Bank- oder eine Versicherungslösung sinnvoller ist. Versicherungslösungen bieten oft wertvollen Schutz (z.B. bei Erwerbsunfähigkeit oder für die Familie) und fördern das disziplinierte Sparen, während Banklösungen flexibler sind. Lass dir genau die Lösung empfehlen, die zu deinem Leben passt.
-                                        </p>
-                                        <div className="flex flex-wrap justify-center gap-6">
-                                            <span className="flex items-center gap-2 text-xs font-bold text-red-400 uppercase tracking-widest bg-red-400/10 px-4 py-2 rounded-full border border-red-400/20">Kein Abschlussdruck</span>
-                                            <span className="flex items-center gap-2 text-xs font-bold text-green-400 uppercase tracking-widest bg-green-400/10 px-4 py-2 rounded-full border border-green-400/20">Volle Kostentransparenz</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {activeTab === 'comparison' && (
-                            <div className="bg-white rounded-[3.5rem] border border-slate-100 shadow-sm overflow-hidden animate-in zoom-in-95 duration-400">
-                                <div className="p-10 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
-                                    <div>
-                                        <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-3 tracking-tight">
-                                            <Icon name="scale" size={28} className="text-red-600" /> System-Check: CH vs. DE
-                                        </h2>
-                                        <p className="text-sm text-slate-500 mt-1 font-medium italic">Wichtig für Einwanderer zu wissen.</p>
-                                    </div>
-                                    <Icon name="arrow-right-left" size={32} className="text-slate-200" />
-                                </div>
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-left border-collapse">
-                                        <thead>
-                                            <tr className="text-[10px] uppercase font-black text-slate-400 tracking-[0.2em] border-b border-slate-100">
-                                                <th className="px-10 py-6">Kategorie</th>
-                                                <th className="px-10 py-6 text-red-600 bg-red-50/30">Schweiz (CH)</th>
-                                                <th className="px-10 py-6 text-blue-600">Deutschland (DE)</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-slate-100 text-sm">
-                                            {[
-                                                { cat: 'Krankenkasse', ch: 'Kopfprämie (unabhängig vom Lohn)', de: 'Prozentsatz vom Bruttolohn' },
-                                                { cat: 'Unfallschutz', ch: 'Über AG (BU/NBU) voll gedeckt', de: 'Hauptsächlich Arbeitsplatzschutz' },
-                                                { cat: 'Altersvorsorge', ch: '3-Säulen-System (Stark kapitalisierend)', de: 'Umlageverfahren (Generationenvertrag)' },
-                                                { cat: 'Zahnarztkosten', ch: 'Privat / Separater Zusatz nötig', de: 'Basisversorgung in GKV enthalten' },
-                                                { cat: 'Familienhilfe', ch: 'Keine Mitversicherung von Kindern/Partnern', de: 'Kostenlose Mitversicherung möglich' }
-                                            ].map((row, i) => (
-                                                <tr key={i} className="hover:bg-slate-50 transition-colors duration-150">
-                                                    <td className="px-10 py-7 font-extrabold text-slate-700 tracking-tight">{row.cat}</td>
-                                                    <td className="px-10 py-7 text-slate-600 font-semibold bg-red-50/10">{row.ch}</td>
-                                                    <td className="px-10 py-7 text-slate-400 italic font-medium">{row.de}</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        )}
-                    </main>
+        <section id="dashboard" class="guide-panel" aria-labelledby="dashboard-heading">
+            <div class="section-heading"><p class="kicker">01 · Überblick</p><h2 id="dashboard-heading" tabindex="-1">Grüezi in der Schweiz!</h2></div>
+            <article class="card overview-card">
+                <div>
+                    <p class="kicker">Persönliche Beratung</p>
+                    <h3>Warum ein Experte den Unterschied macht</h3>
+                    <p>Das Schweizer System ist grundlegend anders als das deutsche. Ein vertrauenswürdiger Experte hilft dir, die <strong>Lücke zwischen Grund- und Zusatzversicherungen</strong> exakt so zu schliessen, dass du weder unter- noch überversichert bist.</p>
+                    <ul class="check-list">
+                        <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-check-circle-2"/></svg><span>Marktneutraler Vergleich</span></li>
+                        <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-check-circle-2"/></svg><span>Optimierung der Säule 3a</span></li>
+                        <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-check-circle-2"/></svg><span>Prüfung der Unfalldeckung</span></li>
+                        <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-check-circle-2"/></svg><span>Unterstützung bei Umzug</span></li>
+                    </ul>
+                    <button type="button" class="btn action-btn" data-jump="expert">Experten-Checkliste ansehen <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-arrow-right"/></svg></button>
                 </div>
-            );
-        };
+                <div class="overview-highlight" aria-hidden="true"><div class="highlight-emblem"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-shield-check"/></svg></div><strong>Passender Schutz.</strong><span>Für deine Situation.</span></div>
+            </article>
+            <div class="guide-grid two">
+                <article class="card feature-card accent-card"><span class="metric-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-coins"/></svg></span><p class="kicker">Private Vorsorge</p><h3>Säule 3a Steuervorteil</h3><p>Wer in die 3. Säule einzahlt, senkt sein steuerbares Einkommen massiv. Je nach Einkommen sparst du so 1'500 – 2'500 CHF Steuern – Jahr für Jahr.</p></article>
+                <article class="card feature-card"><span class="metric-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-award"/></svg></span><p class="kicker">Nach dem Zuzug</p><h3>Die 90-Tage Frist</h3><p>Du musst dich innerhalb von 3 Monaten nach Zuzug versichern. Die Prämie wird rückwirkend zum 1. Tag fällig. Ein Experte findet das Modell, das am besten zu dir passt.</p></article>
+            </div>
+        </section>
 
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<App />);
-    </script>
+        <section id="insurances" class="guide-panel" aria-labelledby="insurances-heading" hidden>
+            <div class="section-heading"><p class="kicker">02 · Absicherung</p><h2 id="insurances-heading" tabindex="-1">Versicherungstypen</h2></div>
+            <section class="types-group" aria-labelledby="mandatory-heading">
+                <div class="section-row"><h3 id="mandatory-heading">Pflicht-Versicherungen</h3><span class="pill subtle">Status 2024</span></div>
+                <div class="guide-grid three">
+                    <article class="card type-card"><div class="type-card-top"><span class="metric-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-heart-pulse"/></svg></span><span class="pill subtle">Pflicht</span></div><h3>Krankenversicherung (KVG)</h3><p>Die gesetzliche Grundversicherung für alle Einwohner.</p><div class="type-advice"><p class="kicker">Experten-Rat</p><p>„Nicht bei der Qualität sparen, sondern beim Modell und der Franchise.“</p></div></article>
+                    <article class="card type-card"><div class="type-card-top"><span class="metric-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-umbrella"/></svg></span><span class="pill subtle">Pflicht</span></div><h3>Unfallversicherung (UVG)</h3><p>Schutz bei Berufs- und Nichtberufsunfällen.</p><div class="type-advice"><p class="kicker">Experten-Rat</p><p>„Prüfen, ob Deckung via AG besteht, um Doppelversicherung zu vermeiden.“</p></div></article>
+                    <article class="card type-card"><div class="type-card-top"><span class="metric-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-landmark"/></svg></span><span class="pill subtle">Pflicht</span></div><h3>1. Säule (AHV/IV)</h3><p>Staatliche Altersvorsorge.</p><div class="type-advice"><p class="kicker">Experten-Rat</p><p>„Beitragslücken unbedingt vermeiden (z.B. bei Auslandaufenthalten).“</p></div></article>
+                </div>
+            </section>
+            <section class="types-group" aria-labelledby="recommended-heading">
+                <div class="section-row"><h3 id="recommended-heading">Freiwillige Vorsorge</h3></div>
+                <div class="guide-grid three">
+                    <article class="card type-card"><div class="type-card-top"><span class="metric-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-shield-check"/></svg></span><span class="pill subtle">Freiwillig</span></div><h3>Privathaftpflicht</h3><p>Schutz vor hohen Kosten bei Schäden an Dritten.</p><div class="type-advice"><p class="kicker">Dein Vorteil</p><p>Oft Voraussetzung für Mietverträge in der Schweiz.</p></div></article>
+                    <article class="card type-card"><div class="type-card-top"><span class="metric-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-coins"/></svg></span><span class="pill subtle">Freiwillig</span></div><h3>Säule 3a (Gebundene Vorsorge)</h3><p>Private Vorsorge mit massiven Steuervorteilen.</p><div class="type-advice"><p class="kicker">Dein Vorteil</p><p>Einzahlungen können vollumfänglich vom steuerbaren Einkommen abgezogen werden.</p></div></article>
+                    <article class="card type-card"><div class="type-card-top"><span class="metric-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-gavel"/></svg></span><span class="pill subtle">Freiwillig</span></div><h3>Rechtsschutz</h3><p>Schutz bei Rechtsstreitigkeiten (Arbeit, Miete, Verkehr).</p><div class="type-advice"><p class="kicker">Dein Vorteil</p><p>Anwaltskosten in der Schweiz sind extrem hoch; eine Versicherung schützt vor dem Kostenrisiko.</p></div></article>
+                </div>
+            </section>
+        </section>
+
+        <section id="franchise" class="guide-panel" aria-labelledby="franchise-heading" hidden>
+            <div class="section-heading"><p class="kicker">03 · Krankenkasse</p><h2 id="franchise-heading" tabindex="-1">Franchise-Optimierer</h2><p class="sub">Finde den mathematischen „Sweet-Spot“ für deine Krankenkasse.</p></div>
+            <div class="franchise-grid">
+                <div class="card calculator-card">
+                    <div class="calculator-label"><div><span class="metric-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-calculator"/></svg></span><label for="annual-costs">Geschätzte Arztkosten / Jahr</label></div><output class="big" id="cost-display" for="annual-costs">1000 <span>CHF</span></output></div>
+                    <input id="annual-costs" type="range" min="0" max="5000" step="100" value="1000" aria-describedby="cost-help">
+                    <div class="range-labels" id="cost-help"><span>Gesund &amp; Fit</span><span>Regelmässige Behandlungen</span></div>
+                    <div class="note calculator-note"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-info"/></svg><p><strong>Pro-Tipp:</strong> In der Schweiz lohnen sich mathematisch gesehen fast immer nur zwei Optionen: Entweder 300 CHF (wenn du hohe Kosten hast) oder 2500 CHF (wenn du gesund bist). Die Stufen dazwischen sind meist teurer.</p></div>
+                </div>
+                <div class="card advice-card" id="franchise-advice" data-level="good" aria-live="polite" aria-atomic="true"><span class="metric-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-award"/></svg></span><p class="kicker">Deine Empfehlung</p><h3 id="franchise-result">Empfehlung: 2500er Franchise</h3><p id="franchise-text">Wähle 2500! Mathematisch die beste Wahl bei geringen Kosten.</p></div>
+            </div>
+        </section>
+
+        <section id="expert" class="guide-panel" aria-labelledby="expert-heading" hidden>
+            <div class="section-heading"><p class="kicker">04 · Beratung</p><h2 id="expert-heading" tabindex="-1">Den richtigen Berater finden</h2><p class="sub">Wahre Expertise erkennt man nicht am Anzug, sondern an der Beratung.</p></div>
+            <div class="guide-grid two">
+                <article class="card tip-card"><span class="metric-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-check-circle-2"/></svg></span><div><p class="kicker">01 · Kriterium</p><h3>Unabhängigkeit zählt</h3><p>Ein guter Berater ist nicht an eine Gesellschaft gebunden und vergleicht den gesamten Markt.</p></div></article>
+                <article class="card tip-card"><span class="metric-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-check-circle-2"/></svg></span><div><p class="kicker">02 · Kriterium</p><h3>Bedarfsanalyse statt Verkauf</h3><p>Zuerst wird dein Leben analysiert, dann das Produkt gewählt – nicht umgekehrt.</p></div></article>
+                <article class="card tip-card"><span class="metric-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-check-circle-2"/></svg></span><div><p class="kicker">03 · Kriterium</p><h3>Transparenz bei Provisionen</h3><p>Frage offen nach der Vergütung. Seriöse Experten legen offen, wie sie verdienen.</p></div></article>
+                <article class="card tip-card"><span class="metric-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-check-circle-2"/></svg></span><div><p class="kicker">04 · Kriterium</p><h3>Vermeidung von Überversicherung</h3><p>Weniger ist oft mehr. Ein Experte streicht unnötige Zusätze (z.B. Spital Einzelzimmer, wenn nicht benötigt).</p></div></article>
+            </div>
+            <article class="card advice-banner"><span class="metric-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-shield-alert"/></svg></span><div><h3>Individuelle Lösung statt Pauschalempfehlung</h3><p>Ein seriöser Berater wägt neutral ab, ob für deine Säule 3a eine Bank- oder eine Versicherungslösung sinnvoller ist. Versicherungslösungen bieten oft wertvollen Schutz (z.B. bei Erwerbsunfähigkeit oder für die Familie) und fördern das disziplinierte Sparen, während Banklösungen flexibler sind. Lass dir genau die Lösung empfehlen, die zu deinem Leben passt.</p><div class="pills"><span class="pill subtle">Kein Abschlussdruck</span><span class="pill subtle">Volle Kostentransparenz</span></div></div></article>
+        </section>
+
+        <section id="comparison" class="guide-panel" aria-labelledby="comparison-heading" hidden>
+            <div class="section-heading"><p class="kicker">05 · Systemvergleich</p><h2 id="comparison-heading" tabindex="-1">System-Check: CH vs. DE</h2><p class="sub">Wichtig für Einwanderer zu wissen.</p></div>
+            <div class="table-wrap comparison-table" role="region" aria-label="Vergleich der Versicherungen in der Schweiz und Deutschland" tabindex="0">
+                <table class="data" role="table">
+                    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Kategorie</th><th scope="col" role="columnheader">🇨🇭 Schweiz (CH)</th><th scope="col" role="columnheader">🇩🇪 Deutschland (DE)</th></tr></thead>
+                    <tbody role="rowgroup">
+                            <tr role="row"><th scope="row" role="rowheader">Krankenkasse</th><td role="cell">Kopfprämie (unabhängig vom Lohn)</td><td role="cell">Prozentsatz vom Bruttolohn</td></tr>
+                            <tr role="row"><th scope="row" role="rowheader">Unfallschutz</th><td role="cell">Über AG (BU/NBU) voll gedeckt</td><td role="cell">Hauptsächlich Arbeitsplatzschutz</td></tr>
+                            <tr role="row"><th scope="row" role="rowheader">Altersvorsorge</th><td role="cell">3-Säulen-System (Stark kapitalisierend)</td><td role="cell">Umlageverfahren (Generationenvertrag)</td></tr>
+                            <tr role="row"><th scope="row" role="rowheader">Zahnarztkosten</th><td role="cell">Privat / Separater Zusatz nötig</td><td role="cell">Basisversorgung in GKV enthalten</td></tr>
+                            <tr role="row"><th scope="row" role="rowheader">Familienhilfe</th><td role="cell">Keine Mitversicherung von Kindern/Partnern</td><td role="cell">Kostenlose Mitversicherung möglich</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="card support-card"><span class="metric-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vg-user-check"/></svg></span><div><p class="kicker">Support</p><h3>Fragen zu deiner Situation?</h3><p>Kontaktiere einen Experten für eine kostenlose Erstanalyse.</p></div></footer>
+    </main>
 </body>
 </html>

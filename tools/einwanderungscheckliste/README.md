@@ -2,11 +2,14 @@
 
 Interaktive Checkliste für EU/EFTA-Bürger, die in die Schweiz ziehen. Statisch, ohne Build-Schritt.
 
-- `index.html` – helle Version
-- `premium.html` – dunkle Version im Stil der Lebenplus-Landingpage
+- `index.html` – kompakte Ansicht
+- `premium.html` – erweiterte Übersicht mit zusätzlichen Hinweisen
+- Beide Seiten verwenden `data-lp-native` und folgen der Design- und Moduswahl in der Lebenplus-App.
 - `assets/data.js` – **alle Inhalte** (Schritte, Fristen, Beträge, Quellen). Texte und Zahlen nur hier ändern.
 - `assets/app.js` – Logik: Fristen ab Einreisedatum, Fortschritt (localStorage), Profil-Filter, Kalender-Export (.ics), Drucken
-- `assets/checklist.css` – gemeinsame Bausteine, `light.css` / `premium.css` – die beiden Designs
+- `assets/checklist.css` – gemeinsame Aufgaben-Bausteine
+- `assets/community.css` – natives Layout mit Farbvariablen aus `/lp/lp-tool.css`
+- `assets/light.css` / `assets/premium.css` – alte Designs, nicht mehr eingebunden
 
 ## Inhalte pflegen
 
@@ -23,4 +26,4 @@ Beträge, die sich jährlich ändern, bitte jeweils im Herbst prüfen und `stand
 
 ## Lokal ansehen
 
-`python3 -m http.server` im Ordner starten und `http://localhost:8000` öffnen.
+Die Lebenplus-App im Repository lokal starten und (angemeldet) `/tools/einwanderungscheckliste/index.html` öffnen. Der Tool-Endpunkt fügt `/lp/tool-theme.js` ein und stellt die gemeinsamen Styles und Bilder bereit.
