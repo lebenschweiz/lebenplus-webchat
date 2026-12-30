@@ -142,19 +142,31 @@ const TO_MAIN_MENU: Button = { label: "Zum Hauptmenü", goto: MAIN_MENU };
  */
 /**
  * Kontakt für Versicherungsfragen. Früher ging der Button per Telegram an
- * Marcel; jetzt läuft die Anfrage direkt über Mail oder WhatsApp.
+ * Marcel. Jetzt schickt ein Klick automatisch eine Mail mit den Kontodaten
+ * an uns (Handler "mail:insurance_request" in handlers.ts); auf Wunsch gibt
+ * es zusätzlich einen WhatsApp-Button.
  * INSURANCE_WHATSAPP: Nummer im internationalen Format ohne + und Leerzeichen
  * (z. B. 41791234567). Leer = kein WhatsApp-Button.
  */
-const INSURANCE_EMAIL = "lebenschweizconsulting@gmail.com";
+export const INSURANCE_EMAIL = "lebenschweizconsulting@gmail.com";
 const INSURANCE_WHATSAPP = "";
-const INSURANCE_TEXT = "Hallo, ich komme über Leben+ und habe eine Frage zu meiner Versicherung. Es geht konkret um: ";
+export const INSURANCE_RESULT_FIELD = "_insuranceRequest";
+const INSURANCE_CHECK_NODE = "web-insurance-check";
+const INSURANCE_SENT_NODE = "web-insurance-sent";
+const INSURANCE_LOGIN_NODE = "web-insurance-login";
+const INSURANCE_ERROR_NODE = "web-insurance-error";
 const INSURANCE_MAIL: Button = {
-  label: "✉️ Per Mail anfragen",
-  url: `mailto:${INSURANCE_EMAIL}?subject=${encodeURIComponent("Versicherungsfrage über Leben+")}&body=${encodeURIComponent(INSURANCE_TEXT)}`,
+  label: "📩 Beratung anfragen",
+  actions: [{ type: "external", handler: "mail:insurance_request" }],
+  goto: { node: INSURANCE_CHECK_NODE },
 };
 const INSURANCE_WA: Button[] = INSURANCE_WHATSAPP
-  ? [{ label: "💬 Per WhatsApp anfragen", url: `https://wa.me/${INSURANCE_WHATSAPP}?text=${encodeURIComponent(INSURANCE_TEXT)}` }]
+  ? [
+      {
+        label: "💬 Per WhatsApp schreiben",
+        url: `https://wa.me/${INSURANCE_WHATSAPP}?text=${encodeURIComponent("Hallo, ich komme über Leben+ und habe eine Frage zu meiner Versicherung. Es geht konkret um: ")}`,
+      },
+    ]
   : [];
 const INSURANCE_NODE = "fb112bc4-6ac2-4818-b670-c7c1463ff2bd";
 
@@ -285,8 +297,8 @@ function fixNode(flowId: string, node: Node): Node {
       ...node,
       text: node.text.replace(
         /Zusätzlich haben wir dir[\s\S]*$/,
-        `Für Fragen oder eine persönliche Beratung schreib uns direkt per ${INSURANCE_WA.length ? "Mail oder WhatsApp" : "Mail"} 👇\n\n` +
-          "Die Nachricht öffnet sich mit einer kurzen Vorlage. Ergänz 1 Satz, worum es geht – wir melden uns persönlich bei dir.",
+        "Für Fragen oder eine persönliche Beratung tipp auf „Beratung anfragen“ 👇 Wir bekommen deine Anfrage sofort per Mail " +
+          `und melden uns persönlich bei dir${INSURANCE_WA.length ? ". Lieber direkt schreiben? Dann nimm WhatsApp." : "."}`,
       ),
       buttons: i < 0 ? buttons : [...buttons.slice(0, i + 1), ...INSURANCE_WA, ...buttons.slice(i + 1)],
     };
@@ -365,6 +377,45 @@ function fixNode(flowId: string, node: Node): Node {
   return node;
 }
 
+/** Ergebnis von "Beratung anfragen" (Versicherung), siehe INSURANCE_MAIL. */
+const INSURANCE_NODES: Node[] = [
+  {
+    id: INSURANCE_CHECK_NODE,
+    type: "condition",
+    if: { type: "field_is", field: INSURANCE_RESULT_FIELD, value: "sent" },
+    then: { node: INSURANCE_SENT_NODE },
+    else: { node: "web-insurance-check-login" },
+  },
+  {
+    id: "web-insurance-check-login",
+    type: "condition",
+    if: { type: "field_is", field: INSURANCE_RESULT_FIELD, value: "no_account" },
+    then: { node: INSURANCE_LOGIN_NODE },
+    else: { node: INSURANCE_ERROR_NODE },
+  },
+  {
+    id: INSURANCE_SENT_NODE,
+    type: "message",
+    text: "Danke! Deine Anfrage ist bei uns angekommen ✅\n\nWir melden uns persönlich bei dir, per Mail an {{" + ACCOUNT_FIELD + "}}.",
+    buttons: [...INSURANCE_WA, TO_MAIN_MENU],
+    next: null,
+  },
+  {
+    id: INSURANCE_LOGIN_NODE,
+    type: "message",
+    text: "Damit wir dir antworten können, melde dich bitte zuerst an. Danach tippst du nochmal auf „Beratung anfragen“.",
+    buttons: [{ label: "Anmelden", url: "/login" }, ...INSURANCE_WA, TO_MAIN_MENU],
+    next: null,
+  },
+  {
+    id: INSURANCE_ERROR_NODE,
+    type: "message",
+    text: `Das Senden hat gerade nicht geklappt. Schreib uns bitte direkt an ${INSURANCE_EMAIL}.`,
+    buttons: [...INSURANCE_WA, TO_MAIN_MENU],
+    next: null,
+  },
+];
+
 /** Antwort auf Freitext, den kein Keyword trifft (ersetzt den leeren Default-Reply). */
 const DEFAULT_FALLBACK: Node = {
   id: DEFAULT_FALLBACK_NODE,
@@ -408,5 +459,6 @@ export const flows: Flow[] = generatedFlows.map((flow) => ({
     ...flow.nodes.map((node) => patchNode(flow.id, node)),
     ...(flow.id === DEFAULT_FLOW ? [DEFAULT_FALLBACK] : []),
     ...(flow.id === MAIN_MENU.flow ? [AGB_CHECK] : []),
+    ...(flow.nodes.some((n) => n.id === INSURANCE_NODE) ? INSURANCE_NODES : []),
   ],
 }));
