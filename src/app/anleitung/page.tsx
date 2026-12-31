@@ -14,7 +14,7 @@ export async function generateMetadata() {
  * Die Bilder in public/anleitung/ sind Handy-Screenshots der App; rot
  * umrandet ist jeweils, worauf man tippt.
  */
-const STEPS: { title: string; text: string; image: string; alt: string; wide?: boolean }[] = [
+const STEPS: { title: string; text: string; image?: string; alt?: string; wide?: boolean }[] = [
   {
     title: "Anmelden",
     text: "Mit Google oder per Code an deine E-Mail. Ein Passwort brauchst du nicht.",
@@ -22,16 +22,14 @@ const STEPS: { title: string; text: string; image: string; alt: string; wide?: b
     alt: "Anmeldeseite mit den Knöpfen „Mit Google anmelden“ und „Login-Code schicken“",
   },
   {
-    title: "Einmal zustimmen",
-    text: "Tippe auf „Ich akzeptiere“. Das fragen wir nur beim ersten Mal.",
-    image: "agb",
-    alt: "Chat mit dem Knopf „Ich akzeptiere“",
-  },
-  {
     title: "Thema wählen",
     text: "Im Hauptmenü tippst du auf dein Thema, zum Beispiel Jobs, Wohnungen oder Tools.",
     image: "menu",
     alt: "Hauptmenü mit Themen-Knöpfen wie Jobs, Wohnungen, Tools",
+  },
+  {
+    title: "Einmal zustimmen",
+    text: "Beim ersten gewählten Thema oder bei der Anmeldung kannst du unsere AGB und Datenschutzbestimmungen einmalig bestätigen. Das Hauptmenü kannst du vorher ansehen.",
   },
   {
     title: "Schritt für Schritt weiter",
@@ -91,12 +89,12 @@ export default async function GuidePage() {
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
         <h2 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{t("So funktioniert Lebenplus")}</h2>
-        <p className="mt-2 text-[15px] text-muted">{t("In {n} Bildern. Rot markiert ist, worauf du tippst.").replace("{n}", String(STEPS.length))}</p>
+        <p className="mt-2 text-[15px] text-muted">{t("In wenigen Schritten. Rot markiert ist, worauf du tippst.")}</p>
 
         <ol className="mt-8 space-y-5">
           {STEPS.map((step, index) => (
             <li
-              key={step.image}
+              key={step.title}
               className={`flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-sm)] ${
                 step.wide ? "" : "sm:flex-row sm:items-center"
               }`}
@@ -110,10 +108,11 @@ export default async function GuidePage() {
                   <p className="mt-1 text-[15px] leading-relaxed text-muted">{t(step.text)}</p>
                 </div>
               </div>
-              {/* eslint-disable-next-line @next/next/no-img-element -- fertige WebP-Screenshots, kein Resizing nötig */}
+              {step.image && (
+              // eslint-disable-next-line @next/next/no-img-element -- fertige WebP-Screenshots, kein Resizing nötig
               <img
                 src={`/anleitung/${step.image}.webp`}
-                alt={t(step.alt)}
+                alt={t(step.alt ?? "")}
                 loading={index < 2 ? "eager" : "lazy"}
                 width={780}
                 height={step.wide ? 150 : 1560}
@@ -121,6 +120,7 @@ export default async function GuidePage() {
                   step.wide ? "w-full" : "mx-auto w-full max-w-[240px] sm:mx-0 sm:w-[220px]"
                 }`}
               />
+              )}
             </li>
           ))}
         </ol>

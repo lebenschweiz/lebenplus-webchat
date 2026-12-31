@@ -348,8 +348,6 @@ body {
 }
 .atlas header,.compose,#journey{background:var(--surface);flex:none}
 .atlas header>div:first-child{max-width:900px;padding-block:14px}
-.atlas header>div:nth-child(2){max-width:900px}
-.atlas header>div:nth-child(2) a{background:var(--surface-2);min-height:42px}
 #journey{display:flex;justify-content:center;gap:8px;padding:7px 8px 10px;border-bottom:1px solid var(--border);color:var(--text)}
 #journey button{display:flex;justify-content:center;align-items:center;gap:7px;border:1px solid var(--border);border-radius:12px;min-height:44px;font-size:14px;font-weight:600;flex:1;max-width:277px}
 #journey button:nth-child(2){background:var(--accent);color:var(--accent-fg)}
@@ -368,7 +366,6 @@ body {
 .atlas .compose form{padding-block:9px}
 .atlas .compose{padding-bottom:env(safe-area-inset-bottom)}
 @media(max-width:620px){.atlas header>div:first-child{padding:8px;gap:3px}
-.atlas header>div:nth-child(2){padding:0 9px 5px}
 .atlas header>div:first-child>button{width:33px}
 .atlas header .lp-wordmark{max-width:100%;object-fit:contain;object-position:left}
 .atlas header>div:first-child>div>p{font-size:10px}
@@ -381,8 +378,7 @@ body {
 .dialogue .animate-msg>div:last-child{padding:12px;font-size:15px}
 .compose>div{padding-inline:10px}
 }
-@media(max-height:530px){.atlas header>div:nth-child(2){display:none}
-.atlas header>div:first-child{padding-block:3px}
+@media(max-height:530px){.atlas header>div:first-child{padding-block:3px}
 #journey{padding:2px}
 #journey button{min-height:34px}
 .atlas .compose form{padding-block:3px}

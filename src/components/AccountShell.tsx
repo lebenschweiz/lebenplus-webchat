@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BrandMark } from "./Brand";
 import ThemeToggle from "./ThemeToggle";
+import { TERMS_URL, PRIVACY_URL } from "@/lib/legal";
 import { getT } from "@/lib/i18n/server";
 
 /**
@@ -29,6 +30,10 @@ export default async function AccountShell({ title, children }: { title: string;
       </header>
       <main className="mx-auto w-full max-w-md flex-1 px-4 py-8 sm:py-12">
         <div className="rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-md)] sm:p-8">{children}</div>
+        <nav aria-label={t("AGB")} className="mt-4 flex justify-center gap-4 text-xs text-muted">
+          <a href={TERMS_URL} target="_blank" rel="noopener noreferrer" className="hover:text-ink">{t("AGB")}</a>
+          <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="hover:text-ink">{t("Datenschutz")}</a>
+        </nav>
       </main>
     </div>
   );
