@@ -220,8 +220,15 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
   }, [t]);
 
   useEffect(() => {
-    if (atBottom) scrollToBottom(messages.length > 3 ? "smooth" : "auto");
-  }, [messages, typing, atBottom, scrollToBottom]);
+    if (!atBottom) return;
+    const area=scrollRef.current;
+    if (area && area.scrollHeight-area.scrollTop-area.clientHeight<2 && !typing) return;
+    const last=area?.querySelector('#topics');
+    if (area && last) {
+      const bubble=last.previousElementSibling || last;
+      area.scrollTop+=bubble.getBoundingClientRect().top-area.getBoundingClientRect().top-14;
+    } else scrollToBottom(messages.length > 3 ? "smooth" : "auto");
+  }, [messages, typing, atBottom, scrollToBottom, awaiting]);
 
   function onScroll() {
     const el = scrollRef.current;
@@ -254,9 +261,10 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
   }
 
   const status = busy || typing ? t("schreibt …") : t("Online — antwortet sofort");
+  const navBusy = busy || !loaded || pendingAi !== null;
 
   return (
-    <div className="lp-photo lp-photo-see relative flex h-dvh flex-col bg-bg">
+    <div className="atlas lp-photo lp-photo-see relative flex h-dvh flex-col bg-bg">
       <Header
         status={status}
         active={busy || typing}
@@ -269,6 +277,11 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
         onClear={() => setConfirmClear(true)}
       />
 
+      <nav id="journey">
+        <button id="goBack" disabled={navBusy || !canGoBack} onClick={()=>{setAtBottom(true);void send({back:true})}}><ArrowLeft/>{t("Zurück")}</button>
+        <button disabled={navBusy} onClick={()=>{setAtBottom(true);void send({text:"Hauptmenü"},{role:"user",kind:"text",text:t("Hauptmenü")})}}><Home/>{t("Hauptmenü")}</button>
+        <button onClick={()=>{scrollToBottom()}}><ArrowDown/>{t("Antworten")}</button>
+      </nav>
       {pendingAi !== null && (
         <InlineConsent
           onCancel={() => {
@@ -302,7 +315,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
       <div
         ref={scrollRef}
         onScroll={onScroll}
-        className="scroll-slim relative flex-1 overflow-y-auto overscroll-contain"
+        className="dialogue scroll-slim relative flex-1 overflow-y-auto overscroll-contain"
       >
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-1 px-4 py-6 sm:px-6">
           {!loaded && <Skeleton />}
@@ -322,29 +335,62 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
           })}
 
           {typing && <TypingBubble />}
+        {choices && (
+          <div id="topics">
+            {choices.buttons.map((button, index) => {
+              // Die Datei-Aktion steht direkt unter der zugehörigen Chat-Nachricht.
+              // Andere Buttons behalten ihren ursprünglichen Index für die Engine.
+              if (isDossierUploadUrl(button.url)) return null;
+              const shared = [
+                "animate-pop inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13.5px] font-medium transition",
+                navBusy ? "pointer-events-none opacity-50" : "",
+              ];
+              const delay = { animationDelay: `${Math.min(index * 35, 350)}ms` };
+
+              // Externe Ziele sind echte Links: Popup-Blocker, Mittelklick und
+              // "Link kopieren" funktionieren damit wie erwartet. Eigene Seiten
+              // (Login, Konto) oeffnen im selben Tab, der Verlauf bleibt ja erhalten.
+              const internal = button.url?.startsWith("/");
+              return button.url ? (
+                <a
+                  key={index}
+                  href={normaliseUrl(button.url)}
+                  target={internal ? undefined : "_blank"}
+                  rel={internal ? undefined : "noopener noreferrer"}
+                  onClick={() => choose(index, button)}
+                  style={delay}
+                  className={[
+                    ...shared,
+                    "border border-line-strong bg-surface text-ink hover:border-accent hover:text-accent",
+                  ].join(" ")}
+                >
+                  <TopicIcon name={button.label}/><span>{button.label}</span>
+                  {!internal && <ExternalLink />}
+                </a>
+              ) : (
+                <button
+                  key={index}
+                  type="button"
+                  disabled={navBusy}
+                  onClick={() => choose(index, button)}
+                  style={delay}
+                  className={[
+                    ...shared,
+                    "bg-accent-soft text-accent hover:bg-accent hover:text-accent-fg",
+                  ].join(" ")}
+                >
+                  <TopicIcon name={button.label}/><span>{button.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
           <div ref={bottomRef} className="h-2" />
         </div>
       </div>
 
       <Composer
-        showJump={!atBottom}
-        onJump={() => {
-          setAtBottom(true);
-          scrollToBottom();
-        }}
-        choices={choices}
-        onChoose={choose}
-        canGoBack={canGoBack}
-        onBack={() => {
-          setAtBottom(true);
-          void send({ back: true });
-        }}
-        onMenu={() => {
-          if (busy) return;
-          setAtBottom(true);
-          // "Hauptmenü" ist ein Keyword des Welcome-Flows (siehe flows.ts).
-          void send({ text: "Hauptmenü" }, { role: "user", kind: "text", text: t("Hauptmenü") });
-        }}
         draft={draft}
         setDraft={setDraft}
         onSubmit={submit}
@@ -600,8 +646,6 @@ function Skeleton() {
 /* ----------------------------------------------------------------- Composer */
 
 function Composer({
-  choices,
-  onChoose,
   draft,
   setDraft,
   onSubmit,
@@ -611,17 +655,7 @@ function Composer({
   awaitingText,
   error,
   inputRef,
-  showJump,
-  onJump,
-  canGoBack,
-  onBack,
-  onMenu,
 }: {
-  canGoBack: boolean;
-  onBack: () => void;
-  onMenu: () => void;
-  choices: Choices | null;
-  onChoose: (index: number, button: { label: string; url?: string }) => void;
   draft: string;
   setDraft: (v: string) => void;
   onSubmit: (e: React.FormEvent) => void;
@@ -631,101 +665,16 @@ function Composer({
   awaitingText: boolean;
   error: string | null;
   inputRef: React.RefObject<HTMLInputElement | null>;
-  showJump: boolean;
-  onJump: () => void;
 }) {
   const t = useT();
   return (
-    <div className="relative z-10 border-t border-line bg-surface/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
-      {showJump && (
-        <button
-          type="button"
-          onClick={onJump}
-          aria-label={t("Zum neuesten Beitrag springen")}
-          className="animate-fade absolute -top-12 left-1/2 z-20 -translate-x-1/2 rounded-full border border-line bg-surface p-2.5 text-muted shadow-[var(--shadow-md)] transition hover:text-ink"
-        >
-          <ArrowDown />
-        </button>
-      )}
+    <div className="compose relative z-10 border-t border-line bg-surface/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
       <div className="mx-auto w-full max-w-2xl px-4 sm:px-6">
         {error && (
           <p className="animate-fade mt-3 rounded-lg bg-red-50 px-3 py-2 text-center text-xs text-red-700 dark:bg-red-950/60 dark:text-red-300">
             {error}
           </p>
         )}
-
-        {choices && (
-          <div className="flex flex-wrap gap-2 pt-3">
-            {choices.buttons.map((button, index) => {
-              // Die Datei-Aktion steht direkt unter der zugehörigen Chat-Nachricht.
-              // Andere Buttons behalten ihren ursprünglichen Index für die Engine.
-              if (isDossierUploadUrl(button.url)) return null;
-              const shared = [
-                "animate-pop inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13.5px] font-medium transition",
-                busy ? "pointer-events-none opacity-50" : "",
-              ];
-              const delay = { animationDelay: `${Math.min(index * 35, 350)}ms` };
-
-              // Externe Ziele sind echte Links: Popup-Blocker, Mittelklick und
-              // "Link kopieren" funktionieren damit wie erwartet. Eigene Seiten
-              // (Login, Konto) oeffnen im selben Tab, der Verlauf bleibt ja erhalten.
-              const internal = button.url?.startsWith("/");
-              return button.url ? (
-                <a
-                  key={index}
-                  href={normaliseUrl(button.url)}
-                  target={internal ? undefined : "_blank"}
-                  rel={internal ? undefined : "noopener noreferrer"}
-                  onClick={() => onChoose(index, button)}
-                  style={delay}
-                  className={[
-                    ...shared,
-                    "border border-line-strong bg-surface text-ink hover:border-accent hover:text-accent",
-                  ].join(" ")}
-                >
-                  {button.label}
-                  {!internal && <ExternalLink />}
-                </a>
-              ) : (
-                <button
-                  key={index}
-                  type="button"
-                  disabled={busy}
-                  onClick={() => onChoose(index, button)}
-                  style={delay}
-                  className={[
-                    ...shared,
-                    "bg-accent-soft text-accent hover:bg-accent hover:text-accent-fg",
-                  ].join(" ")}
-                >
-                  {button.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Navigation unten bei den Antworten, wo der Daumen ohnehin ist. */}
-        <div className="flex gap-2 pt-3">
-          <button
-            type="button"
-            onClick={onBack}
-            disabled={!canGoBack || busy}
-            className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[13px] font-medium text-muted transition hover:border-line-strong hover:text-ink disabled:opacity-40"
-          >
-            <ArrowLeft />
-            {t("Zurück")}
-          </button>
-          <button
-            type="button"
-            onClick={onMenu}
-            disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[13px] font-medium text-muted transition hover:border-line-strong hover:text-ink disabled:opacity-40"
-          >
-            <Home />
-            {t("Zurück ins Menü")}
-          </button>
-        </div>
 
         {aiConsent && (
           <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted">
@@ -873,3 +822,6 @@ function normaliseUrl(url: string): string {
   if (/^[\w.+-]+@/.test(url)) return `mailto:${url}`;
   return `https://${url}`;
 }
+
+
+function TopicIcon({name}: {name:string}){const shapes:Record<string,string>={Anleitung:'M3 5Q7 3 12 6Q17 3 21 5V20Q17 18 12 21Q7 18 3 20ZM12 6V21', 'Dein Weg':'M4 18C4 10 18 15 18 7M15 5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M2 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',Bewerbungen:'M5 2H15L20 7V22H5ZM14 3V8H19M9 12H16M9 16H15',Jobs:'M2 7H22V20H2ZM8 7V4H16V7M2 12H22M12 11V14',Wohnungen:'M2 11L12 2L22 11M5 9V21H19V9M10 21V14H14V21',Umzug:'M2 17V5H14V17M14 9H19L22 13V17H2M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M16 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',Tools:'M3 6H21M3 18H21M7 3V9M16 15V21M3 12H21M12 9V15',Chatgruppen:'M3 4H21V17H10L4 21V17H3ZM7 9H17M7 13H13',Versicherungen:'M12 2L21 6Q21 18 12 22Q3 18 3 6ZM8 12L11 15L16 9'};return <svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" strokeWidth="1.7" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={shapes[name]||'M4 6H20M4 12H20M4 18H20'}/></svg>}
