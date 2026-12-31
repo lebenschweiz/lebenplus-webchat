@@ -70,7 +70,9 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<string | null>(null);
-  const [atBottom, setAtBottom] = useState(true);
+  // Scroll position is not render state: entering the near-bottom zone must
+  // never trigger a new automatic scroll (or the last choices become unreachable).
+  const followLatest = useRef(true);
   const [confirmClear, setConfirmClear] = useState(false);
   const [termsRequired, setTermsRequired] = useState(true);
   const [pendingTerms, setPendingTerms] = useState<PendingTerms | null>(null);
@@ -80,12 +82,43 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
   const requestLock = useRef(false);
   const t = useT();
 
+  const viewportRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const scrollToBottom = useCallback((behavior: ScrollBehavior = "smooth") => {
-    bottomRef.current?.scrollIntoView({ behavior, block: "end" });
+  const scrollToBottom = useCallback(() => {
+    const area = scrollRef.current;
+    if (area) area.scrollTop = area.scrollHeight;
+  }, []);
+
+  // Safari / installed web apps may keep the layout viewport full-height
+  // while the on-screen keyboard shrinks or pans the *visual* viewport.
+  // Size only the chat shell to what is actually visible. The guest page
+  // stays a normal document, with no nested scroll container or fixed height.
+  useEffect(() => {
+    const shell = viewportRef.current;
+    if (!shell) return;
+    const viewport = window.visualViewport;
+    const update = () => {
+      if (viewport && viewport.scale === 1) {
+        shell.style.setProperty("--lp-chat-height", viewport.height + "px");
+        shell.style.setProperty("--lp-chat-top", viewport.offsetTop + "px");
+        shell.dataset.compact = String(viewport.height < 530);
+      } else {
+        shell.style.removeProperty("--lp-chat-height");
+        shell.style.removeProperty("--lp-chat-top");
+        delete shell.dataset.compact;
+      }
+    };
+    update();
+    viewport?.addEventListener("resize", update);
+    viewport?.addEventListener("scroll", update);
+    window.addEventListener("resize", update);
+    return () => {
+      viewport?.removeEventListener("resize", update);
+      viewport?.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, []);
 
   /** Spielt neue Nachrichten nacheinander ab, inkl. Tipp-Indikator. */
@@ -273,22 +306,26 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
     };
   }, [t]);
 
+  // Move to new content only when it arrives, never in response to scrolling.
+  // When the latest response has choices, show its beginning once so it can
+  // be read top-to-bottom. A manual scroll then stays exactly where it was.
   useEffect(() => {
-    if (!atBottom) return;
-    const area=scrollRef.current;
-    if (area && area.scrollHeight-area.scrollTop-area.clientHeight<2 && !typing) return;
-    const last=area?.querySelector('#topics');
-    if (area && last) {
-      const previous = last.previousElementSibling;
-      const bubble = (previous?.id === "perspective-booking" ? previous.previousElementSibling : previous) || last;
-      area.scrollTop+=bubble.getBoundingClientRect().top-area.getBoundingClientRect().top-14;
-    } else scrollToBottom(messages.length > 3 ? "smooth" : "auto");
-  }, [messages, typing, atBottom, scrollToBottom, awaiting]);
+    const area = scrollRef.current;
+    if (!followLatest.current || !area) return;
+    if (area.scrollHeight - area.scrollTop - area.clientHeight < 2 && !typing) return;
+    const topics = area.querySelector("#topics");
+    if (topics) {
+      const previous = topics.previousElementSibling;
+      const bubble = (previous?.id === "perspective-booking" ? previous.previousElementSibling : previous) || topics;
+      area.scrollTop += bubble.getBoundingClientRect().top - area.getBoundingClientRect().top - 14;
+    } else {
+      scrollToBottom();
+    }
+  }, [messages, typing, awaiting, scrollToBottom]);
 
   function onScroll() {
-    const el = scrollRef.current;
-    if (!el) return;
-    setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 60);
+    const area = scrollRef.current;
+    if (area) followLatest.current = area.scrollHeight - area.scrollTop - area.clientHeight < 60;
   }
 
   const choices = useMemo(() => {
@@ -333,13 +370,13 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
     const text = draft.trim();
     if (!text || busy || pendingTerms || pendingAi || requestLock.current) return;
     setDraft("");
-    setAtBottom(true);
+    followLatest.current = true;
     requestAction({ text, inlineAssistant: true }, { role: "user", kind: "text", text });
   }
 
   function choose(index: number, button: { label: string; url?: string }) {
     if (busy) return;
-    setAtBottom(true);
+    followLatest.current = true;
     // Link-Buttons öffnen nur ihr Ziel: kein Server-Roundtrip, keine neue
     // Nachricht. Die Auswahl bleibt dadurch unverändert stehen, statt die
     // vorherige Bot-Nachricht ein zweites Mal auszugeben.
@@ -351,7 +388,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
   const navBusy = busy || !loaded || pendingTerms !== null || pendingAi !== null;
 
   return (
-    <div className="atlas lp-photo lp-photo-see relative flex h-dvh flex-col bg-bg">
+    <div ref={viewportRef} className="atlas lp-chat-viewport lp-photo lp-photo-see flex flex-col bg-bg">
       <Header
         status={status}
         active={busy || typing}
@@ -359,16 +396,16 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
         account={account}
         onNavigate={guardedLink}
         onReset={() => {
-          setAtBottom(true);
+          followLatest.current = true;
           void send({ reset: true });
         }}
         onClear={() => setConfirmClear(true)}
       />
 
       <nav id="journey">
-        <button id="goBack" disabled={navBusy || !canGoBack} onClick={()=>{setAtBottom(true);void send({back:true})}}><ArrowLeft/>{t("Zurück")}</button>
-        <button disabled={navBusy} onClick={()=>{setAtBottom(true);requestAction({text:"Hauptmenü"},{role:"user",kind:"text",text:t("Hauptmenü")})}}><Home/>{t("Hauptmenü")}</button>
-        <button onClick={()=>{scrollToBottom()}}><ArrowDown/>{t("Antworten")}</button>
+        <button id="goBack" disabled={navBusy || !canGoBack} onClick={()=>{followLatest.current = true;void send({back:true})}}><ArrowLeft/>{t("Zurück")}</button>
+        <button disabled={navBusy} onClick={()=>{followLatest.current = true;requestAction({text:"Hauptmenü"},{role:"user",kind:"text",text:t("Hauptmenü")})}}><Home/>{t("Hauptmenü")}</button>
+        <button onClick={()=>{followLatest.current = true;scrollToBottom()}}><ArrowDown/>{t("Antworten")}</button>
       </nav>
       {pendingTerms && <TermsConsent onCancel={cancelTerms} onConfirm={() => void confirmTerms()} />}
       {pendingAi !== null && (
@@ -383,7 +420,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
             const question = pendingAi;
             setPendingAi(null);
             setAiConsent(true);
-            setAtBottom(true);
+            followLatest.current = true;
             try { await runInlineAssistant(question); }
             finally { requestLock.current = false; }
           }}
@@ -395,7 +432,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
           onCancel={() => setConfirmClear(false)}
           onConfirm={() => {
             setConfirmClear(false);
-            setAtBottom(true);
+            followLatest.current = true;
             void send({ clear: true });
           }}
         />
@@ -404,7 +441,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
       <div
         ref={scrollRef}
         onScroll={onScroll}
-        className="dialogue scroll-slim relative flex-1 overflow-y-auto overscroll-contain"
+        className="dialogue scroll-slim relative min-h-0 flex-1 overflow-y-auto overscroll-contain"
       >
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-1 px-4 py-6 sm:px-6">
           {!loaded && <Skeleton />}
@@ -478,7 +515,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
           </div>
         )}
 
-          <div ref={bottomRef} className="h-2" />
+          <div className="h-2" />
         </div>
       </div>
 
