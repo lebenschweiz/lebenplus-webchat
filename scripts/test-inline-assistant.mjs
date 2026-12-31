@@ -33,7 +33,7 @@ const hooks = registerHooks({
     return next(specifier, context);
   },
 });
-const { POST: chat } = await import("../src/app/api/chat/route.ts");
+const { POST: chat, GET: getChat } = await import("../src/app/api/chat/route.ts");
 const { POST: assistant } = await import("../src/app/api/assistent/route.ts");
 const { FlowEngine } = await import("../src/lib/flow/engine.ts");
 const { currentFlows } = await import("../src/lib/flow/overrides.ts");
@@ -63,6 +63,68 @@ globalThis.fetch = async (url, init) => {
   providerRequests.push(JSON.parse(init.body));
   return Response.json({status:"completed",usage:{input_tokens:100,output_tokens:50},output:[{type:"message",role:"assistant",content:[{type:"output_text",text:"Suche auf Wohnungsportalen und bereite deine Unterlagen vor. https://erfunden.example/wohnung"}]}]});
 };
+
+test("fresh menu preview, explicit agreement and safe first action in all three languages", async () => {
+  for (const lang of ["de", "en", "ru"]) {
+    const id = "preview-" + lang;
+    const cookie = "chat_session=" + id + "; lp_lang=" + lang;
+    const before = await (await getChat(new Request("http://localhost/api/chat",{headers:{cookie}}))).json();
+    assert.equal(before.termsRequired, true);
+    assert.equal(before.awaiting.flowId, "tg_welcome");
+    assert.ok(before.messages.some(m=>m.kind==="choices" && m.buttons.length>=8));
+    assert.equal(store.load(id).fields[AGB_FIELD],undefined);
+    const original=store.load(id), history=store.history(id);
+    for (const input of [{buttonIndex:0},{text:"Hauptmenü"},{text:"Meine Frage",inlineAssistant:true},{acceptTerms:"true",buttonIndex:0}]) {
+      const blocked=await (await chat(request(id,input,lang))).json();
+      assert.equal(blocked.termsRequired,true);
+      assert.equal(blocked.inlineAssistant,undefined);
+      assert.deepEqual(store.load(id),original);
+      assert.deepEqual(store.history(id),history);
+      assert.equal(store.hasSnapshot(id),false);
+    }
+    const consent=await (await chat(request(id,{acceptTerms:true,buttonIndex:0},lang))).json();
+    assert.equal(consent.termsRequired,false);
+    assert.equal(consent.inlineAssistant,undefined);
+    assert.ok(consent.messages.some(m=>m.kind==="choices"));
+    assert.equal(store.load(id).fields[AGB_FIELD],true);
+    assert.ok(store.load(id).tags.includes("AGB_ACCEPTED"));
+    const back=await (await chat(request(id,{back:true},lang))).json();
+    assert.equal(back.termsRequired,false);
+    assert.equal(store.load(id).fields[AGB_FIELD],true);
+    const reset=await (await chat(request(id,{reset:true},lang))).json();
+    assert.equal(reset.termsRequired,false);
+    assert.equal(store.load(reset.sessionId).fields[AGB_FIELD],true);
+  }
+});
+
+test("existing unaccepted gate opens a preview without altering history; explicit agreement opens the menu", async () => {
+  const id="old-gate"; const {session}=setup(id,"ru",false);
+  assert.notEqual(session.awaiting.flowId,"tg_welcome");
+  const history=store.history(id);
+  const before=await (await getChat(new Request("http://localhost/api/chat",{headers:{cookie:"chat_session="+id+"; lp_lang=en"}}))).json();
+  assert.equal(before.termsRequired,true);
+  assert.equal(before.awaiting.flowId,"tg_welcome");
+  assert.deepEqual(store.history(id),history);
+  assert.deepEqual(store.load(id),session);
+  const consent=await (await chat(request(id,{acceptTerms:true},"en"))).json();
+  assert.equal(consent.termsRequired,false);
+  assert.equal(consent.awaiting.flowId,"tg_welcome");
+  assert.equal(consent.full,true);
+  assert.ok(!consent.messages.some(m=>m.kind==="choices" && m.buttons.some(b=>b.url?.endsWith("/agb.html"))));
+  assert.deepEqual(store.history(id).slice(0,history.length),history);
+});
+
+test("explicit agreement is separate from the AI data-processing consent", async () => {
+  const id="unaccepted-ai"; setup(id,"de",false);
+  const before=providerRequests.length;
+  const res=await (await chat(request(id,{acceptTerms:true,text:"Wie finde ich eine Wohnung?",inlineAssistant:true}))).json();
+  assert.equal(res.termsRequired,false);
+  assert.equal(res.inlineAssistant,"ready");
+  assert.equal(providerRequests.length,before);
+  assert.ok(!store.history(id).some(m=>m.text==="Wie finde ich eine Wohnung?"));
+  assert.equal((await assistant(aiRequest({question:"Wie finde ich eine Wohnung?",consent:false}))).status,400);
+  assert.equal(providerRequests.length,before);
+});
 
 test("free question routes to AI without a provider call or changes to SQLite flow or choices", async () => {
   const id="free-question"; const {session}=setup(id);

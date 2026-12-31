@@ -7,6 +7,17 @@ import type { Lang } from "./lang";
  * Die Chat-Inhalte selbst stehen in flows-ru.ts und flows-en.ts.
  */
 const RU: Record<string, string> = {
+  "LebenPlus Community": "Сообщество LebenPlus",
+  "Frage stellen …": "Задать вопрос …",
+  "AGB": "Условия",
+  "Datenschutz": "Конфиденциальность",
+  "Einmalige Zustimmung": "Однократное согласие",
+  "Damit du den Chat und die Funktionen nutzen kannst, bestätige bitte einmal unsere AGB und Datenschutzbestimmungen. Du kannst das Hauptmenü vorher in Ruhe ansehen.": "Чтобы пользоваться чатом и функциями приложения, один раз подтверди условия использования и политику конфиденциальности. До этого ты можешь спокойно ознакомиться с главным меню.",
+  "AGB ansehen": "Посмотреть условия",
+  "Datenschutz ansehen": "Посмотреть политику конфиденциальности",
+  "Ich akzeptiere": "Принимаю",
+  "Beim ersten gewählten Thema oder bei der Anmeldung kannst du unsere AGB und Datenschutzbestimmungen einmalig bestätigen. Das Hauptmenü kannst du vorher ansehen.": "При первом выборе темы или при входе можешь один раз подтвердить условия использования и политику конфиденциальности. До этого главное меню доступно для просмотра.",
+  "In wenigen Schritten. Rot markiert ist, worauf du tippst.": "За несколько шагов. Красным отмечено, куда нажать.",
   "… oder frei fragen (KI)": "… или задай вопрос ИИ",
   "Freie Frage mit der KI beantworten": "Ответ ИИ на свободный вопрос",
   "Deine freie Frage und bis zu sechs frühere KI-Nachrichten werden an OpenAI gesendet. Antworten aus Formularen und dem Menü-Chat werden nicht mitgesendet. Der KI-Verlauf wird in dieser App nicht dauerhaft gespeichert. OpenAI kann Daten zur Missbrauchskontrolle vorübergehend speichern. Bitte gib keine vertraulichen oder identifizierenden Angaben ein.": "Твой свободный вопрос и до шести предыдущих сообщений ИИ отправляются в OpenAI. Ответы из форм и чата меню не отправляются. Приложение не хранит историю ИИ постоянно. OpenAI может временно хранить данные для предотвращения злоупотреблений. Не вводи конфиденциальные или идентифицирующие данные.",
@@ -219,6 +230,17 @@ const RU: Record<string, string> = {
 
 /** Englisch: gleiche Schlüssel wie RU. */
 const EN: Record<string, string> = {
+  "LebenPlus Community": "LebenPlus Community",
+  "Frage stellen …": "Ask a question …",
+  "AGB": "Terms",
+  "Datenschutz": "Privacy policy",
+  "Einmalige Zustimmung": "One-time agreement",
+  "Damit du den Chat und die Funktionen nutzen kannst, bestätige bitte einmal unsere AGB und Datenschutzbestimmungen. Du kannst das Hauptmenü vorher in Ruhe ansehen.": "To use the chat and features, please confirm our terms and privacy policy once. You can take a look at the main menu first.",
+  "AGB ansehen": "View terms",
+  "Datenschutz ansehen": "View privacy policy",
+  "Ich akzeptiere": "I accept",
+  "Beim ersten gewählten Thema oder bei der Anmeldung kannst du unsere AGB und Datenschutzbestimmungen einmalig bestätigen. Das Hauptmenü kannst du vorher ansehen.": "When you first choose a topic or sign in, you can confirm our terms and privacy policy once. You can view the main menu before doing so.",
+  "In wenigen Schritten. Rot markiert ist, worauf du tippst.": "In a few steps. The red markings show where to tap.",
   "… oder frei fragen (KI)": "… or ask the AI",
   "Freie Frage mit der KI beantworten": "Let AI answer your question",
   "Deine freie Frage und bis zu sechs frühere KI-Nachrichten werden an OpenAI gesendet. Antworten aus Formularen und dem Menü-Chat werden nicht mitgesendet. Der KI-Verlauf wird in dieser App nicht dauerhaft gespeichert. OpenAI kann Daten zur Missbrauchskontrolle vorübergehend speichern. Bitte gib keine vertraulichen oder identifizierenden Angaben ein.": "Your question and up to six previous AI messages are sent to OpenAI. Form responses and menu chat messages are not sent. The app does not permanently store AI conversations. OpenAI may temporarily retain data for abuse monitoring. Do not enter confidential or identifying information.",

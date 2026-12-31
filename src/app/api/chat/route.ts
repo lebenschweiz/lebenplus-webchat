@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { FlowEngine } from "@/lib/flow/engine";
 import { externalContext } from "@/lib/flow/handlers";
 import { currentFlows } from "@/lib/flow/overrides";
-import { AGB_FIELD, ACCOUNT_FIELD, PAYWALL_FIELD } from "@/lib/flow/flows";
+import { AGB_FIELD, AGB_FLOW, MAIN_MENU, ACCOUNT_FIELD, PAYWALL_FIELD } from "@/lib/flow/flows";
+import { acceptTerms, termsAccepted, visibleChatHistory } from "@/lib/flow/terms";
 import { assistantEnabled, membersAllowed } from "@/lib/assistant/config";
 import type { InlineAssistantAccess } from "@/lib/assistant/messages";
 import { store } from "@/lib/store";
@@ -40,6 +41,8 @@ interface ChatRequest {
   buttonIndex?: number;
   /** Modern clients handle unknown free text in the separate, consent-gated AI endpoint. */
   inlineAssistant?: boolean;
+  /** Explicit confirmation in the agreement dialog, never inferred from a menu click. */
+  acceptTerms?: boolean;
   /** Einen Schritt zurueck. */
   back?: boolean;
   /** Verlauf verwerfen und neu am Welcome-Flow starten. */
@@ -60,7 +63,7 @@ interface ChatPayload {
 }
 
 function respond(payload: ChatPayload, lang: Lang) {
-  const response = NextResponse.json({ ...payload, messages: translateMessages(payload.messages, lang) });
+  const response = NextResponse.json({ ...payload, termsRequired: !termsAccepted(store.load(payload.sessionId)), messages: translateMessages(visibleChatHistory(payload.messages), lang) });
   response.cookies.set(COOKIE, payload.sessionId, {
     httpOnly: true,
     sameSite: "lax",
@@ -71,11 +74,25 @@ function respond(payload: ChatPayload, lang: Lang) {
 }
 
 async function startFresh(lang: Lang, sessionId: string, carry: Session["fields"] = {}) {
-  const { session, messages } = engine(lang).start(sessionId, { ...carry, ...(await accountFields()) });
+  // Show the main menu as a read-only preview. No consent is created here.
+  const flowEngine = engine(lang);
+  const { session, messages } = flowEngine.runFrom(MAIN_MENU, { ...flowEngine.newSession(sessionId), fields: { ...carry, ...(await accountFields()) } });
   store.clearSnapshots(sessionId);
   store.save(session);
   store.appendMessages(sessionId, messages);
   return { session, messages };
+}
+
+/** Render the main menu without changing a legacy, unaccepted session. */
+function menuPreview(session: Session, lang: Lang) {
+  const preview = engine(lang).runFrom(MAIN_MENU, session);
+  return respond({
+    sessionId: session.id, messages: preview.messages, awaiting: preview.session.awaiting, canGoBack: false, full: true,
+  }, lang);
+}
+
+function alreadyAtMenu(session: Session): boolean {
+  return session.awaiting?.kind === "buttons" && session.awaiting.flowId === MAIN_MENU.flow && session.awaiting.nodeId === MAIN_MENU.node;
 }
 
 /** Verlauf einer bestehenden Session laden (oder eine neue starten). */
@@ -89,6 +106,8 @@ export async function GET(request: Request) {
     const { session, messages } = await startFresh(lang, id);
     return respond({ sessionId: id, messages, awaiting: session.awaiting, canGoBack: false, full: true }, lang);
   }
+
+  if (!termsAccepted(existing)) return menuPreview(existing, lang);
 
   return respond({
     sessionId: existing.id,
@@ -115,16 +134,37 @@ export async function POST(request: Request) {
     const id = randomUUID();
     // Wer die AGB schon akzeptiert hat, wird beim Neustart nicht erneut gefragt.
     const previous = store.load(sessionId);
-    const accepted = previous?.tags.includes("AGB_ACCEPTED") || previous?.fields[AGB_FIELD] === true;
+    const accepted = termsAccepted(previous);
     if (body.clear) store.deleteSession(sessionId);
     const { session, messages } = await startFresh(lang, id, accepted ? { [AGB_FIELD]: true } : {});
     return respond({ sessionId: id, messages, awaiting: session.awaiting, canGoBack: false, full: true }, lang);
   }
 
-  const current = store.load(sessionId);
+  let current = store.load(sessionId);
   if (!current) {
     const { session, messages } = await startFresh(lang, sessionId);
     return respond({ sessionId, messages, awaiting: session.awaiting, canGoBack: false, full: true }, lang);
+  }
+
+  // A visible menu is only a preview until consent is explicitly confirmed.
+  // Button indexes and keywords cannot advance an unaccepted chat or invoke
+  // external actions. In particular the first menu button is NOT acceptance.
+  const wasUnaccepted = !termsAccepted(current);
+  if (wasUnaccepted) {
+    if (body.acceptTerms !== true) return menuPreview(current, lang);
+    if (request.headers.get("sec-fetch-site") === "cross-site" || !(request.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) {
+      return NextResponse.json({ error: "Ungueltiger Request-Body" }, { status: 400 });
+    }
+    const onMenu = alreadyAtMenu(current);
+    const accepted = acceptTerms(current);
+    const menu = engine(lang).runFrom(MAIN_MENU, accepted);
+    current = menu.session;
+    store.save(current);
+    // Existing pre-change sessions keep their records; append the menu once.
+    if (!onMenu) store.appendMessages(sessionId, menu.messages);
+  }
+  if (body.acceptTerms === true && typeof body.buttonIndex !== "number" && !body.text && !body.back) {
+    return respond({ sessionId, messages: store.history(sessionId), awaiting: current.awaiting, canGoBack: store.hasSnapshot(sessionId), full: true }, lang);
   }
 
   if (body.back) {
@@ -139,11 +179,19 @@ export async function POST(request: Request) {
       }, lang);
     }
     store.truncateMessagesAfter(sessionId, previous.lastMessageId);
-    store.save(previous.session);
+    // Going back is not a withdrawal of the already explicitly given consent.
+    const restored = termsAccepted(current) ? acceptTerms(previous.session) : previous.session;
+    if (restored.awaiting?.flowId === AGB_FLOW && termsAccepted(restored)) {
+      const menu = engine(lang).runFrom(MAIN_MENU, restored);
+      store.save(menu.session);
+      store.appendMessages(sessionId, menu.messages);
+      return respond({ sessionId, messages: store.history(sessionId), awaiting: menu.session.awaiting, canGoBack: store.hasSnapshot(sessionId), full: true }, lang);
+    }
+    store.save(restored);
     return respond({
       sessionId,
       messages: store.history(sessionId),
-      awaiting: previous.session.awaiting,
+      awaiting: restored.awaiting,
       canGoBack: store.hasSnapshot(sessionId),
       full: true,
     }, lang);
@@ -156,7 +204,7 @@ export async function POST(request: Request) {
   try {
     const fields = await accountFields();
     const flowEngine = engine(lang);
-    const accepted = current.tags.includes("AGB_ACCEPTED") || current.fields[AGB_FIELD] === true;
+    const accepted = termsAccepted(current);
     if (body.inlineAssistant === true && accepted && flowEngine.isFreeQuestion(current, body)) {
       const access: InlineAssistantAccess = !fields[ACCOUNT_FIELD] ? "login"
         : !fields[PAYWALL_FIELD] && !membersAllowed() ? "premium"

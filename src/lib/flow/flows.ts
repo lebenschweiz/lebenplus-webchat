@@ -1,4 +1,5 @@
 import type { Button, Flow, Node } from "./types";
+import { TERMS_URL, PRIVACY_URL } from "../legal";
 import { generatedFlows } from "./flows.generated";
 import { DOSSIER_UPLOAD_LABEL, DOSSIER_UPLOAD_TEXT, DOSSIER_UPLOAD_URL, isDossierUploadUrl } from "./dossier";
 
@@ -24,7 +25,7 @@ export const ACCOUNT_FIELD = "_accountEmail";
 const VERIFY_FLOW = "content20251123151913_895281"; // GW_Verify_Subscription
 const VERIFY_SUCCESS_NODE = "25748c95-748f-4dd3-9ecf-68d65d22b655";
 const VERIFY_UNKNOWN_NODE = "1814af77-2ec3-4829-9b42-ae12dcc0581a";
-const MAIN_MENU: { flow: string; node: string } = { flow: "tg_welcome", node: "e3782805-c16a-4fbc-844b-0fe61078a0c3" };
+export const MAIN_MENU: { flow: string; node: string } = { flow: "tg_welcome", node: "e3782805-c16a-4fbc-844b-0fe61078a0c3" };
 
 /** Telegram-Zahlungsbot aus dem Original; im Web übernimmt das die Kontoseite. */
 const PAYMENT_BOT_URL = "https://t.me/lebenplus_bot";
@@ -95,8 +96,8 @@ const GROUP_LINK_TEXT = /^Über folgenden Link kommst du zur Chat\w* \[(.+?) - L
 
 /** Rechtstexte: die alten Pfade auf lebenplus-community.ch liefern einen Fehler. */
 const LEGAL_LINKS: Record<string, string> = {
-  "https://lebenplus-community.ch/allgemeine-geschaftsbedingungen": "https://lebenplus-community.ch/agb.html",
-  "https://lebenplus-community.ch/datenschutzerklarung": "https://lebenplus-community.ch/datenschutz.html",
+  "https://lebenplus-community.ch/allgemeine-geschaftsbedingungen": TERMS_URL,
+  "https://lebenplus-community.ch/datenschutzerklarung": PRIVACY_URL,
 };
 /** Weitere Links auf alte Netlify-Seiten, die jetzt als Tool in der App laufen. */
 const NETLIFY_TOOLS: Record<string, string> = {
@@ -107,9 +108,9 @@ const LABEL_FIXES: Record<string, string> = {
   "Ärtze ": "Ärzte",
 };
 
-const AGB_FLOW = "content20260412075556_969985"; // 00 - AGB GATE
+export const AGB_FLOW = "content20260412075556_969985"; // 00 - AGB GATE
 const AGB_ACCEPT_ACTION = "eacd5d64-a3f3-4d5e-8925-183c80041ea2";
-const AGB_ACCEPT_TAG = "AGB_ACCEPTED";
+export const AGB_ACCEPT_TAG = "AGB_ACCEPTED";
 /** Übersteht "Neu starten": die Chat-Route reicht das Feld in die neue Session weiter. */
 export const AGB_FIELD = "_agbAccepted";
 const AGB_CHECK_NODE = "web-agb-check";

@@ -14,6 +14,7 @@ import { ArrowDown, ArrowLeft, Close, ExternalLink, Home, Paperclip, Refresh, Se
 import { BrandMark, Wordmark } from "./Brand";
 import ThemeToggle from "./ThemeToggle";
 import { useT } from "./LangProvider";
+import { TERMS_URL, PRIVACY_URL } from "@/lib/legal";
 
 type Awaiting = null | { kind: "buttons" | "text" };
 type Choices = Extract<OutMessage, { kind: "choices" }>;
@@ -28,8 +29,13 @@ interface ChatResponse {
   /** true = kompletter Verlauf statt nur der Ergänzung. */
   full?: boolean;
   inlineAssistant?: InlineAssistantAccess;
+  termsRequired?: boolean;
   error?: string;
 }
+
+type PendingTerms =
+  | { kind: "request"; body: Record<string, unknown>; optimistic?: OutMessage }
+  | { kind: "link"; href: string };
 
 /** Der Delay-Node der Engine kommt als System-Notice durch. */
 function typingSeconds(message: OutMessage): number | null {
@@ -63,6 +69,8 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [atBottom, setAtBottom] = useState(true);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [termsRequired, setTermsRequired] = useState(true);
+  const [pendingTerms, setPendingTerms] = useState<PendingTerms | null>(null);
   const [aiConsent, setAiConsent] = useState(false);
   const [pendingAi, setPendingAi] = useState<string | null>(null);
   const aiHistory = useRef<ChatTurn[]>([]);
@@ -136,7 +144,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
 
   const send = useCallback(
     async (body: Record<string, unknown>, optimistic?: OutMessage) => {
-      if (requestLock.current) return;
+      if (requestLock.current) return false;
       requestLock.current = true;
       setBusy(true);
       setError(null);
@@ -152,6 +160,22 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
         });
         const data = (await response.json()) as ChatResponse;
         if (!response.ok) throw new Error(t(data.error ?? "Unbekannter Fehler"));
+        setTermsRequired(data.termsRequired !== false);
+
+        // A reset/expired session may require consent again; never redirect
+        // or send an AI request based on a stale accepted UI state.
+        if (data.termsRequired && (body.acceptTerms === true || typeof body.text === "string" || typeof body.buttonIndex === "number")) {
+          setMessages(data.messages.filter((m) => typingSeconds(m) === null));
+          setAwaiting(data.awaiting ?? null);
+          setCanGoBack(Boolean(data.canGoBack));
+          if (typeof body.text === "string") setDraft(body.text);
+          // A menu index can be stale after session expiry; ask the user to
+          // pick again instead of replaying it against a different menu.
+          if (body.acceptTerms !== true && typeof body.text === "string") {
+            setPendingTerms({ kind: "request", body, optimistic });
+          }
+          return false;
+        }
 
         if (data.inlineAssistant) {
           // The server did not advance or persist the flow. Restore its menu choices.
@@ -170,7 +194,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
           } else {
             await runInlineAssistant(question);
           }
-          return;
+          return true;
         }
         if (data.full) {
           aiHistory.current = [];
@@ -183,10 +207,12 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
         }
         setAwaiting(data.awaiting ?? null);
         setCanGoBack(Boolean(data.canGoBack));
+        return true;
       } catch (e) {
         setError(e instanceof Error ? t(e.message) : t("Verbindung fehlgeschlagen"));
         if (optimistic) setMessages((prev) => prev.filter((m) => m !== optimistic));
         setAwaiting(previousAwaiting);
+        return false;
       } finally {
         requestLock.current = false;
         setBusy(false);
@@ -206,6 +232,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
         aiHistory.current = [];
         setAiConsent(false);
         setMessages(data.messages.filter((m) => typingSeconds(m) === null));
+        setTermsRequired(data.termsRequired !== false);
         setAwaiting(data.awaiting ?? null);
         setCanGoBack(Boolean(data.canGoBack));
       } catch {
@@ -241,13 +268,45 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
     return awaiting?.kind === "buttons" && last?.kind === "choices" ? (last as Choices) : null;
   }, [messages, awaiting]);
 
+  function requestAction(body: Record<string, unknown>, optimistic?: OutMessage) {
+    if (busy || !loaded || pendingTerms || pendingAi || requestLock.current) return;
+    if (termsRequired) setPendingTerms({ kind: "request", body, optimistic });
+    else void send(body, optimistic);
+  }
+
+  function guardedLink(event: React.MouseEvent<HTMLAnchorElement>, href: string) {
+    // Public read-only instructions and the two legal documents need no gate.
+    if (href === "/anleitung" || href === TERMS_URL || href === PRIVACY_URL) return;
+    if (!loaded || pendingTerms || pendingAi || busy || termsRequired) {
+      event.preventDefault();
+      if (loaded && !pendingTerms && !pendingAi && !busy && termsRequired) setPendingTerms({ kind: "link", href });
+    }
+  }
+
+  function cancelTerms() {
+    if (pendingTerms?.kind === "request" && typeof pendingTerms.body.text === "string") setDraft(pendingTerms.body.text);
+    setPendingTerms(null);
+  }
+
+  async function confirmTerms() {
+    if (!pendingTerms || requestLock.current) return;
+    const action = pendingTerms;
+    setPendingTerms(null);
+    if (action.kind === "link") {
+      if (await send({ acceptTerms: true })) window.location.assign(action.href);
+    } else {
+      const ok = await send({ ...action.body, acceptTerms: true }, action.optimistic);
+      if (!ok && typeof action.body.text === "string") setDraft(action.body.text);
+    }
+  }
+
   function submit(event: React.FormEvent) {
     event.preventDefault();
     const text = draft.trim();
-    if (!text || busy || pendingAi || requestLock.current) return;
+    if (!text || busy || pendingTerms || pendingAi || requestLock.current) return;
     setDraft("");
     setAtBottom(true);
-    void send({ text, inlineAssistant: true }, { role: "user", kind: "text", text });
+    requestAction({ text, inlineAssistant: true }, { role: "user", kind: "text", text });
   }
 
   function choose(index: number, button: { label: string; url?: string }) {
@@ -257,19 +316,20 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
     // Nachricht. Die Auswahl bleibt dadurch unverändert stehen, statt die
     // vorherige Bot-Nachricht ein zweites Mal auszugeben.
     if (button.url) return;
-    void send({ buttonIndex: index }, { role: "user", kind: "text", text: button.label });
+    requestAction({ buttonIndex: index }, { role: "user", kind: "text", text: button.label });
   }
 
-  const status = busy || typing ? t("schreibt …") : t("Online — antwortet sofort");
-  const navBusy = busy || !loaded || pendingAi !== null;
+  const status = busy || typing ? t("schreibt …") : t("LebenPlus Community");
+  const navBusy = busy || !loaded || pendingTerms !== null || pendingAi !== null;
 
   return (
     <div className="atlas lp-photo lp-photo-see relative flex h-dvh flex-col bg-bg">
       <Header
         status={status}
         active={busy || typing}
-        busy={busy || pendingAi !== null}
+        busy={navBusy}
         account={account}
+        onNavigate={guardedLink}
         onReset={() => {
           setAtBottom(true);
           void send({ reset: true });
@@ -279,9 +339,10 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
 
       <nav id="journey">
         <button id="goBack" disabled={navBusy || !canGoBack} onClick={()=>{setAtBottom(true);void send({back:true})}}><ArrowLeft/>{t("Zurück")}</button>
-        <button disabled={navBusy} onClick={()=>{setAtBottom(true);void send({text:"Hauptmenü"},{role:"user",kind:"text",text:t("Hauptmenü")})}}><Home/>{t("Hauptmenü")}</button>
+        <button disabled={navBusy} onClick={()=>{setAtBottom(true);requestAction({text:"Hauptmenü"},{role:"user",kind:"text",text:t("Hauptmenü")})}}><Home/>{t("Hauptmenü")}</button>
         <button onClick={()=>{scrollToBottom()}}><ArrowDown/>{t("Antworten")}</button>
       </nav>
+      {pendingTerms && <TermsConsent onCancel={cancelTerms} onConfirm={() => void confirmTerms()} />}
       {pendingAi !== null && (
         <InlineConsent
           onCancel={() => {
@@ -357,7 +418,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
                   href={normaliseUrl(button.url)}
                   target={internal ? undefined : "_blank"}
                   rel={internal ? undefined : "noopener noreferrer"}
-                  onClick={() => choose(index, button)}
+                  onClick={(event) => { guardedLink(event, normaliseUrl(button.url!)); if (!event.defaultPrevented) choose(index, button); }}
                   style={delay}
                   className={[
                     ...shared,
@@ -394,7 +455,8 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
         draft={draft}
         setDraft={setDraft}
         onSubmit={submit}
-        busy={busy || !loaded || pendingAi !== null}
+        busy={navBusy}
+        onNavigate={guardedLink}
         aiConsent={aiConsent}
         onDisableAi={() => { setAiConsent(false); aiHistory.current = []; }}
         awaitingText={awaiting?.kind === "text"}
@@ -416,6 +478,7 @@ function Header({
   account,
   onReset,
   onClear,
+  onNavigate,
 }: {
   status: string;
   active: boolean;
@@ -423,6 +486,7 @@ function Header({
   account: ChatAccount | null;
   onReset: () => void;
   onClear: () => void;
+  onNavigate: (event: React.MouseEvent<HTMLAnchorElement>, href: string) => void;
 }) {
   const t = useT();
   return (
@@ -435,11 +499,7 @@ function Header({
             <Wordmark height={14} className="lp-community-only my-1" />
           </h1>
           <p className="flex items-center gap-1.5 truncate text-xs text-muted">
-            <span
-              className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 ${
-                active ? "" : "animate-ring"
-              }`}
-            />
+            {active && <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />}
             {status}
           </p>
         </div>
@@ -452,6 +512,7 @@ function Header({
         </IconButton>
         <Link
           href="/gruppen"
+          onClick={(event) => onNavigate(event, "/gruppen")}
           title={t("Chatgruppen")}
           aria-label={t("Chatgruppen")}
           className="grid h-9 w-9 place-items-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-ink"
@@ -460,27 +521,20 @@ function Header({
         </Link>
         {/* Auf schmalen Handys fehlt im Chat-Kopf der Platz; dort sitzt der Darstellungs-Knopf auf Login-, Konto- und Gruppenseite. */}
         <ThemeToggle className="relative hidden sm:block" />
-        <AccountLink account={account} />
-      </div>
-      <div className="mx-auto max-w-2xl px-4 pb-2 sm:px-6">
-        <Link href="/assistent" className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-semibold text-ink transition hover:border-accent">
-          <span aria-hidden="true" className="text-accent">✦</span>
-          <span className="flex-1">{t("KI-Assistent")}</span>
-          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] text-muted">{t("KI · Beta")}</span>
-          <span aria-hidden="true" className="text-accent">→</span>
-        </Link>
+        <AccountLink account={account} onNavigate={onNavigate} />
       </div>
     </header>
   );
 }
 
 /** Anmelden bzw. Konto — normale Navigation, der Chatverlauf bleibt erhalten. */
-function AccountLink({ account }: { account: ChatAccount | null }) {
+function AccountLink({ account, onNavigate }: { account: ChatAccount | null; onNavigate: (event: React.MouseEvent<HTMLAnchorElement>, href: string) => void }) {
   const t = useT();
   if (!account) {
     return (
       <a
         href="/login"
+        onClick={(event) => onNavigate(event, "/login")}
         className="ml-1 rounded-full bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-accent-fg transition hover:bg-accent-hover"
       >
         {t("Anmelden")}
@@ -491,6 +545,7 @@ function AccountLink({ account }: { account: ChatAccount | null }) {
   return (
     <a
       href="/konto"
+      onClick={(event) => onNavigate(event, "/konto")}
       title={label}
       aria-label={label}
       className="relative grid h-9 w-9 place-items-center rounded-lg text-muted transition hover:bg-surface-2 hover:text-ink"
@@ -650,6 +705,7 @@ function Composer({
   setDraft,
   onSubmit,
   busy,
+  onNavigate,
   aiConsent,
   onDisableAi,
   awaitingText,
@@ -660,6 +716,7 @@ function Composer({
   setDraft: (v: string) => void;
   onSubmit: (e: React.FormEvent) => void;
   busy: boolean;
+  onNavigate: (event: React.MouseEvent<HTMLAnchorElement>, href: string) => void;
   aiConsent: boolean;
   onDisableAi: () => void;
   awaitingText: boolean;
@@ -688,7 +745,8 @@ function Composer({
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             disabled={busy}
-            placeholder={awaitingText ? t("Nachricht schreiben …") : t("… oder frei fragen (KI)")}
+            placeholder={awaitingText ? t("Nachricht schreiben …") : t("Frage stellen …")}
+            aria-label={awaitingText ? t("Nachricht schreiben …") : t("Frage stellen …")}
             enterKeyHint="send"
             className="min-w-0 flex-1 rounded-full border border-line bg-surface-2 px-4 py-2.5 text-[15px] text-ink placeholder:text-faint transition focus:border-accent focus:bg-surface focus:outline-none disabled:opacity-60"
           />
@@ -701,8 +759,45 @@ function Composer({
             <Send />
           </button>
         </form>
+        <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-2 text-xs text-muted">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <a href={TERMS_URL} target="_blank" rel="noopener noreferrer" className="rounded hover:text-ink focus-visible:outline-2 focus-visible:outline-accent">{t("AGB")}</a>
+            <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="rounded hover:text-ink focus-visible:outline-2 focus-visible:outline-accent">{t("Datenschutz")}</a>
+          </div>
+          <Link href="/assistent" onClick={(event) => onNavigate(event, "/assistent")} className="inline-flex items-center gap-1.5 rounded font-medium hover:text-ink focus-visible:outline-2 focus-visible:outline-accent">
+            <span aria-hidden="true">✦</span>{t("KI-Assistent")}
+          </Link>
+        </div>
       </div>
     </div>
+  );
+}
+
+/* --------------------------------------------------- Einmalige AGB-Zustimmung */
+
+function TermsConsent({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) {
+  const t = useT();
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const element = dialog.current;
+    if (element && !element.open) element.showModal();
+    return () => { if (element?.open) element.close(); };
+  }, []);
+  return (
+    <dialog ref={dialog} aria-labelledby="terms-title" aria-describedby="terms-desc"
+      onCancel={(event) => { event.preventDefault(); onCancel(); }}
+      className="fixed inset-0 m-auto w-[calc(100%_-_2rem)] max-w-md max-h-[calc(100%_-_2rem)] overflow-y-auto rounded-2xl border border-line bg-surface p-5 text-ink shadow-[var(--shadow-lg)] backdrop:bg-black/60 sm:p-6">
+      <h2 id="terms-title" className="text-lg font-semibold tracking-tight">{t("Einmalige Zustimmung")}</h2>
+      <p id="terms-desc" className="mt-3 text-sm leading-relaxed text-muted">{t("Damit du den Chat und die Funktionen nutzen kannst, bestätige bitte einmal unsere AGB und Datenschutzbestimmungen. Du kannst das Hauptmenü vorher in Ruhe ansehen.")}</p>
+      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-accent">
+        <a href={TERMS_URL} target="_blank" rel="noopener noreferrer" className="underline">{t("AGB ansehen")}</a>
+        <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="underline">{t("Datenschutz ansehen")}</a>
+      </div>
+      <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row">
+        <button type="button" autoFocus onClick={onCancel} className="flex-1 rounded-full border border-line-strong px-4 py-2.5 text-sm font-medium text-ink">{t("Abbrechen")}</button>
+        <button type="button" onClick={onConfirm} className="flex-1 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-accent-fg">{t("Ich akzeptiere")}</button>
+      </div>
+    </dialog>
   );
 }
 
