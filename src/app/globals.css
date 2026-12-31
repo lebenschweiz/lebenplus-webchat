@@ -346,6 +346,21 @@ body {
 #topics:has(>:nth-child(8))>*{gap:6px;padding:10px 8px;font-size:13px;font-weight:600;min-height:52px}
 #topics:has(>:nth-child(8)) button:after{display:none}
 }
+/* One scrolling area in chat, with a fixed header/composer inside the
+   visual viewport. The remaining pages use normal document scrolling. */
+.lp-chat-viewport {
+  position: fixed;
+  inset-inline: 0;
+  top: var(--lp-chat-top, 0px);
+  height: 100vh;
+  height: var(--lp-chat-height, 100dvh);
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.lp-chat-viewport .dialogue {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
 .atlas header,.compose,#journey{background:var(--surface);flex:none}
 .atlas header>div:first-child{max-width:900px;padding-block:14px}
 #journey{display:flex;justify-content:center;gap:8px;padding:7px 8px 10px;border-bottom:1px solid var(--border);color:var(--text)}
@@ -383,6 +398,13 @@ body {
 #journey button{min-height:34px}
 .atlas .compose form{padding-block:3px}
 }
+/* The iOS keyboard changes visualViewport.height, not necessarily the
+   dimensions used by CSS media queries. Compact the same fixed chrome. */
+.atlas[data-compact="true"] header>div:first-child{padding-block:3px}
+.atlas[data-compact="true"] #journey{padding:2px}
+.atlas[data-compact="true"] #journey button{min-height:34px}
+.atlas[data-compact="true"] .compose form{padding-block:3px}
+
 @media(prefers-reduced-motion:reduce){.atlas *{animation:none!important;scroll-behavior:auto!important}
 }
 #topics>*{background:var(--surface-2);color:var(--accent);border-color:var(--border-strong)}
