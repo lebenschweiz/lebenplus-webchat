@@ -15,8 +15,9 @@ import { BrandMark, Wordmark } from "./Brand";
 import ThemeToggle from "./ThemeToggle";
 import { useT } from "./LangProvider";
 import { TERMS_URL, PRIVACY_URL } from "@/lib/legal";
+import { PREVIEW_TOPICS } from "@/lib/preview";
 
-type Awaiting = null | { kind: "buttons" | "text" };
+type Awaiting = null | { kind: "buttons" | "text"; flowId?: string; nodeId?: string };
 type Choices = Extract<OutMessage, { kind: "choices" }>;
 // KI turns exist only in this component's memory. They never enter flow storage.
 type DisplayMessage = OutMessage & { inlineAI?: boolean; aiSources?: Reference[]; aiIncomplete?: boolean };
@@ -30,6 +31,7 @@ interface ChatResponse {
   full?: boolean;
   inlineAssistant?: InlineAssistantAccess;
   termsRequired?: boolean;
+  loginRequired?: boolean;
   error?: string;
 }
 
@@ -159,6 +161,10 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
           body: JSON.stringify(body),
         });
         const data = (await response.json()) as ChatResponse;
+        if (response.status === 401 || data.loginRequired) {
+          window.location.assign("/login");
+          return false;
+        }
         if (!response.ok) throw new Error(t(data.error ?? "Unbekannter Fehler"));
         setTermsRequired(data.termsRequired !== false);
 
@@ -229,12 +235,32 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
         const response = await fetch("/api/chat");
         const data = (await response.json()) as ChatResponse;
         if (cancelled) return;
+        if (response.status === 401 || data.loginRequired) {
+          window.location.assign("/login");
+          return;
+        }
+        if (!response.ok) throw new Error("Chat konnte nicht geladen werden.");
         aiHistory.current = [];
         setAiConsent(false);
         setMessages(data.messages.filter((m) => typingSeconds(m) === null));
         setTermsRequired(data.termsRequired !== false);
         setAwaiting(data.awaiting ?? null);
         setCanGoBack(Boolean(data.canGoBack));
+        const url = new URL(window.location.href);
+        const requested = PREVIEW_TOPICS.find((topic) => topic.id === url.searchParams.get("start"));
+        if (requested) {
+          url.searchParams.delete("start");
+          window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+          if (data.awaiting?.flowId === "tg_welcome" && data.awaiting.nodeId === "e3782805-c16a-4fbc-844b-0fe61078a0c3") {
+            const menu = data.messages.findLast((m) => m.kind === "choices") as Choices | undefined;
+            const index = menu?.buttons.findIndex((button) => !button.url && (requested.localized as readonly string[]).includes(button.label)) ?? -1;
+            if (index >= 0 && menu && data.termsRequired) {
+              setPendingTerms({ kind: "request", body: { buttonIndex: index }, optimistic: { role: "user", kind: "text", text: menu.buttons[index].label } });
+            }
+            // Returning members with existing consent can simply select their
+            // topic in the restored menu; no automatic replay of old actions.
+          }
+        }
       } catch {
         if (!cancelled) setError(t("Chat konnte nicht geladen werden."));
       } finally {
@@ -276,7 +302,7 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
 
   function guardedLink(event: React.MouseEvent<HTMLAnchorElement>, href: string) {
     // Public read-only instructions and the two legal documents need no gate.
-    if (href === "/anleitung" || href === TERMS_URL || href === PRIVACY_URL) return;
+    if (href === "/anleitung" || href === "/login" || href === TERMS_URL || href === PRIVACY_URL) return;
     if (!loaded || pendingTerms || pendingAi || busy || termsRequired) {
       event.preventDefault();
       if (loaded && !pendingTerms && !pendingAi && !busy && termsRequired) setPendingTerms({ kind: "link", href });

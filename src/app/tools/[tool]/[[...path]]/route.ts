@@ -35,8 +35,8 @@ export async function GET(request: Request, ctx: RouteContext<"/tools/[tool]/[[.
   return new Response(body, {
     headers: {
       "Content-Type": file.type,
-      // Nur im Browser des Mitglieds zwischenspeichern, nie in geteilten Caches.
-      "Cache-Control": "private, max-age=300",
+      // Nach dem Abmelden darf ein neuer Aufruf kein geschütztes Tool aus dem Browsercache laden.
+      "Cache-Control": "private, no-store",
       // HTML hängt von der Sprache ab (Cookie lp_lang), siehe addToolChrome.
       Vary: "Cookie",
       "X-Robots-Tag": "noindex",

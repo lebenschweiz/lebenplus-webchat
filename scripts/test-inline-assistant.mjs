@@ -15,9 +15,10 @@ process.env.LP_AI_MONTHLY_USD = "8";
 delete process.env.LP_AI_ACCESS;
 delete process.env.LP_AI_ENABLED;
 let signedIn = true;
+let identity = "member@example.test";
 let premium = true;
-globalThis.inlineUser = () => signedIn ? {id: "inline-test-user", email: "member@example.test"} : null;
-globalThis.inlineFields = () => ({ _accountEmail: signedIn ? "member@example.test" : null, ActiveSubscription: signedIn && premium });
+globalThis.inlineUser = () => signedIn ? {id: "inline-test-user", email: identity} : null;
+globalThis.inlineFields = () => ({ _accountEmail: signedIn ? identity : null, ActiveSubscription: signedIn && premium });
 globalThis.inlinePremium = () => premium;
 const stub = (source) => ({ url: "data:text/javascript," + encodeURIComponent(source), shortCircuit: true });
 const hooks = registerHooks({
@@ -37,7 +38,7 @@ const { POST: chat, GET: getChat } = await import("../src/app/api/chat/route.ts"
 const { POST: assistant } = await import("../src/app/api/assistent/route.ts");
 const { FlowEngine } = await import("../src/lib/flow/engine.ts");
 const { currentFlows } = await import("../src/lib/flow/overrides.ts");
-const { AGB_FIELD } = await import("../src/lib/flow/flows.ts");
+const { AGB_FIELD, ACCOUNT_FIELD } = await import("../src/lib/flow/flows.ts");
 const { translateFlows } = await import("../src/lib/i18n/flows.ts");
 const { store } = await import("../src/lib/store.ts");
 const { db } = await import("../src/lib/db.ts");
@@ -46,7 +47,7 @@ hooks.deregister();
 
 function setup(id, lang = "de", accepted = true) {
   const engine = new FlowEngine(translateFlows(currentFlows(), lang));
-  const {session, messages} = engine.start(id, accepted ? { [AGB_FIELD]: true } : {});
+  const {session, messages} = engine.start(id, { [ACCOUNT_FIELD]: identity, ...(accepted ? { [AGB_FIELD]: true } : {}) });
   store.save(session);
   store.appendMessages(id, messages);
   return {engine, session, messages};
@@ -64,11 +65,44 @@ globalThis.fetch = async (url, init) => {
   return Response.json({status:"completed",usage:{input_tokens:100,output_tokens:50},output:[{type:"message",role:"assistant",content:[{type:"output_text",text:"Suche auf Wohnungsportalen und bereite deine Unterlagen vor. https://erfunden.example/wohnung"}]}]});
 };
 
+test("anonymous preview is minimal, never reads old history or creates a session, and cannot advance via any POST", async () => {
+  const id="guest-existing"; setup(id); const saved=store.load(id), history=store.history(id);
+  signedIn=false;
+  try {
+    const result=await getChat(new Request("http://localhost/api/chat",{headers:{cookie:"chat_session="+id}}));
+    const preview=await result.json();
+    assert.equal(result.status,200);
+    assert.equal(preview.loginRequired,true);
+    assert.equal(preview.sessionId,"");
+    assert.equal(preview.awaiting,null);
+    assert.equal(preview.messages[0].buttons.length,4);
+    assert.ok(preview.messages[0].buttons.every(b=>!b.url));
+    assert.equal(result.headers.get("set-cookie"),null);
+    for (const input of [{buttonIndex:0},{text:"Hauptmenü"},{text:"Frage",inlineAssistant:true},{acceptTerms:true,buttonIndex:0},{back:true},{reset:true},{clear:true}]) {
+      const response=await chat(request(id,input));
+      assert.equal(response.status,401);
+      assert.equal((await response.json()).loginRequired,true);
+      assert.deepEqual(store.load(id),saved);
+      assert.deepEqual(store.history(id),history);
+    }
+  } finally { signedIn=true; }
+  identity="other-member@example.test";
+  try {
+    const result=await (await getChat(new Request("http://localhost/api/chat",{headers:{cookie:"chat_session="+id}}))).json();
+    assert.notEqual(result.sessionId,id);
+    assert.equal(result.termsRequired,true);
+    assert.deepEqual(store.history(id),history);
+    const clear=await (await chat(request(id,{clear:true}))).json();
+    assert.notEqual(clear.sessionId,id);
+    assert.deepEqual(store.load(id),saved);
+  } finally { identity="member@example.test"; }
+});
+
 test("fresh menu preview, explicit agreement and safe first action in all three languages", async () => {
   for (const lang of ["de", "en", "ru"]) {
-    const id = "preview-" + lang;
-    const cookie = "chat_session=" + id + "; lp_lang=" + lang;
+    const cookie = "lp_lang=" + lang;
     const before = await (await getChat(new Request("http://localhost/api/chat",{headers:{cookie}}))).json();
+    const id = before.sessionId;
     assert.equal(before.termsRequired, true);
     assert.equal(before.awaiting.flowId, "tg_welcome");
     assert.ok(before.messages.some(m=>m.kind==="choices" && m.buttons.length>=8));
@@ -144,7 +178,7 @@ test("free question routes to AI without a provider call or changes to SQLite fl
 test("login, premium, disabled AI, and explicit members configuration remain enforced", async () => {
   const id="access"; setup(id); const before=store.history(id);
   const route=async()=> (await (await chat(request(id,{text:"Meine Frage zur Schweiz",inlineAssistant:true}))).json()).inlineAssistant;
-  signedIn=false; assert.equal(await route(),"login"); signedIn=true;
+  signedIn=false; assert.equal((await chat(request(id,{text:"Meine Frage",inlineAssistant:true}))).status,401); signedIn=true;
   premium=false; assert.equal(await route(),"premium");
   process.env.LP_AI_ACCESS="members"; assert.equal(await route(),"ready");
   delete process.env.LP_AI_ACCESS; premium=true;

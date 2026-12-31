@@ -9,6 +9,8 @@ import { assistantEnabled, membersAllowed } from "@/lib/assistant/config";
 import type { InlineAssistantAccess } from "@/lib/assistant/messages";
 import { store } from "@/lib/store";
 import { accountFields, withAccount } from "@/lib/auth/chat";
+import { currentUser } from "@/lib/auth/session";
+import { PREVIEW_TOPICS } from "@/lib/preview";
 import type { OutMessage, Session } from "@/lib/flow/types";
 import { translateFlows, translateMessages } from "@/lib/i18n/flows";
 import { langFromCookieHeader, type Lang } from "@/lib/i18n/lang";
@@ -60,10 +62,11 @@ interface ChatPayload {
   /** true = `messages` ist der komplette Verlauf, nicht nur die Ergaenzung. */
   full?: boolean;
   inlineAssistant?: InlineAssistantAccess;
+  loginRequired?: boolean;
 }
 
 function respond(payload: ChatPayload, lang: Lang) {
-  const response = NextResponse.json({ ...payload, termsRequired: !termsAccepted(store.load(payload.sessionId)), messages: translateMessages(visibleChatHistory(payload.messages), lang) });
+  const response = NextResponse.json({ ...payload, termsRequired: !termsAccepted(store.load(payload.sessionId)), messages: translateMessages(visibleChatHistory(payload.messages), lang) }, { headers: { "Cache-Control": "private, no-store" } });
   response.cookies.set(COOKIE, payload.sessionId, {
     httpOnly: true,
     sameSite: "lax",
@@ -98,11 +101,21 @@ function alreadyAtMenu(session: Session): boolean {
 /** Verlauf einer bestehenden Session laden (oder eine neue starten). */
 export async function GET(request: Request) {
   const lang = langFromCookieHeader(request.headers.get("cookie"));
+  const user = await currentUser();
+  if (!user) {
+    // Never load a private saved chat (even with a stale chat_session cookie).
+    // No new chat state is persisted for anonymous preview visits.
+    return NextResponse.json({
+      sessionId: "", loginRequired: true, termsRequired: true, awaiting: null, canGoBack: false, full: true,
+      messages: [{ role: "bot", kind: "choices", text: "", buttons: PREVIEW_TOPICS.map((topic) => ({ label: translate(lang, topic.label) })) }],
+    }, { headers: { "Cache-Control": "private, no-store" } });
+  }
   const cookie = readCookie(request);
-  const existing = cookie ? store.load(cookie) : null;
+  const saved = cookie ? store.load(cookie) : null;
+  const existing = saved?.fields[ACCOUNT_FIELD] === user.email ? saved : null;
 
   if (!existing) {
-    const id = cookie ?? randomUUID();
+    const id = randomUUID();
     const { session, messages } = await startFresh(lang, id);
     return respond({ sessionId: id, messages, awaiting: session.awaiting, canGoBack: false, full: true }, lang);
   }
@@ -120,6 +133,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   const lang = langFromCookieHeader(request.headers.get("cookie"));
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ loginRequired: true, error: translate(lang, "Bitte melde dich erneut an.") }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
   let body: ChatRequest;
   try {
     body = (await request.json()) as ChatRequest;
@@ -128,19 +143,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Ungueltiger Request-Body" }, { status: 400 });
   }
 
-  const sessionId = readCookie(request) ?? randomUUID();
+  const cookie = readCookie(request);
+  const saved = cookie ? store.load(cookie) : null;
+  const owned = saved?.fields[ACCOUNT_FIELD] === user.email ? saved : null;
+  const sessionId = owned?.id ?? randomUUID();
 
   if (body.reset || body.clear) {
     const id = randomUUID();
     // Wer die AGB schon akzeptiert hat, wird beim Neustart nicht erneut gefragt.
-    const previous = store.load(sessionId);
+    const previous = owned;
     const accepted = termsAccepted(previous);
-    if (body.clear) store.deleteSession(sessionId);
+    if (body.clear && owned) store.deleteSession(sessionId);
     const { session, messages } = await startFresh(lang, id, accepted ? { [AGB_FIELD]: true } : {});
     return respond({ sessionId: id, messages, awaiting: session.awaiting, canGoBack: false, full: true }, lang);
   }
 
-  let current = store.load(sessionId);
+  let current = owned;
   if (!current) {
     const { session, messages } = await startFresh(lang, sessionId);
     return respond({ sessionId, messages, awaiting: session.awaiting, canGoBack: false, full: true }, lang);
@@ -180,7 +198,7 @@ export async function POST(request: Request) {
     }
     store.truncateMessagesAfter(sessionId, previous.lastMessageId);
     // Going back is not a withdrawal of the already explicitly given consent.
-    const restored = termsAccepted(current) ? acceptTerms(previous.session) : previous.session;
+    const restored = withAccount(termsAccepted(current) ? acceptTerms(previous.session) : previous.session, await accountFields());
     if (restored.awaiting?.flowId === AGB_FLOW && termsAccepted(restored)) {
       const menu = engine(lang).runFrom(MAIN_MENU, restored);
       store.save(menu.session);
@@ -240,5 +258,5 @@ function readCookie(request: Request): string | null {
   const header = request.headers.get("cookie");
   if (!header) return null;
   const match = header.match(new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`));
-  return match ? decodeURIComponent(match[1]) : null;
+  try { return match ? decodeURIComponent(match[1]) : null; } catch { return null; }
 }

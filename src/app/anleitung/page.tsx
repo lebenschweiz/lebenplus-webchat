@@ -29,7 +29,7 @@ const STEPS: { title: string; text: string; image?: string; alt?: string; wide?:
   },
   {
     title: "Einmal zustimmen",
-    text: "Beim ersten gewählten Thema oder bei der Anmeldung kannst du unsere AGB und Datenschutzbestimmungen einmalig bestätigen. Das Hauptmenü kannst du vorher ansehen.",
+    text: "Nach der Anmeldung bestätigst du beim ersten gewählten Thema einmalig unsere AGB und Datenschutzbestimmungen. Die Vorschau kannst du vorher ansehen.",
   },
   {
     title: "Schritt für Schritt weiter",
