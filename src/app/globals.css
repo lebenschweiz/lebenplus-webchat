@@ -338,3 +338,55 @@ body {
   --lp-photo-wide: url("/bilder/schweiz/stanserhorn.webp");
   --lp-photo-tall: url("/bilder/schweiz/alpweide.webp");
 }
+
+#topics span{flex:1}
+#topics svg:first-child{color:var(--accent);flex:none}
+.dialogue .animate-msg:first-child>div:last-child{font-size:clamp(17px,2vw,23px);font-weight:600;letter-spacing:-.025em}
+ @media(min-width:365px) and (max-width:620px){#topics:has(>:nth-child(8)){grid-template-columns:repeat(2,minmax(0,1fr))}
+#topics:has(>:nth-child(8))>*{gap:6px;padding:10px 8px;font-size:13px;font-weight:600;min-height:52px}
+#topics:has(>:nth-child(8)) button:after{display:none}
+}
+.atlas header,.compose,#journey{background:var(--surface);flex:none}
+.atlas header>div:first-child{max-width:900px;padding-block:14px}
+.atlas header>div:nth-child(2){max-width:900px}
+.atlas header>div:nth-child(2) a{background:var(--surface-2);min-height:42px}
+#journey{display:flex;justify-content:center;gap:8px;padding:7px 8px 10px;border-bottom:1px solid var(--border);color:var(--text)}
+#journey button{display:flex;justify-content:center;align-items:center;gap:7px;border:1px solid var(--border);border-radius:12px;min-height:44px;font-size:14px;font-weight:600;flex:1;max-width:277px}
+#journey button:nth-child(2){background:var(--accent);color:var(--accent-fg)}
+#journey button:disabled{opacity:.5}
+.dialogue{min-height:0}
+.dialogue>div,.compose>div{max-width:900px}
+.dialogue .animate-msg>div:last-child{border-radius:16px;padding:17px 20px;font-size:16px}
+.dialogue>div{padding-top:28px}
+#topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 0 36px}
+#topics>*{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);padding:14px 18px;border-radius:14px;min-height:60px;box-shadow:0 5px 16px rgb(0 0 0 / .14);font-size:15px;font-weight:600}
+#topics span{overflow-wrap:anywhere}
+#topics button:after{content:'›';font-size:24px;color:var(--accent);line-height:1}
+#topics>*:hover,#journey button:enabled:hover{border-color:var(--accent-hover);box-shadow:inset 0 0 0 1px var(--accent-hover)}
+.atlas .compose input{font-size:16px;min-height:46px;border-radius:14px}
+.atlas .compose button[type=submit]{width:46px;height:46px}
+.atlas .compose form{padding-block:9px}
+.atlas .compose{padding-bottom:env(safe-area-inset-bottom)}
+@media(max-width:620px){.atlas header>div:first-child{padding:8px;gap:3px}
+.atlas header>div:nth-child(2){padding:0 9px 5px}
+.atlas header>div:first-child>button{width:33px}
+.atlas header .lp-wordmark{max-width:100%;object-fit:contain;object-position:left}
+.atlas header>div:first-child>div>p{font-size:10px}
+.atlas header a{padding-inline:8px}
+#journey{gap:4px;padding:4px 8px 8px}
+#journey button{font-size:12px;gap:3px}
+#topics{grid-template-columns:1fr;margin:10px 0;gap:7px}
+#topics>*{padding:10px 14px;min-height:48px;font-size:14px}
+.dialogue>div{padding:12px}
+.dialogue .animate-msg>div:last-child{padding:12px;font-size:15px}
+.compose>div{padding-inline:10px}
+}
+@media(max-height:530px){.atlas header>div:nth-child(2){display:none}
+.atlas header>div:first-child{padding-block:3px}
+#journey{padding:2px}
+#journey button{min-height:34px}
+.atlas .compose form{padding-block:3px}
+}
+@media(prefers-reduced-motion:reduce){.atlas *{animation:none!important;scroll-behavior:auto!important}
+}
+#topics>*{background:var(--surface-2);color:var(--accent);border-color:var(--border-strong)}
