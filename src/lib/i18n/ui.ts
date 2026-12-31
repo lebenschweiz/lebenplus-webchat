@@ -7,6 +7,8 @@ import type { Lang } from "./lang";
  * Die Chat-Inhalte selbst stehen in flows-ru.ts und flows-en.ts.
  */
 const RU: Record<string, string> = {
+  "Perspektivgespräch buchen": "Записаться на консультацию",
+  "Kostenlos und unverbindlich mit dem LebenPlus-Team.": "Бесплатно и без обязательств, с командой LebenPlus.",
   "Dein Neustart in der Schweiz": "Твой новый старт в Швейцарии",
   "Willkommen bei LebenPlus": "Добро пожаловать в LebenPlus",
   "Orientierung und praktische Hilfe für deinen Weg in die Schweiz.": "Поддержка и практическая помощь на твоём пути в Швейцарию.",
@@ -248,6 +250,8 @@ const RU: Record<string, string> = {
 
 /** Englisch: gleiche Schlüssel wie RU. */
 const EN: Record<string, string> = {
+  "Perspektivgespräch buchen": "Book a consultation",
+  "Kostenlos und unverbindlich mit dem LebenPlus-Team.": "Free and non-binding, with the LebenPlus team.",
   "Dein Neustart in der Schweiz": "Your new start in Switzerland",
   "Willkommen bei LebenPlus": "Welcome to LebenPlus",
   "Orientierung und praktische Hilfe für deinen Weg in die Schweiz.": "Guidance and practical help on your way to Switzerland.",

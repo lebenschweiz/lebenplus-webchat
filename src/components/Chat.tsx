@@ -13,6 +13,7 @@ import RichText from "./RichText";
 import { ArrowDown, ArrowLeft, Close, ExternalLink, Home, Paperclip, Refresh, Send, Trash, User, Users } from "./icons";
 import { BrandMark, Wordmark } from "./Brand";
 import ThemeToggle from "./ThemeToggle";
+import PerspectiveBooking from "./PerspectiveBooking";
 import { useT } from "./LangProvider";
 import { TERMS_URL, PRIVACY_URL } from "@/lib/legal";
 import { PREVIEW_TOPICS } from "@/lib/preview";
@@ -278,7 +279,8 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
     if (area && area.scrollHeight-area.scrollTop-area.clientHeight<2 && !typing) return;
     const last=area?.querySelector('#topics');
     if (area && last) {
-      const bubble=last.previousElementSibling || last;
+      const previous = last.previousElementSibling;
+      const bubble = (previous?.id === "perspective-booking" ? previous.previousElementSibling : previous) || last;
       area.scrollTop+=bubble.getBoundingClientRect().top-area.getBoundingClientRect().top-14;
     } else scrollToBottom(messages.length > 3 ? "smooth" : "auto");
   }, [messages, typing, atBottom, scrollToBottom, awaiting]);
@@ -422,6 +424,9 @@ export default function Chat({ account }: { account: ChatAccount | null }) {
           })}
 
           {typing && <TypingBubble />}
+          {choices && awaiting?.flowId === "tg_welcome" && awaiting.nodeId === "e3782805-c16a-4fbc-844b-0fe61078a0c3" && (
+            <div id="perspective-booking" className="mt-4 min-[621px]:ml-9"><PerspectiveBooking /></div>
+          )}
         {choices && (
           <div id="topics">
             {choices.buttons.map((button, index) => {

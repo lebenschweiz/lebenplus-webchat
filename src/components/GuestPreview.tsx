@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { BrandMark, Wordmark } from "./Brand";
 import ThemeToggle from "./ThemeToggle";
+import PerspectiveBooking from "./PerspectiveBooking";
 import { useT } from "./LangProvider";
 import { User } from "./icons";
 import { TERMS_URL, PRIVACY_URL } from "@/lib/legal";
@@ -45,6 +46,8 @@ export default function GuestPreview() {
             <p className="text-xs text-muted">{t("Per E-Mail-Code, ohne Passwort.")}</p>
           </div>
         </section>
+
+        <div className="mt-4"><PerspectiveBooking /></div>
 
         <section aria-labelledby="preview-heading" className="mt-7 sm:mt-9">
           <div className="mb-3 flex items-baseline justify-between gap-3">
