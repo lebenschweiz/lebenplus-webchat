@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { db } from "../db";
 import { AUTH_COOKIE_MAX_AGE_S } from "./cookie";
+import { addAppSignup } from "../mail/contacts";
 
 /**
  * Nutzerkonten, Login-Links und Anmelde-Sessions.
@@ -139,6 +140,9 @@ export function upsertUser(email: string, profile: { name?: string | null; googl
     profile.googleSub ?? null,
     new Date().toISOString(),
   );
+  // Neue Anmeldung: in Brevo, Liste «App-Nutzer». Läuft im Hintergrund und
+  // bremst oder verhindert den Login nie.
+  void addAppSignup(normalised, profile.name);
   return getUser(id)!;
 }
 
