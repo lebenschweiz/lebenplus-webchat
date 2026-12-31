@@ -1,5 +1,6 @@
 import Link from "next/link";
-import AccountShell, { Notice, primaryButton } from "@/components/AccountShell";
+import { redirect } from "next/navigation";
+import AccountShell, { primaryButton } from "@/components/AccountShell";
 import { currentUser } from "@/lib/auth/session";
 import { isPremium } from "@/lib/billing";
 import { GROUPS, groupAccess } from "@/lib/groups";
@@ -12,7 +13,8 @@ export async function generateMetadata() {
 
 export default async function GroupsPage() {
   const user = await currentUser();
-  const premium = user ? await isPremium(user) : false;
+  if (!user) redirect("/login?next=/gruppen");
+  const premium = await isPremium(user);
   const { t } = await getT();
 
   return (
@@ -20,14 +22,6 @@ export default async function GroupsPage() {
       <p className="mb-5 text-sm text-muted">
         {t("Tausch dich mit anderen aus, die denselben Weg in die Schweiz gehen. Die Gruppen ersetzen die bisherigen Telegram-Gruppen.")}
       </p>
-      {!user && (
-        <>
-          <Notice>{t("Für die Gruppen musst du angemeldet sein.")}</Notice>
-          <Link href="/login?next=/gruppen" className={`${primaryButton} mb-6`}>
-            {t("Anmelden")}
-          </Link>
-        </>
-      )}
       <Link href="/assistent" className={`${primaryButton} mb-4`}>✦ {t("KI-Assistent")}</Link>
       <ul className="flex flex-col gap-2">
         {GROUPS.map((group) => {

@@ -7,8 +7,8 @@ export { AUTH_COOKIE, secureCookies };
 /**
  * Anmelde-Cookie lesen und schreiben.
  *
- * Getrennt vom Chat-Cookie: der Chat funktioniert auch ohne Konto, das Konto
- * entscheidet nur, ob die Premiumzweige freigeschaltet sind.
+ * Getrennt vom Chat-Cookie: Nur ein serverseitig verifiziertes Konto darf
+ * Chat und Werkzeuge nutzen. Premiumrechte bleiben davon getrennt.
  */
 /**
  * Oeffentliche Basis-Adresse der App, fuer Links in Mails und die

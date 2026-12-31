@@ -4,6 +4,7 @@ import { AppChallengeInput, GoogleLoginLink } from "@/components/NativeLogin";
 import { googleEnabled } from "@/lib/auth/google";
 import { currentUser, safeNext } from "@/lib/auth/session";
 import { getT } from "@/lib/i18n/server";
+import { PREVIEW_LOGIN_COPY } from "@/lib/preview";
 
 export async function generateMetadata() {
   const { t } = await getT();
@@ -32,7 +33,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <AccountShell title={t("Anmelden")}>
       <h2 className="text-xl font-semibold tracking-tight text-ink">{t("Bei Lebenplus anmelden")}</h2>
       <p className="mt-1.5 mb-6 text-sm text-muted">
-        {t("Mitglieder schalten mit ihrem Konto alle Premiuminhalte im Chat frei. Ein Passwort brauchst du nicht.")}
+        {t(PREVIEW_LOGIN_COPY)} {t("Ein Passwort brauchst du nicht.")}
       </p>
 
       {error && <Notice tone="error">{error}</Notice>}
