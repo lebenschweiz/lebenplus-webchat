@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { BrandMark } from "./Brand";
 import { ArrowLeft, Refresh, Send } from "./icons";
 import ThemeToggle from "./ThemeToggle";
+import TopicBanner from "./TopicBanner";
 import { useT } from "./LangProvider";
 import { MAX_QUESTION_LENGTH, MAX_HISTORY_BYTES } from "@/lib/assistant/config";
 import type { ChatTurn, AssistantError } from "@/lib/assistant/messages";
@@ -90,8 +91,8 @@ export default function AssistantChat({ enabled }: { enabled: boolean }) {
         <div className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-6 sm:px-6">
           {messages.length === 0 && (
             <section className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-sm)]">
-              <div className="mb-4 flex items-center gap-3"><BrandMark size={40} round /><span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-ink">{t("KI · Beta")}</span></div>
-              <h2 className="text-xl font-semibold tracking-tight text-ink">{t("Dein persönlicher Schweiz-Assistent")}</h2>
+              <div className="mb-3 flex justify-end"><span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-ink">{t("KI · Beta")}</span></div>
+              <TopicBanner id="ai" heading />
               <p className="mt-2 text-sm leading-relaxed text-muted">{t("Frag mich zu Einwanderung, Arbeit, Wohnung, Versicherungen, Steuern und dem Leben in der Schweiz.")}</p>
               <p className="mt-3 text-xs leading-relaxed text-muted">{t("KI-Antworten können Fehler enthalten. Die Quellen wurden redaktionell geprüft, werden aber nicht live abgerufen. Individuelle Entscheidungen bitte mit der zuständigen Stelle klären.")}</p>
               {!enabled ? <p className="mt-4 rounded-xl bg-surface-2 p-3 text-sm text-muted">{t(errors.unavailable)}</p> : (
