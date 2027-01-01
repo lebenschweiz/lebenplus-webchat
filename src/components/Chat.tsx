@@ -10,6 +10,8 @@ import { assistantHistory } from "@/lib/assistant/history";
 import { assistantErrors } from "@/lib/assistant/errors";
 import { DOSSIER_UPLOAD_URL, isDossierUploadUrl } from "@/lib/flow/dossier";
 import RichText from "./RichText";
+import TopicBanner from "./TopicBanner";
+import { topicBannerForImage } from "@/lib/flow/topic-banners";
 import { ArrowDown, ArrowLeft, Close, ExternalLink, Home, Paperclip, Refresh, Send, Trash, User, Users } from "./icons";
 import { BrandMark, Wordmark } from "./Brand";
 import ThemeToggle from "./ThemeToggle";
@@ -670,6 +672,7 @@ function Bubble({
   const isUser = message.role === "user";
   const text = "text" in message ? message.text : "";
   const image = "image" in message ? message.image : undefined;
+  const topicBanner = topicBannerForImage(image);
   const upload = message.kind === "choices" ? message.buttons.find((button) => isDossierUploadUrl(button.url)) : undefined;
 
   return (
@@ -689,12 +692,15 @@ function Bubble({
       <div
         className={[
           "max-w-[85%] px-4 py-2.5 text-[15px] leading-relaxed sm:max-w-[78%]",
+          topicBanner ? "w-full min-w-0" : "",
           isUser
             ? "rounded-2xl rounded-br-md bg-bubble-user text-bubble-user-text shadow-[var(--shadow-sm)]"
             : "rounded-2xl rounded-bl-md border border-line bg-bubble-bot text-bubble-bot-text shadow-[var(--shadow-sm)]",
         ].join(" ")}
       >
-        {image && (
+        {topicBanner ? (
+          <div className={text ? "mb-2" : ""}><TopicBanner id={topicBanner} /></div>
+        ) : image && (
           <button
             type="button"
             onClick={() => onImage(image)}
@@ -702,7 +708,7 @@ function Bubble({
             aria-label={t("Bild vergrößern")}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={image} alt="" loading="lazy" className="block max-h-72 w-full object-cover" />
+            <img src={image} alt="" loading="lazy" className="block max-h-28 w-full object-contain" />
           </button>
         )}
         {message.inlineAI && !isUser && <p className="mb-1 text-xs font-semibold text-muted">{t("KI-Antwort")}</p>}
