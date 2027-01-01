@@ -6,11 +6,30 @@ import { appLoginChallenge, appLoginSecret, APP_SCHEME, isNativeApp } from "@/li
 import { useT } from "./LangProvider";
 
 /**
- * "Mit Google anmelden". Google verbietet den Login in eingebetteten
- * WebViews, deshalb oeffnet die App ihn im System-Browser.
+ * "Mit Google anmelden" bzw. "Mit Apple anmelden". Google verbietet den
+ * Login in eingebetteten WebViews, deshalb oeffnet die App beide im
+ * System-Browser.
  */
-export function GoogleLoginLink({ next, className, children }: { next: string; className: string; children: React.ReactNode }) {
-  const href = `/api/auth/google?next=${encodeURIComponent(next)}`;
+export function GoogleLoginLink(props: { next: string; className: string; children: React.ReactNode }) {
+  return <ProviderLoginLink provider="google" {...props} />;
+}
+
+export function AppleLoginLink(props: { next: string; className: string; children: React.ReactNode }) {
+  return <ProviderLoginLink provider="apple" {...props} />;
+}
+
+function ProviderLoginLink({
+  provider,
+  next,
+  className,
+  children,
+}: {
+  provider: "google" | "apple";
+  next: string;
+  className: string;
+  children: React.ReactNode;
+}) {
+  const href = `/api/auth/${provider}?next=${encodeURIComponent(next)}`;
 
   async function onClick(event: React.MouseEvent) {
     if (!isNativeApp()) return;
@@ -102,7 +121,7 @@ export function ConfirmLogin({
   );
 }
 
-/** Nach Google-Login im System-Browser: zurueck in die App springen. */
+/** Nach Google- oder Apple-Login im System-Browser: zurueck in die App springen. */
 export function ReturnToApp({ token, next, className }: { token: string; next: string; className: string }) {
   const t = useT();
   const appLink = `${APP_SCHEME}://login?${new URLSearchParams({ token, next })}`;

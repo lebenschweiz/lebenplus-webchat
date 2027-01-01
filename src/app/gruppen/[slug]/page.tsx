@@ -6,6 +6,7 @@ import { MAX_NAME_LENGTH } from "@/lib/auth/accounts";
 import { authorizeGroup } from "@/lib/auth/group";
 import { isModerator, recentMessages } from "@/lib/groups";
 import { getT } from "@/lib/i18n/server";
+import { isNativeRequest } from "@/lib/native-request";
 
 export default async function GroupPage({ params, searchParams }: PageProps<"/gruppen/[slug]">) {
   const { slug } = await params;
@@ -23,9 +24,16 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/gr
         <p className="mb-5 text-sm text-muted">
           {t("Die Gruppe")} <strong className="text-ink">{name}</strong> {t("ist für Lebenplus-Mitglieder mit Abo.")}
         </p>
-        <Link href="/konto" className={primaryButton}>
-          {t("Abo abschließen")}
-        </Link>
+        {/* In der App kein Kaufweg (App-Store-Regeln). */}
+        {(await isNativeRequest()) ? (
+          <Link href="/gruppen" className={primaryButton}>
+            {t("Zu den Chatgruppen")}
+          </Link>
+        ) : (
+          <Link href="/konto" className={primaryButton}>
+            {t("Abo abschließen")}
+          </Link>
+        )}
       </AccountShell>
     );
   }

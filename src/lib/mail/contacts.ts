@@ -131,3 +131,17 @@ export async function addAppSignup(email: string, name?: string | null): Promise
     console.error("[brevo] App-Anmeldung nicht übertragen:", err instanceof Error ? err.message : err);
   }
 }
+
+/** Beim Loeschen eines Kontos: aus der Liste «App-Nutzer» austragen. Wirft nie. */
+export async function removeAppSignup(email: string): Promise<void> {
+  if (!process.env.BREVO_API_KEY?.trim()) return;
+  try {
+    const list = await appListId();
+    await brevo("POST", `contacts/lists/${list}/contacts/remove`, { emails: [email] });
+  } catch (err) {
+    // 400 "Contact already removed" o. ä. ist kein Problem.
+    if (!(err instanceof BrevoError && err.status === 400)) {
+      console.error("[brevo] Austragen nach Kontolöschung fehlgeschlagen:", err instanceof Error ? err.message : err);
+    }
+  }
+}

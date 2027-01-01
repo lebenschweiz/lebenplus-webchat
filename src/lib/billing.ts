@@ -134,3 +134,33 @@ export async function createPortalUrl(user: User, base: string): Promise<string 
   });
   return session.url;
 }
+
+/**
+ * Beim Loeschen eines Kontos: alle laufenden Stripe-Abos zu dieser Adresse
+ * sofort beenden, damit nach dem Loeschen nichts mehr abgebucht wird.
+ * Liefert false, wenn das nicht geklappt hat (dann muss jemand von Hand ran).
+ */
+export async function cancelSubscriptions(user: User): Promise<boolean> {
+  if (!stripeEnabled()) return true;
+  try {
+    const customers = await stripe<StripeList<{ id: string }>>(
+      `customers?${new URLSearchParams({ email: user.email, limit: "20" })}`,
+    );
+    const ids = new Set(customers.data.map((c) => c.id));
+    if (user.stripeCustomerId) ids.add(user.stripeCustomerId);
+    for (const customer of ids) {
+      const subs = await stripe<StripeList<{ id: string; status: string }>>(
+        `subscriptions?${new URLSearchParams({ customer, status: "all", limit: "20" })}`,
+      );
+      for (const sub of subs.data) {
+        if (ACTIVE_STATUSES.has(sub.status) || sub.status === "incomplete" || sub.status === "unpaid") {
+          await stripe(`subscriptions/${sub.id}`, { method: "DELETE" });
+        }
+      }
+    }
+    return true;
+  } catch (error) {
+    console.error("Abo-Kuendigung beim Loeschen fehlgeschlagen:", error);
+    return false;
+  }
+}

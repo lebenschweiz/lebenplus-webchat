@@ -6,6 +6,7 @@ import { isPremium, simulationAllowed, stripeEnabled } from "@/lib/billing";
 import { isModerator } from "@/lib/groups";
 import { TOOLS } from "@/lib/tools";
 import { getT } from "@/lib/i18n/server";
+import { isNativeRequest } from "@/lib/native-request";
 
 export async function generateMetadata() {
   const { t } = await getT();
@@ -13,6 +14,7 @@ export async function generateMetadata() {
 }
 
 const ERRORS: Record<string, string> = {
+  loeschen: "Das Konto konnte nicht gelöscht werden. Bitte versuch es nochmal.",
   checkout: "Die Zahlungsseite konnte nicht geöffnet werden. Bitte versuch es gleich nochmal.",
   portal: "Die Abo-Verwaltung ist gerade nicht erreichbar. Bitte versuch es später nochmal.",
 };
@@ -22,6 +24,8 @@ export default async function AccountPage({ searchParams }: PageProps<"/konto">)
   const user = await currentUser();
   if (!user) redirect("/login?next=/konto");
   const { t } = await getT();
+  // In der App kein Kaufweg (App-Store-Regeln), siehe lib/native-request.ts.
+  const native = await isNativeRequest();
 
   // Direkt nach dem Bezahlen am Cache vorbei bei Stripe nachfragen.
   const justPaid = params.bezahlt === "1";
@@ -42,7 +46,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/konto">)
             : t("Dieses Tool ist für Mitglieder mit Abo.")}
         </Notice>
       )}
-      {params.simulation === "1" && (
+      {params.simulation === "1" && !native && (
         <Notice>
           {simulationAllowed() ? (
             <>
@@ -73,7 +77,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/konto">)
             {t("Zu den Chatgruppen")}
           </Link>
           <Link href="/assistent" className={`${secondaryButton} mt-3`}>✦ {t("KI-Assistent")}</Link>
-          {stripeEnabled() && user.stripeCustomerId && (
+          {!native && stripeEnabled() && user.stripeCustomerId && (
             <form action="/api/billing/portal" method="post" className="mt-3">
               <button type="submit" className={secondaryButton}>
                 {t("Abo verwalten")}
@@ -85,16 +89,26 @@ export default async function AccountPage({ searchParams }: PageProps<"/konto">)
         <>
           <div className="mb-6 rounded-xl bg-surface-2 px-4 py-3 text-sm text-muted">
             <strong className="block text-[15px] text-ink">{t("Noch kein aktives Abo")}</strong>
-            {t("Mit einem Abo schaltest du alle Mitgliederinhalte im Chat frei, zum Beispiel den Bewilligungsguide, die Netzwerk-Events, die persönliche Beratung und die Chatgruppen der Community.")}
+            {native
+              ? t("Mitgliederinhalte wie der Bewilligungsguide, die Netzwerk-Events und die Chatgruppen der Community sind für Mitglieder mit aktivem Abo.")
+              : t("Mit einem Abo schaltest du alle Mitgliederinhalte im Chat frei, zum Beispiel den Bewilligungsguide, die Netzwerk-Events, die persönliche Beratung und die Chatgruppen der Community.")}
           </div>
-          <form action="/api/billing/checkout" method="post">
-            <button type="submit" className={primaryButton}>
-              {t("Premium freischalten")}
-            </button>
-          </form>
-          <p className="mt-3 text-xs text-faint">
-            {t("Schon bezahlt, zum Beispiel über Telegram? Dann melde dich mit derselben E-Mail-Adresse an, die du beim Bezahlen angegeben hast.")}
-          </p>
+          {native ? (
+            <Link href="/" className={primaryButton}>
+              {t("Zum Chat")}
+            </Link>
+          ) : (
+            <>
+              <form action="/api/billing/checkout" method="post">
+                <button type="submit" className={primaryButton}>
+                  {t("Premium freischalten")}
+                </button>
+              </form>
+              <p className="mt-3 text-xs text-faint">
+                {t("Schon bezahlt, zum Beispiel über Telegram? Dann melde dich mit derselben E-Mail-Adresse an, die du beim Bezahlen angegeben hast.")}
+              </p>
+            </>
+          )}
         </>
       )}
 
@@ -102,6 +116,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/konto">)
         <>
           <Link href="/admin/analytics" className={`${secondaryButton} mt-3`}>Analytics · Leads &amp; Lebensläufe</Link>
           <Link href="/admin/flows" className={`${secondaryButton} mt-3`}>Prozessboard (Chat-Flows bearbeiten)</Link>
+          <Link href="/admin/push" className={`${secondaryButton} mt-3`}>Push-Nachricht an die App senden</Link>
         </>
       )}
 
@@ -110,6 +125,11 @@ export default async function AccountPage({ searchParams }: PageProps<"/konto">)
           {t("Abmelden")}
         </button>
       </form>
+      <p className="mt-4 text-center">
+        <Link href="/konto/loeschen" className="text-xs text-faint underline hover:text-ink">
+          {t("Konto löschen")}
+        </Link>
+      </p>
     </AccountShell>
   );
 }

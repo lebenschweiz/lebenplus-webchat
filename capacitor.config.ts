@@ -26,7 +26,21 @@ const config: CapacitorConfig = {
       }
     : undefined,
   backgroundColor: "#0c0b09",
+  // Daran erkennt der Server die App (src/lib/native-request.ts): dort wird
+  // kein Kaufweg fuer Premium gezeigt.
+  appendUserAgent: "LebenplusApp/1",
   ios: { contentInset: "automatic" },
+  plugins: {
+    SplashScreen: {
+      launchShowDuration: 1200,
+      launchAutoHide: true,
+      backgroundColor: "#0c0b09",
+      showSpinner: false,
+    },
+    PushNotifications: {
+      presentationOptions: ["badge", "sound", "alert"],
+    },
+  },
 };
 
 export default config;

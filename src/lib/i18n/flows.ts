@@ -4,6 +4,7 @@ import type { Lang } from "./lang";
 import { FLOW_TEXTS_EN } from "./flows-en";
 import { FLOW_TEXTS_RU } from "./flows-ru";
 import { translate } from "./ui";
+import { NATIVE_PAYWALL_BUTTON_LABEL, NATIVE_PAYWALL_TEXT, PAYWALL_BUTTON_LABEL, PAYWALL_TEXT } from "../flow/flows";
 
 /**
  * Übersetzung der Chat-Flows.
@@ -95,4 +96,21 @@ function backToGerman(text: string): string {
     }
   }
   return reverse.get(text) ?? text;
+}
+
+/**
+ * In der nativen App: Paywall-Nachrichten im Chat ohne Aufforderung zum Kauf
+ * zeigen (App-Store-Regeln). Erwartet bereits übersetzte Nachrichten.
+ */
+export function withoutPurchasePath(messages: OutMessage[], lang: Lang): OutMessage[] {
+  const paywall = flowText(lang, PAYWALL_TEXT);
+  const label = flowText(lang, PAYWALL_BUTTON_LABEL);
+  return messages.map((m) => {
+    if (m.role === "system" || m.kind !== "choices" || m.text !== paywall) return m;
+    return {
+      ...m,
+      text: flowText(lang, NATIVE_PAYWALL_TEXT),
+      buttons: m.buttons.map((b) => (b.label === label ? { ...b, label: flowText(lang, NATIVE_PAYWALL_BUTTON_LABEL) } : b)),
+    };
+  });
 }
