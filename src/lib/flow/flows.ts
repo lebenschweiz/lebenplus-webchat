@@ -137,6 +137,49 @@ const GUIDE_PAGE = "/anleitung";
 const TO_MAIN_MENU: Button = { label: "Zum Hauptmenü", goto: MAIN_MENU };
 
 /**
+ * Bewerbungs- und LinkedIn-Guide Schweiz: liegen auf lebenplus-community.ch
+ * und werden dort gepflegt. Die App verlinkt sie nur (Inhalte nicht kopieren).
+ * Im Menü "Bewerbungen" gibt es dafür einen eigenen Schritt, zusätzlich hängen
+ * die beiden Links an den Übersichten der Bewerbungsleitfäden.
+ */
+const BEWERBUNGSGUIDE_BASE = "https://lebenplus-community.ch/bewerbungsguide/";
+export const APPLICATION_GUIDE_URL = `${BEWERBUNGSGUIDE_BASE}bewerbung.html`;
+export const LINKEDIN_GUIDE_URL = `${BEWERBUNGSGUIDE_BASE}linkedin.html`;
+const APPLICATION_GUIDE: Button = { label: "📘 Bewerbungsguide Schweiz", url: APPLICATION_GUIDE_URL };
+const LINKEDIN_GUIDE: Button = { label: "💼 LinkedIn-Guide Schweiz", url: LINKEDIN_GUIDE_URL };
+const BEWERBUNGEN_MENU = "5bd7f086-e8b4-48e4-8e66-5b0cf384e403";
+const GUIDES_NODE = "web-bewerbungsguides";
+const GUIDES_BUTTON: Button = { label: "📘 Guides: Bewerbung & LinkedIn", goto: { node: GUIDES_NODE } };
+/** Übersichten "Bewerbungsleitfäden" bzw. "Erfolgsplan-Jobsuche". */
+const GUIDE_OVERVIEW_NODES = new Set([
+  "4a97f943-a0a3-4b14-84f1-1f7a9f6ee926",
+  "2300a71b-f32d-4c52-aee9-a8279e50b8be",
+]);
+const GUIDES: Node = {
+  id: GUIDES_NODE,
+  type: "message",
+  text:
+    "Zwei kompakte Guides für deine Stellensuche in der Schweiz:\n\n" +
+    "📘 Bewerbungsguide: Dossier, Lebenslauf, Motivationsschreiben, Zeugnisse, Lohnvorstellung in CHF und Checkliste vor dem Absenden.\n\n" +
+    "💼 LinkedIn-Guide: So finden dich Schweizer Recruiter, von Standort und Headline bis „Open to Work“.\n\n" +
+    "Online lesen oder als PDF speichern 👇",
+  buttons: [
+    APPLICATION_GUIDE,
+    LINKEDIN_GUIDE,
+    { label: "📄 Bewerbungsguide als PDF", url: `${BEWERBUNGSGUIDE_BASE}Lebenplus_Bewerbungsguide_Schweiz.pdf` },
+    { label: "📄 LinkedIn-Guide als PDF", url: `${BEWERBUNGSGUIDE_BASE}Lebenplus_LinkedIn-Guide_Schweiz.pdf` },
+    { label: "zurück", goto: { node: BEWERBUNGEN_MENU } },
+  ],
+  next: null,
+};
+
+/** Fügt Buttons vor dem ersten "zurück…"-Button ein (sonst am Ende). */
+function insertBeforeBack(buttons: Button[], extra: Button[]): Button[] {
+  const i = buttons.findIndex((b) => /^zurück/i.test(b.label));
+  return i < 0 ? [...buttons, ...extra] : [...buttons.slice(0, i), ...extra, ...buttons.slice(i)];
+}
+
+/**
  * Inline-Buttons stecken im Export nur als Platzhalter im Text
  * (<<inline-button-anchor:…>>), ManyChat-Formatierung als <mc-bold>.
  * Beides darf nicht roh im Chat erscheinen.
@@ -318,6 +361,12 @@ function fixNode(flowId: string, node: Node): Node {
         : b),
     };
   }
+  if (node.id === BEWERBUNGEN_MENU && node.type === "message" && !node.buttons?.some((b) => b.goto?.node === GUIDES_NODE)) {
+    node = { ...node, buttons: insertBeforeBack(node.buttons ?? [], [GUIDES_BUTTON]) };
+  }
+  if (GUIDE_OVERVIEW_NODES.has(node.id) && node.type === "message" && !node.buttons?.some((b) => b.url === APPLICATION_GUIDE_URL)) {
+    node = { ...node, buttons: insertBeforeBack(node.buttons ?? [], [APPLICATION_GUIDE, LINKEDIN_GUIDE]) };
+  }
   if (node.id === GUIDE_NODE && node.type === "message") {
     return {
       id: node.id,
@@ -462,6 +511,7 @@ export const flows: Flow[] = generatedFlows.map((flow) => ({
     ...flow.nodes.map((node) => patchNode(flow.id, node)),
     ...(flow.id === DEFAULT_FLOW ? [DEFAULT_FALLBACK] : []),
     ...(flow.id === MAIN_MENU.flow ? [AGB_CHECK] : []),
+    ...(flow.nodes.some((n) => n.id === BEWERBUNGEN_MENU) ? [GUIDES] : []),
     ...(flow.nodes.some((n) => n.id === INSURANCE_NODE) ? INSURANCE_NODES : []),
   ],
 }));

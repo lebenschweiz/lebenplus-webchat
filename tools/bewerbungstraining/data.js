@@ -29,6 +29,23 @@ window.LP_PHASES = [
   { id: 5, title: "Training & Tag X", lead: "Kurz vor dem Termin: üben, Checklisten abhaken, Video drehen." },
 ];
 
+/* Guides auf lebenplus-community.ch: werden dort gepflegt, hier nur verlinkt.
+ * Ein Modul kann mit `guides: ["bewerbung"]` auf passende Guides zeigen. */
+window.LP_GUIDES = {
+  bewerbung: {
+    title: "Bewerbungsguide Schweiz",
+    text: "Dossier, Lebenslauf, Motivationsschreiben, Zeugnisse, Lohnvorstellung in CHF und Checkliste vor dem Absenden.",
+    url: "https://lebenplus-community.ch/bewerbungsguide/bewerbung.html",
+    pdf: "https://lebenplus-community.ch/bewerbungsguide/Lebenplus_Bewerbungsguide_Schweiz.pdf",
+  },
+  linkedin: {
+    title: "LinkedIn-Guide Schweiz",
+    text: "So finden Schweizer Recruiter Sie: Standort, Headline, «Open to Work», Info-Text, Sprachen und Kontaktaufnahme.",
+    url: "https://lebenplus-community.ch/bewerbungsguide/linkedin.html",
+    pdf: "https://lebenplus-community.ch/bewerbungsguide/Lebenplus_LinkedIn-Guide_Schweiz.pdf",
+  },
+};
+
 window.LP_DOCS = [
   // ───────────── Phase 1 ─────────────
   {
@@ -364,6 +381,7 @@ q Welche 3 konkreten Netzwerk-Aktionen führe ich diese Woche durch?
   },
   {
     slug: "online-profil",
+    guides: ["linkedin"],
     phase: 2,
     kind: "Checkliste",
     title: "Online-Profil & Social Networks",
@@ -411,6 +429,7 @@ q Mit wem vernetze ich mich, welchen Beitrag poste ich?
   // ───────────── Phase 3 ─────────────
   {
     slug: "checkliste-lebenslauf",
+    guides: ["bewerbung", "linkedin"],
     phase: 3,
     kind: "Checkliste",
     title: "Checkliste Lebenslauf",
@@ -474,6 +493,7 @@ q Was ändere ich als Nächstes?
   },
   {
     slug: "bewerbungsbrief",
+    guides: ["bewerbung"],
     phase: 3,
     kind: "Checkliste",
     title: "Bewerbungsbrief & AIDA",
@@ -535,6 +555,7 @@ c Man möchte die Person kennenlernen.
   },
   {
     slug: "zeugnisse-referenzen",
+    guides: ["bewerbung"],
     phase: 3,
     kind: "Workbook",
     title: "Arbeitszeugnisse & Referenzen",
