@@ -7,6 +7,9 @@ import type { Lang } from "./lang";
  * Die Chat-Inhalte selbst stehen in flows-ru.ts und flows-en.ts.
  */
 const RU: Record<string, string> = {
+  "Gezählt werden angemeldete Personen mit mindestens einer sichtbaren Nachricht in der Gruppe. Keine Online-Zahl.": "Учитываются зарегистрированные пользователи, написавшие хотя бы одно видимое сообщение в группе. Это не число пользователей онлайн.",
+  "{count} Person hat mitgeschrieben": "Написали сообщение: {count} чел.",
+  "{count} Personen haben mitgeschrieben": "Написали сообщение: {count} чел.",
   "Perspektivgespräch buchen": "Записаться на консультацию",
   "Kostenlos und unverbindlich mit dem LebenPlus-Team.": "Бесплатно и без обязательств, с командой LebenPlus.",
   "Dein Neustart in der Schweiz": "Твой новый старт в Швейцарии",
@@ -250,6 +253,9 @@ const RU: Record<string, string> = {
 
 /** Englisch: gleiche Schlüssel wie RU. */
 const EN: Record<string, string> = {
+  "Gezählt werden angemeldete Personen mit mindestens einer sichtbaren Nachricht in der Gruppe. Keine Online-Zahl.": "Counts include signed-in people with at least one visible message in the group. This is not an online count.",
+  "{count} Person hat mitgeschrieben": "{count} person has contributed",
+  "{count} Personen haben mitgeschrieben": "{count} people have contributed",
   "Perspektivgespräch buchen": "Book a consultation",
   "Kostenlos und unverbindlich mit dem LebenPlus-Team.": "Free and non-binding, with the LebenPlus team.",
   "Dein Neustart in der Schweiz": "Your new start in Switzerland",

@@ -102,6 +102,27 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_group_messages_group ON group_messages(group_slug, id);
 `);
 
+/**
+ * Distinct real contributors, not registered app users, guesses or online
+ * presence. Only accounts with at least one currently visible group message
+ * count; a soft-deleted-only or orphaned author is not counted. Each account
+ * counts once per group, including moderators only when they actually post.
+ */
+export type GroupParticipantCounts = Record<string, number>;
+
+export function groupParticipantCounts(): GroupParticipantCounts {
+  const counts: GroupParticipantCounts = Object.fromEntries(GROUPS.map(({ slug }) => [slug, 0]));
+  const rows = db.prepare(
+    `SELECT m.group_slug, COUNT(DISTINCT m.user_id) AS participants
+     FROM group_messages m JOIN users u ON u.id = m.user_id
+     WHERE m.deleted = 0 GROUP BY m.group_slug`,
+  ).all() as unknown as Array<{ group_slug: string; participants: number }>;
+  for (const row of rows) {
+    if (Object.hasOwn(counts, row.group_slug)) counts[row.group_slug] = row.participants;
+  }
+  return counts;
+}
+
 interface MessageRow {
   id: number;
   user_id: string;
