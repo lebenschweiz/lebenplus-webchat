@@ -97,3 +97,7 @@ button:focus-visible, input[type="range"]:focus-visible { outline: 2px solid var
     .nav-tab > .icon { width: 24px; height: 24px; flex-basis: 24px; padding: 4px; }
 }
 @media print { .lager-nav,#apartment-size { display:none!important; } .guide-panel[hidden] { display:block!important; margin-top:20px; } .hero-visual { display:none; } .lager-hero { grid-template-columns:1fr; } }
+
+/* Themenfoto hinter dem vorhandenen Lagerraum-Symbol, ohne Layoutänderung. */
+.hero-visual { background: linear-gradient(0deg,rgba(10,9,7,.85),rgba(10,9,7,.45)),url('/bilder/miniapps/lager.webp') center / cover; color:#fff9e9; text-shadow:0 1px 7px #000; }
+.hero-visual .hero-emblem { background:rgba(15,12,8,.62); border-color:rgba(236,214,160,.45); color:#e8c883; }
