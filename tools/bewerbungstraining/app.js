@@ -7,6 +7,22 @@
 
   var DOCS = window.LP_DOCS || [];
   var PHASES = window.LP_PHASES || [];
+  var GUIDES = window.LP_GUIDES || {};
+
+  // Links zu den Guides auf lebenplus-community.ch (öffnen in neuem Tab).
+  function guideLinks(keys) {
+    var list = keys.map(function (k) { return GUIDES[k]; }).filter(Boolean);
+    if (!list.length) return null;
+    return el("div", { class: "guides" }, list.map(function (g) {
+      return el("div", { class: "guide" }, [
+        el("div", null, [el("strong", { text: g.title }), el("p", { text: g.text })]),
+        el("div", { class: "guide-links" }, [
+          el("a", { class: "btn", href: g.url, target: "_blank", rel: "noopener", text: "Online lesen ↗" }),
+          g.pdf ? el("a", { class: "btn ghost", href: g.pdf, target: "_blank", rel: "noopener", text: "PDF" }) : null,
+        ]),
+      ]);
+    }));
+  }
   var KEY = "lp-bt:";
   var root = document.getElementById("app");
 
@@ -189,6 +205,15 @@
       ]),
     ]);
     var main = el("main", { class: "wrap" }, [hero]);
+    var guides = guideLinks(Object.keys(GUIDES));
+    if (guides) {
+      main.appendChild(el("section", { class: "phase guides-sec" }, [
+        el("div", { class: "phase-head" }, [
+          el("div", null, [el("h2", { text: "Guides zum Nachlesen" }), el("p", { text: "Kompakt zusammengefasst, was in der Schweiz bei Bewerbung und LinkedIn zählt." })]),
+        ]),
+        guides,
+      ]));
+    }
     PHASES.forEach(function (ph) {
       var docs = DOCS.filter(function (d) { return d.phase === ph.id; });
       if (!docs.length) return;
@@ -525,6 +550,8 @@
       ]),
       el("p", { class: "save-hint", text: "Wird automatisch auf diesem Gerät gespeichert." }),
     ]);
+    var docGuides = doc.guides ? guideLinks(doc.guides) : null;
+    if (docGuides) head.appendChild(el("div", { class: "doc-guides" }, [el("p", { class: "kicker", text: "Passend dazu" }), docGuides]));
 
     var main = el("main", { class: "wrap doc" }, [head]);
     var no = 0;
