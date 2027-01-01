@@ -49,7 +49,7 @@ button,input,select { font:inherit; }
 body { min-height:100vh; }
 .move-wrap { max-width:1120px; padding:20px 24px 100px; margin:0 auto; }
 .move-hero { margin-bottom:18px; }
-.move-hero .lp-hero-photo { background-image:linear-gradient(0deg,rgba(10,9,7,.65),transparent 60%),url('/bilder/schweiz/brienzersee.webp'); }
+.move-hero .lp-hero-photo { background-image:linear-gradient(0deg,rgba(10,9,7,.65),transparent 60%),url('/bilder/themen/umzug.webp'); }
 .move-progress { position:sticky; top:0; z-index:40; margin-bottom:18px; border:1px solid var(--line); border-radius:16px; background:var(--surface); box-shadow:var(--shadow); }
 .progress-bar-fill { background:var(--grad); transition:width .5s ease; }
 .logistics-option { min-height:87px; cursor:pointer; border-color:var(--line2); background:var(--field); transition:border-color .2s,background-color .2s; }

@@ -54,7 +54,7 @@ body { min-height:100vh; padding-bottom:84px; }
 .nav-link.active { background:var(--soft); color:var(--accent-text); border:1px solid var(--line2); font-weight:700; }
 #mobile-menu { background:var(--surface); border:1px solid var(--line); }
 .startup-wrap { max-width:1120px; padding:24px 24px 0; }
-.startup-hero .lp-hero-photo { background-image:linear-gradient(0deg,rgba(10,9,7,.6),transparent 65%),url('/bilder/schweiz/stanserhorn.webp'); }
+.startup-hero .lp-hero-photo { background-image:linear-gradient(0deg,rgba(10,9,7,.6),transparent 65%),url('/bilder/miniapps/startup.webp'); }
 .partner-banner { background:var(--hero); border:1px solid var(--line2); }
 .partner-banner .theme-on-primary { color:var(--text); }
 .partner-banner .lp-cta { color:var(--on-accent); }

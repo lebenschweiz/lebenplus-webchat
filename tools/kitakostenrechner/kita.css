@@ -3,7 +3,7 @@
 .hero-copy {padding:clamp(24px,4vw,42px);align-self:center}
 .hero-copy h1 {font-size:clamp(31px,5.2vw,50px);line-height:1.04;letter-spacing:-.035em}
 .hero-copy h1 span {color:var(--accent-text)}
-.hero-image {position:relative;min-height:200px;background:linear-gradient(0deg,rgba(10,9,7,.66),transparent 58%),url('/bilder/schweiz/alpweide.webp') center / cover}
+.hero-image {position:relative;min-height:200px;background:linear-gradient(0deg,rgba(10,9,7,.66),transparent 58%),url('/bilder/miniapps/kita.webp') center / cover}
 .hero-image span {position:absolute;inset:auto 19px 16px;color:#fff9e9;font-size:13px;font-weight:600;text-align:right;text-shadow:0 1px 8px #000}
 .kita-layout {display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr);gap:18px;align-items:start}
 .kita-layout>* {min-width:0}

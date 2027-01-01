@@ -4,7 +4,7 @@
 .hero-copy{padding:clamp(24px,4vw,44px);align-self:center}
 .hero-copy h1{max-width:19ch;letter-spacing:-.035em;font-size:clamp(30px,5vw,47px)}
 .hero-copy h1 span{color:var(--accent-text)}
-.hero-photo{min-height:190px;position:relative;background:linear-gradient(0deg,rgba(10,9,7,.7),transparent 65%),url('/bilder/schweiz/stanserhorn.webp') center/cover}
+.hero-photo{min-height:190px;position:relative;background:linear-gradient(0deg,rgba(10,9,7,.7),transparent 65%),url('/bilder/themen/beratung.webp') center/cover}
 .hero-photo span{position:absolute;inset:auto 16px 16px;color:#fff9e9;font-size:13px;font-weight:600;text-align:right;text-shadow:0 1px 8px #000}
 .recruiter-layout{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);gap:18px;align-items:start}
 .recruiter-form,.recruiter-aside{min-width:0}

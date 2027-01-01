@@ -7,7 +7,7 @@
 .hero-copy h1 { font-size: clamp(30px,4.5vw,47px); line-height: 1.08; letter-spacing: -.035em; overflow-wrap: anywhere; }
 .hero-copy h1 span { display: block; color: var(--accent-text); }
 .hero-copy .lead { max-width: 48ch; }
-.hero-photo { min-height: 210px; position: relative; background: linear-gradient(0deg,rgba(10,9,7,.65),transparent 65%),url('/bilder/schweiz/vierwaldstaettersee.webp') center 56% / cover; }
+.hero-photo { min-height: 210px; position: relative; background: linear-gradient(0deg,rgba(10,9,7,.65),transparent 65%),url('/bilder/miniapps/eigenheim.webp') center 56% / cover; }
 .hero-photo span { position: absolute; inset: auto 18px 14px; color: #fff9e9; font-size: 13px; font-weight: 600; text-align: right; text-shadow: 0 1px 8px #000; }
 .intro { margin: 0 0 20px; max-width: 78ch; }
 .intro h2 { font-size: clamp(23px,3.2vw,31px); letter-spacing: -.025em; }
