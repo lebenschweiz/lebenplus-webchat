@@ -363,4 +363,5 @@ export const FLOW_TEXTS_EN: Record<string, string> = {
   "📄 Bewerbungsguide als PDF": "📄 Application guide (PDF)",
   "📄 LinkedIn-Guide als PDF": "📄 LinkedIn guide (PDF)",
   "Zwei kompakte Guides für deine Stellensuche in der Schweiz:\n\n📘 Bewerbungsguide: Dossier, Lebenslauf, Motivationsschreiben, Zeugnisse, Lohnvorstellung in CHF und Checkliste vor dem Absenden.\n\n💼 LinkedIn-Guide: So finden dich Schweizer Recruiter, von Standort und Headline bis „Open to Work“.\n\nOnline lesen oder als PDF speichern 👇": "Two compact guides for your job search in Switzerland (in German):\n\n📘 Application guide: dossier, CV, cover letter, references, salary expectations in CHF and a checklist before you send.\n\n💼 LinkedIn guide: how Swiss recruiters find you, from location and headline to “Open to Work”.\n\nRead online or save as PDF 👇",
+  "Dieser Bereich ist für Lebenplus-Mitglieder mit aktivem Abo.\nFalls du schon Mitglied bist, melde dich mit deinem Konto an und prüf hier nochmal.": "This area is for Lebenplus members with an active subscription.\nIf you are already a member, log in with your account and check again here.",
 };

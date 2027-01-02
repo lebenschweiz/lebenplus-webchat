@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Geist, Inter } from "next/font/google";
 import LangProvider from "@/components/LangProvider";
 import NativeBridge from "@/components/NativeBridge";
 import { getLang } from "@/lib/i18n/server";
+import { currentUser } from "@/lib/auth/session";
 import { THEME_COLORS, THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -52,7 +53,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full">
         <LangProvider lang={lang}>{children}</LangProvider>
-        <NativeBridge />
+        <NativeBridge loggedIn={Boolean(await currentUser())} />
       </body>
     </html>
   );

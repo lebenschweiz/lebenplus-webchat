@@ -1,6 +1,7 @@
 import { createCheckoutUrl } from "@/lib/billing";
 import { seeOther, withQuery } from "@/lib/auth/redirect";
 import { appUrl, currentUser } from "@/lib/auth/session";
+import { isNativeRequest } from "@/lib/native-request";
 
 export const runtime = "nodejs";
 
@@ -8,6 +9,8 @@ export const runtime = "nodejs";
 export async function POST(request: Request) {
   const user = await currentUser();
   if (!user) return seeOther(withQuery("/login", { next: "/konto" }));
+  // In der App kein Kauf ueber Stripe (App-Store-Regeln).
+  if (await isNativeRequest()) return seeOther("/konto");
 
   try {
     return seeOther(await createCheckoutUrl(user, appUrl(request)));

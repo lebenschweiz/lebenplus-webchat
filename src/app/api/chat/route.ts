@@ -12,7 +12,8 @@ import { accountFields, withAccount } from "@/lib/auth/chat";
 import { currentUser } from "@/lib/auth/session";
 import { PREVIEW_TOPICS } from "@/lib/preview";
 import type { OutMessage, Session } from "@/lib/flow/types";
-import { translateFlows, translateMessages } from "@/lib/i18n/flows";
+import { translateFlows, translateMessages, withoutPurchasePath } from "@/lib/i18n/flows";
+import { isNativeRequest } from "@/lib/native-request";
 import { langFromCookieHeader, type Lang } from "@/lib/i18n/lang";
 import { translate } from "@/lib/i18n/ui";
 
@@ -65,8 +66,11 @@ interface ChatPayload {
   loginRequired?: boolean;
 }
 
-function respond(payload: ChatPayload, lang: Lang) {
-  const response = NextResponse.json({ ...payload, termsRequired: !termsAccepted(store.load(payload.sessionId)), messages: translateMessages(visibleChatHistory(payload.messages), lang) }, { headers: { "Cache-Control": "private, no-store" } });
+async function respond(payload: ChatPayload, lang: Lang) {
+  const translated = translateMessages(visibleChatHistory(payload.messages), lang);
+  // In der App kein Kaufweg (App-Store-Regeln), siehe lib/native-request.ts.
+  const messages = (await isNativeRequest()) ? withoutPurchasePath(translated, lang) : translated;
+  const response = NextResponse.json({ ...payload, termsRequired: !termsAccepted(store.load(payload.sessionId)), messages }, { headers: { "Cache-Control": "private, no-store" } });
   response.cookies.set(COOKIE, payload.sessionId, {
     httpOnly: true,
     sameSite: "lax",

@@ -64,6 +64,17 @@ db.exec(`
   );
 `);
 
+// Spalten, die nach dem ersten Release dazugekommen sind.
+{
+  const columns = new Set(
+    (db.prepare("PRAGMA table_info(users)").all() as { name: string }[]).map((c) => c.name),
+  );
+  // Sign in with Apple: Konto-ID bei Apple und Token, um die Verbindung beim
+  // Loeschen des Kontos zu trennen (verlangt Apple).
+  if (!columns.has("apple_sub")) db.exec("ALTER TABLE users ADD COLUMN apple_sub TEXT");
+  if (!columns.has("apple_refresh_token")) db.exec("ALTER TABLE users ADD COLUMN apple_refresh_token TEXT");
+}
+
 interface UserRow {
   id: string;
   email: string;
@@ -119,9 +130,27 @@ export function getUserByEmail(email: string): User | null {
  * derselben Adresse im selben Konto — beide Wege bestaetigen, dass die
  * Person das Postfach besitzt.
  */
-export function upsertUser(email: string, profile: { name?: string | null; googleSub?: string } = {}): User {
+export interface LoginProfile {
+  name?: string | null;
+  googleSub?: string;
+  appleSub?: string;
+  appleRefreshToken?: string | null;
+}
+
+export function upsertUser(email: string, profile: LoginProfile = {}): User {
   const normalised = normaliseEmail(email);
-  const existing = db.prepare("SELECT * FROM users WHERE email = ?").get(normalised) as UserRow | undefined;
+  // Apple: dasselbe Apple-Konto, auch wenn die (Relay-)Adresse gewechselt hat.
+  const byApple = profile.appleSub
+    ? (db.prepare("SELECT * FROM users WHERE apple_sub = ?").get(profile.appleSub) as UserRow | undefined)
+    : undefined;
+  const existing = byApple ?? (db.prepare("SELECT * FROM users WHERE email = ?").get(normalised) as UserRow | undefined);
+
+  if (existing && profile.appleSub) {
+    db.prepare(
+      "UPDATE users SET apple_sub = ?, apple_refresh_token = COALESCE(?, apple_refresh_token), name = COALESCE(name, ?) WHERE id = ?",
+    ).run(profile.appleSub, profile.appleRefreshToken ?? null, profile.name ?? null, existing.id);
+    return getUser(existing.id)!;
+  }
 
   if (existing) {
     if (profile.googleSub || (profile.name && !existing.name)) {
@@ -133,11 +162,15 @@ export function upsertUser(email: string, profile: { name?: string | null; googl
   }
 
   const id = randomUUID();
-  db.prepare("INSERT INTO users (id, email, name, google_sub, created_at) VALUES (?, ?, ?, ?, ?)").run(
+  db.prepare(
+    "INSERT INTO users (id, email, name, google_sub, apple_sub, apple_refresh_token, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  ).run(
     id,
     normalised,
     profile.name ?? null,
     profile.googleSub ?? null,
+    profile.appleSub ?? null,
+    profile.appleRefreshToken ?? null,
     new Date().toISOString(),
   );
   // Neue Anmeldung: in Brevo, Liste «App-Nutzer». Läuft im Hintergrund und
@@ -287,4 +320,25 @@ export function userForSessionToken(token: string): User | null {
 
 export function deleteAuthSession(token: string): void {
   db.prepare("DELETE FROM auth_sessions WHERE token_hash = ?").run(hash(token));
+}
+
+// --- Konto loeschen ---------------------------------------------------------
+
+/** Apple-Token des Kontos, falls es mit Apple angemeldet wurde. */
+export function appleRefreshToken(userId: string): string | null {
+  const row = db.prepare("SELECT apple_refresh_token FROM users WHERE id = ?").get(userId) as
+    | { apple_refresh_token: string | null }
+    | undefined;
+  return row?.apple_refresh_token ?? null;
+}
+
+/**
+ * Entfernt Konto, Anmeldungen und offene Login-Links/Codes. Weitere Daten
+ * (Chatverlauf, Gruppen, Push) raeumt lib/auth/delete-account.ts auf.
+ */
+export function deleteUserRecords(user: User): void {
+  db.prepare("DELETE FROM auth_sessions WHERE user_id = ?").run(user.id);
+  db.prepare("DELETE FROM login_tokens WHERE email = ?").run(user.email);
+  db.prepare("DELETE FROM login_codes WHERE email = ?").run(user.email);
+  db.prepare("DELETE FROM users WHERE id = ?").run(user.id);
 }

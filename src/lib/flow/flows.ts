@@ -61,10 +61,20 @@ const MINI_APPS: Record<string, string> = {
 };
 const MINI_APP_URL = /^(?:https?:\/\/)?t\.me\/gehalt_bot\/([\w-]+)/i;
 
-const PAYWALL_TEXT =
+export const PAYWALL_TEXT =
   "Dieser Bereich ist für Lebenplus-Mitglieder.\n" +
   "Melde dich an und schließ dein Abo ab — oder verlängere es, falls es ausgelaufen ist.\n" +
   "Danach kannst du hier direkt nochmal prüfen.";
+export const PAYWALL_BUTTON_LABEL = "Anmelden & Abo";
+
+/**
+ * Dieselbe Stelle in der nativen App: ohne Aufforderung zum Kauf
+ * (App-Store-Regeln, siehe lib/native-request.ts).
+ */
+export const NATIVE_PAYWALL_TEXT =
+  "Dieser Bereich ist für Lebenplus-Mitglieder mit aktivem Abo.\n" +
+  "Falls du schon Mitglied bist, melde dich mit deinem Konto an und prüf hier nochmal.";
+export const NATIVE_PAYWALL_BUTTON_LABEL = "Anmelden";
 
 /** Fragt Stripe sofort neu ab (statt des Caches) und springt in die Abo-Prüfung. */
 const CHECK_ACCESS: Button = {
@@ -283,7 +293,7 @@ function patchButton(button: Button): Button {
   if (button.url && NETLIFY_TOOLS[button.url]) return { ...button, url: NETLIFY_TOOLS[button.url] };
   const miniApp = button.url ? MINI_APP_URL.exec(button.url)?.[1] : undefined;
   if (miniApp && MINI_APPS[miniApp]) return { ...button, url: MINI_APPS[miniApp] };
-  if (button.url === PAYMENT_BOT_URL) return { label: "Anmelden & Abo", url: ACCOUNT_PAGE };
+  if (button.url === PAYMENT_BOT_URL) return { label: PAYWALL_BUTTON_LABEL, url: ACCOUNT_PAGE };
   if (button.url && TELEGRAM_GROUPS[button.url]) return { ...button, url: `/gruppen/${TELEGRAM_GROUPS[button.url]}` };
   // Im Original springt "Zugriff prüfen" per "Start Automation" in die Abo-Prüfung;
   // das Ziel fehlt im Export und wird hier direkt gesetzt.

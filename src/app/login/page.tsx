@@ -1,10 +1,12 @@
 import { redirect } from "next/navigation";
 import AccountShell, { Notice, primaryButton, secondaryButton } from "@/components/AccountShell";
-import { AppChallengeInput, GoogleLoginLink } from "@/components/NativeLogin";
+import { AppChallengeInput, AppleLoginLink, GoogleLoginLink } from "@/components/NativeLogin";
+import { appleEnabled } from "@/lib/auth/apple";
 import { googleEnabled } from "@/lib/auth/google";
 import { currentUser, safeNext } from "@/lib/auth/session";
 import { getT } from "@/lib/i18n/server";
 import { PREVIEW_LOGIN_COPY } from "@/lib/preview";
+import { isNativeRequest } from "@/lib/native-request";
 
 export async function generateMetadata() {
   const { t } = await getT();
@@ -18,6 +20,7 @@ const ERRORS: Record<string, string> = {
   code: "Der Code stimmt nicht oder ist abgelaufen. Prüf die Ziffern oder fordere einen neuen Code an.",
   link: "Dieser Login-Link ist abgelaufen oder wurde schon benutzt. Fordere einfach einen neuen an.",
   google: "Die Anmeldung mit Google hat nicht geklappt. Bitte versuch es nochmal oder nutze deine E-Mail-Adresse.",
+  apple: "Die Anmeldung mit Apple hat nicht geklappt. Bitte versuch es nochmal oder nutze deine E-Mail-Adresse.",
 };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
@@ -25,6 +28,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const next = safeNext(params.next);
   if (await currentUser()) redirect(next);
   const { t } = await getT();
+  const native = await isNativeRequest();
+  const google = googleEnabled();
+  const apple = appleEnabled();
 
   const sent = typeof params.gesendet === "string" ? params.gesendet : null;
   const error = typeof params.fehler === "string" && ERRORS[params.fehler] ? t(ERRORS[params.fehler]) : null;
@@ -70,12 +76,21 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </form>
       )}
 
-      {!sent && googleEnabled() && (
+      {!sent && (google || apple) && (
         <>
-          <GoogleLoginLink next={next} className={secondaryButton}>
-            <GoogleIcon />
-            {t("Mit Google anmelden")}
-          </GoogleLoginLink>
+          {/* Apple-Login steht mindestens gleichwertig neben Google (App-Store-Regel 4.8). */}
+          {apple && (
+            <AppleLoginLink next={next} className={`${secondaryButton} ${google ? "mb-3" : ""}`}>
+              <AppleIcon />
+              {t("Mit Apple anmelden")}
+            </AppleLoginLink>
+          )}
+          {google && (
+            <GoogleLoginLink next={next} className={secondaryButton}>
+              <GoogleIcon />
+              {t("Mit Google anmelden")}
+            </GoogleLoginLink>
+          )}
           <div className="my-5 flex items-center gap-3 text-xs text-faint">
             <span className="h-px flex-1 bg-line" />
             {t("oder")}
@@ -105,9 +120,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </button>
       </form>
 
-      <p className="mt-6 text-xs text-faint">
-        {t("Nutze dieselbe E-Mail-Adresse, mit der du dein Abo bezahlt hast — darüber ordnen wir es deinem Konto zu.")}
-      </p>
+      {!native && (
+        <p className="mt-6 text-xs text-faint">
+          {t("Nutze dieselbe E-Mail-Adresse, mit der du dein Abo bezahlt hast — darüber ordnen wir es deinem Konto zu.")}
+        </p>
+      )}
     </AccountShell>
   );
 }
@@ -119,6 +136,14 @@ function GoogleIcon() {
       <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
       <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
       <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+    </svg>
+  );
+}
+
+function AppleIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden fill="currentColor">
+      <path d="M16.37 12.78c-.02-2.36 1.93-3.5 2.02-3.55-1.1-1.61-2.81-1.83-3.42-1.85-1.45-.15-2.84.86-3.58.86-.74 0-1.88-.84-3.09-.82-1.59.02-3.06.93-3.88 2.35-1.66 2.87-.42 7.12 1.19 9.45.79 1.14 1.73 2.42 2.96 2.37 1.19-.05 1.64-.77 3.08-.77 1.43 0 1.84.77 3.1.74 1.28-.02 2.09-1.16 2.87-2.31.9-1.32 1.28-2.6 1.3-2.67-.03-.01-2.49-.96-2.55-3.8zM14.01 5.84c.66-.8 1.1-1.9.98-3-.95.04-2.1.63-2.78 1.43-.61.7-1.15 1.83-1 2.91 1.06.08 2.14-.54 2.8-1.34z" />
     </svg>
   );
 }
